@@ -1,90 +1,98 @@
-# passgen — генератор паролей (командная строка)
+# passgen — password generator (Python CLI)
 
-Один запуск — один или несколько паролей. Два режима: обычный случайный и
-«простой» слоговый, который легко продиктовать и запомнить.
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Алгоритм «простого» режима — как в
-[оригинальном passgen.exe](https://github.com/realstealer/passgen); все детали,
-адреса и маски описаны в docstring `passgen_cli.py`.
+One run, one or a few passwords. Four modes: a regular random password and
+three “easy” syllable modes you can dictate over the phone and still remember.
 
-Нужен только Python 3.10+ и стандартная библиотека.
+The `cv` algorithm reproduces the original
+[passgen.exe](https://github.com/realstealer/passgen); addresses, masks and the
+whole reconstruction are documented in the `passgen_cli.py` docstring.
 
-## Быстрый старт
+Requirements: Python 3.10+ and the standard library — nothing else.
+
+**Docs:** [Русский](README.ru.md) · [中文](README.zh.md)
+
+## Quick start
 
 ```bash
-python passgen_cli.py                          # простой пароль, 15 символов
-python passgen_cli.py -m ru -l 16 -n 5         # пять слоговых «русских» паролей
-python passgen_cli.py -m random -l 20 -n 3     # три случайных пароля
+python passgen_cli.py                          # easy password, 15 characters
+python passgen_cli.py -m ru -l 16 -n 5         # five Russian-syllable passwords
+python passgen_cli.py -m zh -l 16 -n 5         # five pinyin-syllable passwords
+python passgen_cli.py -m random -l 20 -n 3     # three random passwords
 python passgen_cli.py -m random --no-symbols --no-similar -l 12
-python passgen_cli.py -c "abc123" -l 10        # полностью свой набор
-python passgen_cli.py -s 42 --bits             # воспроизводимо + стойкость в битах
+python passgen_cli.py -c "abc123" -l 10        # fully custom character set
+python passgen_cli.py -s 42 --bits             # reproducible + strength in bits
 ```
 
-Пример вывода:
-
 ```
-$ python passgen_cli.py -m ru -n 4
-Vyubidubepod>322
-Gonyzozhipyf(741
-Pyuluchupoze)502
-Chetsyunyash%209
+$ python passgen_cli.py -m ru -n 3
+Tylyuwecopa!293
+Fahyuhuzyle}791
+Zinafedohud|292
 ```
 
-## Режимы
+## Modes
 
-| Режим | Что получается | Для чего |
+| Mode | Output | Use for |
 |---|---|---|
-| `cv` (по умолчанию) | пары «согласная+гласная», спецсимвол и три цифры; 1-й и 7-й символы заглавные: `ZydaniBaped=926` | как в оригинальном passgen.exe |
-| `ru` | слоги русской речи латиницей: «ка-ро-ве» → `karove`, в конце спецсимвол и три цифры | запомнить и набрать вручную |
-| `random` | N независимых случайных символов из выбранных групп | пароли для менеджера паролей |
+| `cv` (default) | consonant+vowel pairs, one symbol, three digits; characters 1 and 7 uppercase: `WobaraZafel+709` | parity with the original passgen.exe |
+| `ru` | Russian speech syllables in Latin letters: «ка-ро-ве» → `karove`, «ча-ша» → `cawa`; symbol and three digits at the end | typing by hand |
+| `zh` | pinyin syllables: «чжун-го» → `zhongguo`; symbol and three digits at the end | typing by hand |
+| `random` | N independent random characters, at least one from every enabled group | password managers, keys |
 
-## Опции
+## Options
 
-| Ключ | Значение |
+| Flag | Meaning |
 |---|---|
-| `-m, --mode {cv,ru,random}` | режим генерации (по умолчанию `cv`) |
-| `-l, --length N` | длина пароля (по умолчанию 15) |
-| `-n, --count K` | сколько паролей вывести (по умолчанию 1) |
-| `-c, --charset CHARS` | свой набор символов; перекрывает галочки групп |
-| `--lower/--no-lower` | строчные `a-z` (по умолчанию да) |
-| `--upper/--no-upper` | заглавные `A-Z` (по умолчанию да) |
-| `--digits/--no-digits` | цифры `0-9` (по умолчанию да) |
-| `--symbols/--no-symbols` | спецсимволы `!@#$…` (по умолчанию да) |
-| `--no-similar` | исключить похожие `0 O 1 l I` |
-| `--no-repeat` | не повторять символы внутри пароля (режим `random`) |
-| `-s, --seed S` | зерно ГПСЧ — воспроизводимые серии |
-| `--bits` | оценка стойкости в битах (в stderr) |
+| `-m, --mode <cv\|ru\|zh\|random>` | generation mode, default `cv` |
+| `-l, --length <N>` | password length, default `15` |
+| `-n, --count <K>` | how many passwords to print, default `1` |
+| `-c, --charset <CHARS>` | custom character set; overrides the group flags |
+| `--lower` / `--no-lower` | lowercase `a-z`, default on |
+| `--upper` / `--no-upper` | uppercase `A-Z`, default on |
+| `--digits` / `--no-digits` | digits `0-9`, default on |
+| `--symbols` / `--no-symbols` | symbols `!@#$…`, default on |
+| `--no-similar` | drop look-alikes `0 O 1 l I` (`l` is dropped from syllables too) |
+| `--no-repeat` | no repeated characters inside a password (`random` only) |
+| `-s, --seed <S>` | PRNG seed for reproducible output |
+| `--bits` | print the strength estimate to stderr |
+| `--lang <ru\|en\|zh>` | interface language, default from the locale |
+| `-h, --help` | full help text in the selected language |
+| `-V, --version` | version |
 
-Без `--seed` используется `random.SystemRandom` (криптостойкий источник ОС).
+Randomness comes from `random.SystemRandom` (the OS CSPRNG); `--seed` switches
+to a deterministic `random.Random`, so the same seed gives the same passwords.
 
-## Как устроен «простой» режим
+## How the “easy” modes work
 
-1. Набор символов делится на четыре класса: гласные `AEIOUYaeiouy`,
-   согласные, цифры и «прочее».
-2. Собирается `pairs = (N-4)//2` пар «согласная+гласная», при нечётном
-   остатке — одна согласная, затем один символ из «прочего» (или согласная)
-   и три цифры. Длина всегда ровно N.
-3. Весь пароль в нижний регистр, 1-й и 7-й символы — заглавные.
+1. The character set is split into classes: vowels `AEIOUYaeiouy`, consonants,
+   digits, everything else.
+2. `cv` builds consonant+vowel pairs, then one symbol and three digits; `ru`
+   and `zh` draw syllables from the language tables instead.
+3. The whole password is lowercased, then the first character (and the seventh,
+   in `cv`) is uppercased.
 
-Режим `ru` заменяет пары на слоги русской фонетики латиницей, сохраняя тот же
-хвост из цифр. Каждая русская согласная — ровно одна латинская буква, без
-диграфов, чтобы пароль не разрастался:
+Transliteration uses exactly one Latin letter per consonant, so no digraphs
+ever appear: б b, в v, г g, д d, ж j, з z, к k, л l, м m, н n, п p, р r, с s,
+т t, ф f, х h, ц q, ч c, ш w, щ x; vowels а a, е e, и i, о o, у u, ы y, ю yu,
+я ya.
 
-| рус | лат | рус | лат | рус | лат | рус | лат |
-|---|---|---|---|---|---|---|---|
-| б | b | ж | j | н | n | т | t |
-| в | v | з | z | п | p | ф | f |
-| г | g | к | k | р | r | х | h |
-| д | d | л | l | м | m | ц | q |
-| с | s | ч | c | ш | w | щ | x |
+## Exit codes
 
-Гласные: а a, е e, и i, о o, у u, ы y, ю yu, я ya.
-Например: «ка-ро-ве» → `karove`, «ча-ша» → `cawa`.
+| Code | Meaning |
+|---|---|
+| `0` | success |
+| `2` | bad arguments — e.g. an easy password shorter than 6 characters, or a set without consonants, vowels or digits |
 
-## Веб-версия
+## Links
 
-Тот же генератор как офлайн-PWA — в ветке [`main`](https://github.com/tutkis/passgen_next).
+- Rust version (static binaries): branch [`clir`](https://github.com/tutkis/passgen_next/tree/clir)
+- Web version (offline PWA): branch [`main`](https://github.com/tutkis/passgen_next) · [live](https://tutkis.github.io/passgen_next/)
+- Wiki: [tutkis/passgen_next/wiki](https://github.com/tutkis/passgen_next/wiki)
+- Original idea: [realstealer/passgen](https://github.com/realstealer/passgen)
 
-## Лицензия
+## License
 
-MIT — см. [LICENSE](LICENSE).
+[MIT](LICENSE) © 2026 Tutkis
