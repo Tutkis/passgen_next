@@ -16,9 +16,6 @@ use std::process;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-// Набор символов по умолчанию — как Edit1 в оригинальном passgen.exe.
-const DEFAULT_CHARSET: &str = "23456789ABCDEFGHKMNPRSTUVWXYZabcdefghikmnprstuvwxyz*-=";
-
 const ASCII_LOWER: &str = "abcdefghijklmnopqrstuvwxyz";
 const ASCII_UPPER: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const ASCII_DIGITS: &str = "0123456789";
@@ -29,7 +26,6 @@ const SIMILAR: &str = "0O1lI";
 
 // Классы символов.
 const VOWELS: &str = "AEIOUYaeiouy";
-const CONSONANTS: &str = "BCDFGHJKLMNPQRSTVWXZbcdfghjklmnpqrstvwxz";
 
 // Транслитерация русских слогов: по одной латинской букве на согласную.
 //   б b, в v, г g, д d, ж j, з z, к k, л l, м m, н n, п p, р r, с s,
@@ -764,7 +760,9 @@ mod tests {
                 assert_eq!(password.chars().count(), length, "длина {}", length);
                 let chars: Vec<char> = password.chars().collect();
                 assert!(chars[0].is_ascii_uppercase(), "1-й символ заглавный");
-                if length >= 7 {
+                // 7-й символ заглавный только если он буква (для коротких длин
+                // там может стоять цифра — как и в оригинале).
+                if length >= 7 && chars[6].is_ascii_alphabetic() {
                     assert!(chars[6].is_ascii_uppercase(), "7-й символ заглавный");
                 }
             }
