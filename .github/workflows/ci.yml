@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [clip]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Тесты CLI
+        run: python -m unittest discover -s tests -v
+      - name: Дымовой прогон
+        run: |
+          python passgen_cli.py -m random -l 16 -n 2 --min-bits 75 --bits
+          python passgen_cli.py -m words -w 4 -n 1 --lang en

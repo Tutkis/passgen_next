@@ -49,6 +49,8 @@ ASCII_SYMBOLS = "!@#$%^&*()-_=+[]{};:,.<>?/~|"
 
 SIMILAR = frozenset("0O1lI")
 VOWELS = frozenset("AEIOUYaeiouy")
+# Одиночные гласные — ими закрывается остаток в один символ.
+SINGLE_VOWELS = ("a", "e", "i", "o", "u", "y")
 
 PRESET_LENGTHS = (6, 8, 10, 15, 30, 48, 64, 128, 256, 512, 1024)
 
@@ -489,6 +491,7 @@ STR = {
         "no_words": "нет списка слов для этого языка",
         "no_repeat_long": "«без повторов»: длина {length} больше набора ({n} символов)",
         "warn_no_repeat": "--no-repeat действует только в режиме random",
+        "warn_unreachable": "{bits} бит при этих настройках недостижимы — взял максимум",
         "bits": "стойкость: ≈ {bits} бит · {label}",
         "weak": "слабая",
         "medium": "средняя",
@@ -511,6 +514,7 @@ STR = {
         "no_words": "no word list for this language",
         "no_repeat_long": "“no repeats”: length {length} exceeds the set ({n} characters)",
         "warn_no_repeat": "--no-repeat only applies to the random mode",
+        "warn_unreachable": "{bits} bits are unreachable with these settings — using the maximum",
         "bits": "strength: ≈ {bits} bits · {label}",
         "weak": "weak",
         "medium": "fair",
@@ -533,6 +537,7 @@ STR = {
         "no_words": "该语言没有单词列表",
         "no_repeat_long": "「不重复」：长度 {length} 超过字符集（{n} 个字符）",
         "warn_no_repeat": "--no-repeat 仅适用于 random 模式",
+        "warn_unreachable": "当前设置无法达到 {bits} 位——已取最大值",
         "bits": "强度：约 {bits} 比特 · {label}",
         "weak": "弱",
         "medium": "中",
@@ -541,7 +546,7 @@ STR = {
     },
 }
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 
 
 def msg(lang: str, key: str, **kwargs) -> str:
@@ -582,7 +587,11 @@ def build_charset(*, lower: bool = True, upper: bool = True, digits: bool = True
                   symbols: bool = True, no_similar: bool = False,
                   custom: str | None = None) -> str:
     if custom:
-        return custom
+        # «aaaab» — это два символа, а не пять: дубли алфавит не расширяют.
+        charset = "".join(dict.fromkeys(custom))
+        if no_similar:
+            charset = "".join(ch for ch in charset if ch not in SIMILAR)
+        return charset
     charset = ""
     if lower:
         charset += ASCII_LOWER
@@ -766,8 +775,8 @@ def generate_syllables(length: int, charset: str, rng, *, kind: str = "ru",
         fits = [s for s in syllables if len(s) <= room]
         if fits:
             piece = rng.choice(fits)
-        else:  # остаток в один символ — режем слог (для ru это возможно)
-            piece = rng.choice(syllables)[:room]
+        else:  # остаток в один символ закрываем гласной, слог не режем
+            piece = rng.choice(SINGLE_VOWELS)
         chunks.append(piece)
         filled += len(piece)
 
@@ -806,18 +815,37 @@ def generate_words(count: int, charset: str, rng, *, lang: str = "ru") -> str:
 # Стойкость
 # ---------------------------------------------------------------------------
 
+def _guaranteed_bits(unique: int, pools: list[list[str]], length: int) -> float:
+    """log2 числа строк длины length, где каждый пул даёт хотя бы один символ."""
+    if not pools or len(pools) > length:
+        return length * math.log2(unique) if unique else 0.0
+    total = 0
+    for mask in range(1 << len(pools)):
+        removed = sum(len(pools[i]) for i in range(len(pools)) if mask & (1 << i))
+        size = unique - removed
+        if size <= 0:
+            continue
+        sign = -1 if bin(mask).count("1") % 2 else 1
+        total += sign * size ** length
+    return math.log2(total) if total > 0 else 0.0
+
+
 def entropy_bits(mode: str, length: int, charset: str, *, no_repeat: bool = False,
                  no_similar: bool = False, words_count: int = 6,
-                 lang_hint: str = "ru") -> float:
+                 lang_hint: str = "ru", groups: tuple[str, ...] = ()) -> float:
+    """Стойкость по фактическому алфавиту и схеме выбора генератора."""
     classes = classify(charset)
     lg = lambda n: math.log2(n) if n > 0 else 0.0  # noqa: E731
+    unique = len(set(charset))
+    tail_bits = lg(len(classes["others"])) + 3 * lg(len(classes["digits"]))
 
     if mode == "random":
-        if not charset:
+        if not unique:
             return 0.0
         if no_repeat:
-            return sum(lg(max(len(charset) - i, 1)) for i in range(length))
-        return length * lg(len(charset))
+            return sum(lg(max(unique - i, 1)) for i in range(length))
+        pools = [classes[name] for name in groups if classes[name]]
+        return _guaranteed_bits(unique, pools, length)
 
     if mode == "cv":
         pairs = max((length - 4) // 2, 0)
@@ -830,36 +858,43 @@ def entropy_bits(mode: str, length: int, charset: str, *, no_repeat: bool = Fals
 
     if mode == "words":
         words = WORD_LISTS.get(lang_hint) or WORD_LISTS["en"]
-        bits = words_count * lg(len(words))
-        bits += lg(len(classes["others"]))
-        bits += 3 * lg(len(classes["digits"]))
-        return bits
+        taken = min(words_count, len(words))
+        bits = math.log2(math.prod(len(words) - i for i in range(taken))) if taken else 0.0
+        if words_count > len(words):
+            bits = words_count * lg(len(words))
+        return bits + tail_bits
 
     kind = "zh" if mode == "zh" else "ru"
-    tail = (1 if classes["others"] else 0) + (3 if classes["digits"] else 0)
-    per_syllable = 3.4 if kind == "zh" else 2.5
-    count = math.ceil(max(length - tail, 0) / per_syllable)
-    bits = count * lg(len(syllable_pool(kind, no_similar)))
-    bits += lg(len(classes["others"]))
-    bits += 3 * lg(len(classes["digits"]))
-    return bits
+    pool = syllable_pool(kind, no_similar)
+    if not pool:
+        return 0.0
+    tail_len = (1 if classes["others"] else 0) + (3 if classes["digits"] else 0)
+    budget = max(length - tail_len, 0)
+    avg_len = sum(len(s) for s in pool) / len(pool)
+    min_len = min(len(s) for s in pool)
+    bits = (budget / avg_len) * lg(len(pool))
+    if budget % 2 == 1 and min_len >= 2:
+        bits += lg(len(SINGLE_VOWELS))
+    return bits + tail_bits
 
 
 def fit_bits(mode: str, target: int, charset: str, *, no_repeat: bool = False,
-             no_similar: bool = False, lang_hint: str = "ru") -> tuple[int, int]:
-    """Минимальная длина и число слов, при которых оценка стойкости >= target."""
+             no_similar: bool = False, lang_hint: str = "ru",
+             groups: tuple[str, ...] = (), max_words: int = 12,
+             max_length: int = 1024) -> tuple[int, int, bool]:
+    """Минимальные длина и число слов для target; третий флаг — цель достигнута."""
     if mode == "words":
-        for count in range(2, 65):
+        for count in range(2, max_words + 1):
             if entropy_bits("words", 0, charset, words_count=count,
                             lang_hint=lang_hint) >= target:
-                return 0, count
-        return 0, 64
+                return 0, count, True
+        return 0, max_words, False
 
-    for length in range(4, 1025):
+    for length in range(4, max_length + 1):
         if entropy_bits(mode, length, charset, no_repeat=no_repeat,
-                        no_similar=no_similar) >= target:
-            return length, 0
-    return 1024, 0
+                        no_similar=no_similar, groups=groups) >= target:
+            return length, 0, True
+    return max_length, 0, False
 
 
 def strength_label(bits: float, lang: str = "ru") -> str:
@@ -954,20 +989,25 @@ def main(argv: list[str] | None = None) -> int:
     if args.no_repeat and args.mode != "random":
         print(msg(lang, "warn_prefix") + msg(lang, "warn_no_repeat"), file=sys.stderr)
 
-    if args.min_bits > 0:
-        args.bits = True
-        args.length, args.words = fit_bits(
-            args.mode, args.min_bits, charset,
-            no_repeat=args.no_repeat, no_similar=args.no_similar, lang_hint=lang,
-        )
-        if args.mode != "words" and args.length < 6:
-            args.length = 6
-
-    rng = make_rng(args.seed)
     groups = tuple(
         name for name in ("lower", "upper", "digits", "others")
         if getattr(args, "symbols" if name == "others" else name, True)
     )
+
+    if args.min_bits > 0:
+        args.bits = True
+        args.length, args.words, reached = fit_bits(
+            args.mode, args.min_bits, charset,
+            no_repeat=args.no_repeat, no_similar=args.no_similar,
+            lang_hint=lang, groups=groups,
+        )
+        if args.mode != "words" and args.length < 6:
+            args.length = 6
+        if not reached:
+            print(msg(lang, "warn_prefix") + msg(lang, "warn_unreachable",
+                                                   bits=args.min_bits), file=sys.stderr)
+
+    rng = make_rng(args.seed)
 
     try:
         for _ in range(args.count):
@@ -994,7 +1034,7 @@ def main(argv: list[str] | None = None) -> int:
         bits = entropy_bits(
             args.mode, args.length, charset,
             no_repeat=args.no_repeat, no_similar=args.no_similar,
-            words_count=args.words, lang_hint=lang,
+            words_count=args.words, lang_hint=lang, groups=groups,
         )
         print(msg(lang, "bits", bits=round(bits),
                   label=strength_label(bits, lang)), file=sys.stderr)
