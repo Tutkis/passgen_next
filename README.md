@@ -74,7 +74,8 @@ to a deterministic `random.Random`, so the same seed gives the same passwords.
 3. The whole password is lowercased, then capital letters are placed: the first
    character, one or two random letters on odd positions starting from the third,
    and one more for every four characters of length beyond 16 (at 16 characters
-   that is 2–3 capitals, at 24 it is 4–5).
+   the extra count is random — never more than one per four extra characters
+   (16 chars gives 2–3 capitals, 24 gives 2–5).
 
 Transliteration uses exactly one Latin letter per consonant, so no digraphs
 ever appear: б b, в v, г g, д d, ж j, з z, к k, л l, м m, н n, п p, р r, с s,

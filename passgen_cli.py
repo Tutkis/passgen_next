@@ -702,8 +702,9 @@ def apply_case_words(phrase: str, rng) -> str:
         starts.append(starts[-1] + len(word) + len(WORD_SEP))
 
     room = max(0, (len(phrase) - 16) // 4)
-    total = 1 + rng.randint(1, 2) + (rng.randint(0, room) if room else 0)
-    picked = rng.sample(starts, min(total, len(starts)))
+    extra = 1 + rng.randint(1, 2) + (rng.randint(0, room) if room else 0)
+    others = starts[1:]
+    picked = [0] + rng.sample(others, min(extra, len(others)))
 
     chars = list(phrase.lower())
     for index in picked:
