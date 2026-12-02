@@ -721,8 +721,9 @@
       if (chars[i] === '-') starts.push(i + 1);
     }
     const room = Math.floor(Math.max(chars.length - 16, 0) / 4);
-    const total = 1 + 1 + randomInt(2) + (room > 0 ? randomInt(room + 1) : 0);
-    for (const index of shuffle(starts).slice(0, total)) {
+    const extra = 1 + randomInt(2) + (room > 0 ? randomInt(room + 1) : 0);
+    // Первое слово — всегда с заглавной, остальные выбираются случайно.
+    for (const index of [0].concat(shuffle(starts.slice(1)).slice(0, extra))) {
       if (/[a-z]/.test(chars[index] || '')) chars[index] = chars[index].toUpperCase();
     }
     return chars.join('');
