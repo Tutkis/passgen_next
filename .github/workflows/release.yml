@@ -53,6 +53,8 @@ jobs:
         run: |
           ./dist/${{ matrix.asset }} -m ru -l 16 -n 3
           ./dist/${{ matrix.asset }} -m zh -l 16 -n 3
+          ./dist/${{ matrix.asset }} -m words -w 6 --bits -n 2
+          ./dist/${{ matrix.asset }} -b 80 -m ru --bits -n 2
           ./dist/${{ matrix.asset }} -m random -l 20 --bits -s 7
           ./dist/${{ matrix.asset }} --help --lang zh | head -3
 

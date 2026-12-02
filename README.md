@@ -3,9 +3,9 @@
 [![Release](https://img.shields.io/github/v/release/tutkis/passgen_next?label=release)](https://github.com/tutkis/passgen_next/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-One static binary, no dependencies, no network. Four modes: a regular random
-password and three “easy” syllable modes you can dictate over the phone and
-still remember.
+One static binary, no dependencies, no network. Five modes: a regular random
+password, three “easy” syllable modes you can dictate over the phone, and a
+passphrase built from dictionary words.
 
 Same logic as the Python version (branch [`clip`](https://github.com/tutkis/passgen_next/tree/clip))
 and the web version (branch [`main`](https://github.com/tutkis/passgen_next)).
@@ -49,6 +49,8 @@ passgen                          # easy password, 15 characters
 passgen -m ru -l 16 -n 5         # five Russian-syllable passwords
 passgen -m zh -l 16 -n 5         # five pinyin-syllable passwords
 passgen -m random -l 20 -n 3     # three random passwords
+passgen -m words -w 6            # six-word passphrase
+passgen -b 80 -m ru              # length fitted to 80 bits or more
 passgen -m random --no-symbols --no-similar -l 12
 passgen -c "abc123" -l 10        # fully custom character set
 passgen -s 42 --bits             # reproducible + strength estimate
@@ -59,24 +61,32 @@ $ passgen -m zh -n 3
 TakunyIngyo|953
 QuExiongseN@508
 GunniesaIbu(073
+
+$ passgen -m words -w 6
+Chop-Fresh-Sheet-Dart-Kite-Grave+010
+Duo-Trait-Rally-Stuff-Sleet-Dug%258
+Slate-Dude-Clock-Bask-Tray-Wheat?928
 ```
 
 ## Modes
 
 | Mode | Output | Use for |
 |---|---|---|
-| `cv` (default) | consonant+vowel pairs, one symbol, three digits; character 1 uppercase plus 1–2 random letters on odd positions from the 3rd: `QyfuKahuvoh~624` | parity with the original passgen.exe |
+| `cv` (default) | consonant+vowel pairs, one symbol, three digits; uppercase on the first character and a random number of letters on odd positions from the 3rd: `QyfuKahuvoh~624` | parity with the original passgen.exe |
 | `ru` | Russian speech syllables in Latin letters: «ка-ро-ве» → `karove`, «ча-ша» → `cawa`; symbol and three digits at the end | typing by hand |
 | `zh` | pinyin syllables: «чжун-го» → `zhongguo`; symbol and three digits at the end | typing by hand |
+| `words` | 6 dictionary words by default, hyphen-separated, capital at every word start, symbol + three digits at the end: `Slate-Dude-Clock-Bask-Tray-Wheat?928` | passphrases you type yourself | 
 | `random` | N independent random characters, at least one from every enabled group | password managers, keys |
 
 ## Options
 
 | Flag | Meaning |
 |---|---|
-| `-m, --mode <cv\|ru\|zh\|random>` | generation mode, default `cv` |
+| `-m, --mode <cv\|ru\|zh\|random\|words>` | generation mode, default `cv` |
 | `-l, --length <N>` | password length, default `15` |
 | `-n, --count <K>` | how many passwords to print, default `1` |
+| `-w, --words <N>` | words in `words` mode, default `6` |
+| `-b, --min-bits <B>` | keep strength at `B` bits or more: the length (or the word count) is fitted to the result, and the estimate is printed; `-l` is ignored |
 | `-c, --charset <CHARS>` | custom character set; overrides the group flags |
 | `--lower` / `--no-lower` | lowercase `a-z`, default on |
 | `--upper` / `--no-upper` | uppercase `A-Z`, default on |
@@ -101,9 +111,29 @@ switches to a deterministic SplitMix64, so the same seed gives the same output.
 2. `cv` builds consonant+vowel pairs, then one symbol and three digits; `ru`
    and `zh` build syllables from the language tables instead.
 3. The whole password is lowercased, then capitals are placed: the first
-   character, one or two random letters on odd positions starting from the third,
-   and one more for every four characters of length beyond 16 (at 16 characters
-   that is 2–3 capitals, at 24 it is 4–5).
+   character plus one or two random letters on odd positions starting from the
+   third. Beyond 16 characters the count grows by a random 0…N, where
+   N = (length − 16) / 4 — never more than one extra capital per four extra
+   characters, and the positions are drawn at random among the allowed ones.
+
+4. `words` mode does the same on word boundaries: every word starts with a
+   capital, and beyond 16 characters a random number of extra word starts (up to
+   one per four characters) are capitalised. The middle of a word is never
+   touched, so the phrase stays readable and easy to type. Words never repeat
+   inside one passphrase.
+
+### Strength per mode
+
+| Mode | Bits at the default size | Source |
+|---|---|---|
+| `random` | ~92 at 16 characters | 54-character alphabet |
+| `words` | ~73 for 6 words (10,3 bits per word) | 1295 English / 1024 Russian words |
+| `ru` syllables | ~54 at 16 characters | 160 syllables |
+| `zh` syllables | ~47 at 16 characters | 404 pinyin syllables |
+| `cv` | ~56 at 16 characters | 19 × 6 pairs |
+
+`-b/--min-bits` converts a target into the smallest length (or word count) that
+reaches it using these formulas — `passgen -b 90 -m words` gives 8 words.
 
 Transliteration uses exactly one Latin letter per consonant, so no digraphs
 ever appear: б b, в v, г g, д d, ж j, з z, к k, л l, м m, н n, п p, р r, с s,

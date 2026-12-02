@@ -55,6 +55,216 @@ ya yan yang yao ye yi yin ying yo yong you yu yuan yue yun \
 za zai zan zang zao ze zei zen zeng zha zhai zhan zhang zhao zhe zhen zheng zhi \
 zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo zi zong zou zu zuan zui zun zuo";
 
+// Слова для режима words: EFF short list (1296 слов) и 1024 самых частых русских
+// слова в латинской записи той же таблицей, что и слоги (ж→j, х→h, ю→yu, я→ya).
+const WORDS_EN_TEXT: &str = "\
+acid acorn acre acts afar affix aged agent agile aging agony ahead \
+aide aids aim ajar alarm alias alibi alien alike alive aloe aloft \
+aloha alone amend amino ample amuse angel anger angle ankle apple april \
+apron aqua area arena argue arise armed armor army aroma array arson \
+art ashen ashes atlas atom attic audio avert avoid awake award awoke \
+axis bacon badge bagel baggy baked baker balmy banjo barge barn bash \
+basil bask batch bath baton bats blade blank blast blaze bleak blend \
+bless blimp blink bloat blob blog blot blunt blurt blush boast boat \
+body boil bok bolt boned boney bonus bony book booth boots boss \
+botch both boxer breed bribe brick bride brim bring brink brisk broad \
+broil broke brook broom brush buck bud buggy bulge bulk bully bunch \
+bunny bunt bush bust busy buzz cable cache cadet cage cake calm \
+cameo canal candy cane canon cape card cargo carol carry carve case \
+cash cause cedar chain chair chant chaos charm chase cheek cheer chef \
+chess chest chew chief chili chill chip chomp chop chow chuck chump \
+chunk churn chute cider cinch city civic civil clad claim clamp clap \
+clash clasp class claw clay clean clear cleat cleft clerk click cling \
+clink clip cloak clock clone cloth cloud clump coach coast coat cod \
+coil coke cola cold colt coma come comic comma cone cope copy \
+coral cork cost cot couch cough cover cozy craft cramp crane crank \
+crate crave crawl crazy creme crepe crept crib cried crisp crook crop \
+cross crowd crown crumb crush crust cub cult cupid cure curl curry \
+curse curve curvy cushy cut cycle dab dad daily dairy daisy dance \
+dandy darn dart dash data date dawn deaf deal dean debit debt \
+debug decaf decal decay deck decor decoy deed delay denim dense dent \
+depth derby desk dial diary dice dig dill dime dimly diner dingy \
+disco dish disk ditch ditzy dizzy dock dodge doing doll dome donor \
+donut dose dot dove down dowry doze drab drama drank draw dress \
+dried drift drill drive drone droop drove drown drum dry duck duct \
+dude dug duke duo dusk dust duty dwarf dwell eagle early earth \
+easel east eaten eats ebay ebony ebook echo edge eel eject elbow \
+elder elf elk elm elope elude elves email emit empty emu enter \
+entry envoy equal erase error erupt essay etch evade even evict evil \
+evoke exact exit fable faced fact fade fall false fancy fang fax \
+feast feed femur fence fend ferry fetal fetch fever fiber fifth fifty \
+film filth final finch fit five flag flaky flame flap flask fled \
+flick fling flint flip flirt float flock flop floss flyer foam foe \
+fog foil folic folk food fool found fox foyer frail frame fray \
+fresh fried frill frisk from front frost froth frown froze fruit gag \
+gains gala game gap gas gave gear gecko geek gem genre gift \
+gig gills given giver glad glass glide gloss glove glow glue goal \
+going golf gong good gooey goofy gore gown grab grain grant grape \
+graph grasp grass grave gravy gray green greet grew grid grief grill \
+grip grit groom grope growl grub grunt guide gulf gulp gummy guru \
+gush gut guy habit half halo halt happy harm hash hasty hatch \
+hate haven hazel hazy heap heat heave hedge hefty help herbs hers \
+hub hug hula hull human humid hump hung hunk hunt hurry hurt \
+hush hut ice icing icon icy igloo image ion iron islam issue \
+item ivory ivy jab jam jaws jazz jeep jelly jet jiffy job \
+jog jolly jolt jot joy judge juice juicy july jumbo jump junky \
+juror jury keep keg kept kick kilt king kite kitty kiwi knee \
+knelt koala kung ladle lady lair lake lance land lapel large lash \
+lasso last latch late lazy left legal lemon lend lens lent level \
+lever lid life lift lilac lily limb limes line lint lion lip \
+list lived liver lunar lunch lung lurch lure lurk lying lyric mace \
+maker malt mama mango manor many map march mardi marry mash match \
+mate math moan mocha moist mold mom moody mop morse most motor \
+motto mount mouse mousy mouth move movie mower mud mug mulch mule \
+mull mumbo mummy mural muse music musky mute nacho nag nail name \
+nanny nap navy near neat neon nerd nest net next niece ninth \
+nutty oak oasis oat ocean oil old olive omen onion only ooze \
+opal open opera opt otter ouch ounce outer oval oven owl ozone \
+pace pagan pager palm panda panic pants panty paper park party pasta \
+patch path patio payer pecan penny pep perch perky perm pest petal \
+petri petty photo plank plant plaza plead plot plow pluck plug plus \
+poach pod poem poet pogo point poise poker polar polio polka polo \
+pond pony poppy pork poser pouch pound pout power prank press print \
+prior prism prize probe prong proof props prude prune pry pug pull \
+pulp pulse puma punch punk pupil puppy purr purse push putt quack \
+quake query quiet quill quilt quit quota quote rabid race rack radar \
+radio raft rage raid rail rake rally ramp ranch range rank rant \
+rash raven reach react ream rebel recap relax relay relic remix repay \
+repel reply rerun reset rhyme rice rich ride rigid rigor rinse riot \
+ripen rise risk ritzy rival river roast robe robin rock rogue roman \
+romp rope rover royal ruby rug ruin rule runny rush rust rut \
+sadly sage said saint salad salon salsa salt same sandy santa satin \
+sauna saved savor sax say scale scam scan scare scarf scary scoff \
+scold scoop scoot scope score scorn scout scowl scrap scrub scuba scuff \
+sect sedan self send sepia serve set seven shack shade shady shaft \
+shaky sham shape share sharp shed sheep sheet shelf shell shine shiny \
+ship shirt shock shop shore shout shove shown showy shred shrug shun \
+shush shut shy sift silk silly silo sip siren sixth size skate \
+skew skid skier skies skip skirt skit sky slab slack slain slam \
+slang slash slate slaw sled sleek sleep sleet slept slice slick slimy \
+sling slip slit slob slot slug slum slurp slush small smash smell \
+smile smirk smog snack snap snare snarl sneak sneer sniff snore snort \
+snout snowy snub snuff speak speed spend spent spew spied spill spiny \
+spoil spoke spoof spool spoon sport spot spout spray spree spur squad \
+squat squid stack staff stage stain stall stamp stand stank stark start \
+stash state stays steam steep stem step stew stick sting stir stock \
+stole stomp stony stood stool stoop stop storm stout stove straw stray \
+strut stuck stud stuff stump stung stunt suds sugar sulk surf sushi \
+swab swan swarm sway swear sweat sweep swell swept swim swing swipe \
+swirl swoop swore syrup tacky taco tag take tall talon tamer tank \
+taper taps tarot tart task taste tasty taunt thank thaw theft theme \
+thigh thing think thong thorn those throb thud thumb thump thus tiara \
+tidal tidy tiger tile tilt tint tiny trace track trade train trait \
+trap trash tray treat tree trek trend trial tribe trick trio trout \
+truce truck trump trunk try tug tulip tummy turf tusk tutor tutu \
+tux tweak tweet twice twine twins twirl twist uncle uncut undo unify \
+union unit untie upon upper urban used user usher utter value vapor \
+vegan venue verse vest veto vice video view viral virus visa visor \
+vixen vocal voice void volt voter vowel wad wafer wager wages wagon \
+wake walk wand wasp watch water wavy wheat whiff whole whoop wick \
+widen widow width wife wifi wilt wimp wind wing wink wipe wired \
+wiry wise wish wispy wok wolf womb wool woozy word work worry \
+wound woven wrath wreck wrist xerox yahoo yam yard year yeast yelp \
+yield yodel yoga yoyo yummy zebra zero zesty zippy zone zoom";
+
+const WORDS_RU_TEXT: &str = "\
+menya tebya esli prosto kogda zdes znayu tolko bylo mojet budet mogu \
+spasibo nujno etogo byla ladno etom potomu teper dumayu nado vremya poka \
+daje privet skazal sebya doljen toje davai nikogda togda nego byli pravda \
+toboi skazat segodnya odin syuda mnoi sdelat vsegda delo mojno doljny poryadke \
+delat hotel mnogo posle etim vsego tvoi boje mister jizn potom takoi \
+kotoryi vseh vozmojno nemnogo takoe doljna moei lyudi znaete etoi svoyu tvoya \
+skazala nazad mojem vmeste sdelal kajetsya drug kuda nikto poetomu kotorye skolko \
+ponimayu snova jizni nravitsya lyudei videl lyublyu mesto znat prosti pohoje paren \
+domoi vsem dengi vremeni doma imenno doktor dumal govoril budem pryamo stoit \
+naiti razve svoei mojete prostite hotela hotite govorit davaite sovsem znal znaet \
+kakoi moego skaji dela vami svoi doljno tuda zavtra odna pered uveren \
+otsyuda nujna samom nujen verno rabotu kajdyi tvoei budut hvatit ponyal protiv \
+govoryu bolee nadeyus itak nelzya navernoe nami mogli radi rebyata hotya etih \
+otkuda takaya yasno drugoi izvinite viju videt mogut ravno skoro budto zovut \
+vidu dumala mejdu svoego vopros etomu goda kotoraya podojdi ruki takie vozmi \
+minut izvini mogla smotri rabota paru pora gospodi bystro tvoyu soboi skaju \
+gotov posmotri pervyi samoe videla pust meste skazali ploho smogu detei znaem \
+prav nikakih imeyu inogda svoih poidu brat vrode ryadom kotoruyu sdelala govorila \
+znala odnogo takim takogo uvidet govoryat ubil poiti druga dolgo rabotat dver \
+delaet vajno krome nujny zdorovo nomer problema problemy deneg tvoego odnu davno \
+uznat uverena prava pyat moih takje tomu deti opyat serezno rabotaet svoim \
+odnoi jena dumaete glaza vzyat srazu utrom pridetsya ideya dorogaya slova sdelali \
+videli pomnyu parnya moment utro stal skoree druzya silno govori smysle kotoroi \
+kotorogo kapitan raboty lyubov novyi boyus imeet stoi dnei golovu stolko ponyatno \
+dovolno dome poidem uvidimsya prejde sdelayu kakogo bystree ponyat zatem nikogo parni \
+samyi tvoe poverit slovo budete milaya stranno kakie odnajdy polagayu telo hoteli \
+svoe drugie vyglyadit podumal priyatno govorite obratno telefon mire gospodin dobroe plan \
+drugom djon puti delal tipa pytalsya pravdu pozdno rabote hotyat komu sestra \
+mesta drugih kstati govorili gorod vnimanie kofe kotoroe semya pozje dumat spat \
+vernulsya ostatsya huje dorogoi smojem kotoryh ujasno jdat sposob delayu gotovy smotret \
+vernus vpered idet takih rebenka storony smog syna igrat sami veryu ugodno \
+perevod kakoe vzyal stanet pytayus vnutri znali novosti dobryi skajite rebenok ostalos \
+delaete godu ponyala daleko vokrug hotim dvuh priyatel nikomu nedelyu vernut smojet \
+daite dvoe vidite dollarov sleduet neujeli gotova semi idem smotrite kruto istoriya \
+vdrug sprosit tvoih vtoroi vina djek zatknis minutu tvoim bolno trudno pomojet \
+problem naprimer znayut dobro spasti rojdeniya ostavit zabyl milo komnate nemu materi \
+milyi ledi ubili nikakogo sdelaem govorya neploho uznal prekrati derji gospoda svet \
+obrazom imet drugoe drugogo lyudyam pogodi imeni detka nedeli legko krainei malo \
+nenaviju dumaet druzei agent vmesto samogo otvet detektiv ponyatiya roditeli pokazat poehali \
+stalo svoimi vsei pomogite libo zabrat osobenno istorii voprosy minutku svidaniya gorode \
+sdelai lyubvi idite vyiti delayut delai byvaet ujin kupit stala lyuboi klyanus \
+vsemu zabud sekundu vybor poteryal maikl volnuisya nogi takom izvestno rabotayu lyubom \
+ostav svyazi vypit vody okei povodu uvidel povezlo mujik kotorym desyat iskat \
+tiho ostavil slojno goroda nedele hotelos prinyat istoriyu derjat podumala film rano \
+slovno kompanii spokoino rabotal podumat vesti brata blin pravo vvidu boga podarok \
+komnatu mira moemu samaya kurse namnogo mistera tyajelo odnim drugim uhodi maik \
+sredi pomogi genri golos storone veroyatno uvereny muja piter provesti lyudmi nevajno \
+doktora igra djordj vozmu korabl pozvol storonu igry soglasen pismo vniz utra \
+nikakoi svyaz spisok takuyu veselo sidet gorazdo vpervye semyu svidanie priiti rukah \
+kotorom synok naidu frenk stali pervym pover rasskaji imel kakim parnem mnogie \
+ehat nikuda golove staryi ottuda voprosov proiti drugu nikak svoem nedavno priehal \
+glaz moglo pytalas bros bogu volosy odnom djein tela nedel vsemi pervaya \
+pozvonyu navsegda pomnite zemle delu vpolne pytaetsya svoemu slava stoilo udalos delaem \
+komanda glavnoe denni zamuj sily druzyami aleks novaya pridet novye zvonil kupil \
+blizko samoi smysl lyubil delali maks meri damy jenu garri stoyat plevat \
+verit vzyali delala dveri zemlyu pervoi razgovor vidimo zvonok djeims novogo smojete \
+pohoj advokat kasaetsya sekund stop dali sdelaet hodit hvataet izmenit korol narod \
+novuyu jivet dumali popast kajdogo druguyu prosil voiny igru derjis zabyla minuty \
+odnako mysli vyhod plate vovse jenoi sojaleyu tvoem smogla etimi stanu parnei \
+pokoe poehat sadis dorogi pervoe vyyasnit ofis zapisi gody zabyt pravila slov \
+djimmi jiznyu sovet zanyat poprobui podruga rasskaju krasivaya poprosil udar adres devid \
+ostavte serjant vinovat otkryt napisal jdet novoe vybora pokaju doveryat oboih budte \
+naverno momenta obed video stoite vzyala pokaji knigu mnogoe zemli kakuyu uznala \
+silnee jeny vesma ponyali glupo uznaet dumayut sezon snaruji golova mamoi zanyatsya \
+kino svete vyidet vosem naidem pomogu magazin toni zametil biznes primerno uehat \
+pozvonil vyhodit popal otpusti smotryu smogli pravy idut gotovo plohoi uznali skajet \
+syurpriz vnimaniya dorogu voda delom kakom polnyi dokazat knigi voina plany mysl \
+vidno skajem rebyat ranee jertvy blije napisano golovy doroge vremena podumai zabavno \
+glavnyi vnizu kajduyu ostalsya vstavai mnenie tvoemu vryad postoi otdai priehali brosil \
+vernetsya lyubyat podhodit begi pole otkroi vodu seksom muzyka poberi nesmotrya gospoja \
+strane otdat trubku drugaya komnata detmi jivu imeete komandy pojalui poryadok gruppa \
+samye pozvoni vverh djim zakon igraet novoi uhoju taksi seriya ubila molodoi \
+emili odnomu uhodit snyat kakih keit odni yazyk direktor endi sprosil dnem \
+pervogo djei naverhu govorim pomog signal pomogaet gruppy edva otvetit spustya prinesti \
+sekret prikaz opasno pozvolyu brosit telefonu samyh gospod vnutr kompaniya tommi takimi \
+poidet volnuet pamyat starik kvartiru mozg stol djonni ublyudok poteryala pisat uvidela \
+peredat voiti vezde ustal sdelku poteryali klass smotrel derjite mark djerri skajete \
+fakt strany polno bejat sukin ukral dannye dvoih sveta zapah pridurok naidi \
+ubiraisya kostyum kazalos obsudit more ostavila sudya sledy general platit pytalis zabral \
+erik samym pesnyu pomogat novost silu jertva baksov drugimi obojayu dostat vovremya \
+klark odejdu prihodit zato zavisit soglasno uroven lyubila sobaka znak klub iskal \
+super jdal nepravda dostup tualet znakomy ofise slegka jdut pesnya naverh krasivo \
+zapis rabotala belyi zaiti dvajdy dumai djeik jelanie kniga mnogih raznye okazalsya \
+vozmite materyu suda kakovo sila uhodite ruka povsyudu sdelano beri plohaya sistema \
+vyhodnye sude uznayu napisat glazah brak poedu poteryat starye zvuk priehala dast \
+spit uviju spal vkus";
+
+fn word_pool(lang: Lang) -> Vec<&'static str> {
+    let text = match lang {
+        Lang::Ru => WORDS_RU_TEXT,
+        _ => WORDS_EN_TEXT,
+    };
+    text.split_whitespace().collect()
+}
+
+const WORD_SEP: char = '-';
+
 // ---------------------------------------------------------------------------
 // Язык интерфейса
 // ---------------------------------------------------------------------------
@@ -111,6 +321,8 @@ struct Texts {
     no_digits: &'static str,
     no_syllables: &'static str,
     too_short: &'static str,
+    min_words: &'static str,
+    no_words: &'static str,
     no_repeat_long: &'static str,
     warn_no_repeat: &'static str,
     bits: &'static str,
@@ -137,6 +349,8 @@ static RU: Texts = Texts {
     no_digits: "в наборе нет цифр — в конце нужны три цифры",
     no_syllables: "нет доступных слогов",
     too_short: "для слогов нужна длина побольше — от {n} символов",
+    min_words: "в режиме words нужно хотя бы {n} слова",
+    no_words: "нет списка слов для этого языка",
     no_repeat_long: "«без повторов»: длина {len} больше набора ({n} символов)",
     warn_no_repeat: "--no-repeat действует только в режиме random",
     bits: "стойкость: ≈ {bits} бит · {label}",
@@ -155,14 +369,19 @@ passgen — генератор паролей: обычные случайные
   passgen [ОПЦИИ]
 
 Режимы:
-  -m, --mode <cv|ru|zh|random>  cv — простой пароль как в оригинале (по умолчанию);
+  -m, --mode <cv|ru|zh|random|words>
+                                cv — простой пароль как в оригинале (по умолчанию);
                                 ru — слоги русской фонетики латиницей;
                                 zh — слоги пиньинь;
+                                words — парольная фраза из слов через дефис;
                                 random — обычный случайный набор
 
 Опции:
   -l, --length <N>              длина пароля (по умолчанию 15)
   -n, --count <K>               сколько паролей вывести (по умолчанию 1)
+  -w, --words <N>               слов в режиме words (по умолчанию 6)
+  -b, --min-bits <B>            держать стойкость не ниже B бит: длина и число
+                                слов подбираются под результат
   -c, --charset <CHARS>         свой набор символов; перекрывает галочки групп
       --lower/--no-lower        строчные a-z (по умолчанию да)
       --upper/--no-upper        заглавные A-Z (по умолчанию да)
@@ -181,6 +400,8 @@ passgen — генератор паролей: обычные случайные
   passgen -m ru -l 16 -n 5           пять слоговых паролей «по-русски»
   passgen -m zh -l 16 -n 5           пять слоговых паролей пиньинь
   passgen -m random -l 20 -n 3       три случайных пароля
+  passgen -m words -w 6 --bits       парольная фраза из шести слов
+  passgen -b 80 -m ru --bits         русский пароль не слабее 80 бит
   passgen -c \"abc123\" -l 10          свой набор символов
   passgen -s 42 --bits               воспроизводимо + стойкость
 ",
@@ -198,6 +419,8 @@ static EN: Texts = Texts {
     no_digits: "no digits in the set — three digits are required at the end",
     no_syllables: "no syllables available",
     too_short: "syllables need more length — from {n} characters",
+    min_words: "word mode needs at least {n} words",
+    no_words: "no word list for this language",
     no_repeat_long: "“no repeats”: length {len} exceeds the set ({n} characters)",
     warn_no_repeat: "--no-repeat only applies to the random mode",
     bits: "strength: ≈ {bits} bits · {label}",
@@ -216,14 +439,19 @@ Usage:
   passgen [OPTIONS]
 
 Modes:
-  -m, --mode <cv|ru|zh|random>  cv — easy password as in the original (default);
+  -m, --mode <cv|ru|zh|random|words>
+                                cv — easy password as in the original (default);
                                 ru — Russian syllables in Latin letters;
                                 zh — pinyin syllables;
+                                words — passphrase of dictionary words;
                                 random — regular random character set
 
 Options:
   -l, --length <N>              password length (default 15)
-  -n, --count <K>               how many passwords to print (default 1)
+  -n, --count <K>               how many passwords to print (default 1)\
+  -w, --words <N>               words in words mode (default 6)
+  -b, --min-bits <B>            keep strength at B bits or more: length and
+                                word count are fitted to the result
   -c, --charset <CHARS>         custom character set; overrides group flags
       --lower/--no-lower        lowercase a-z (default yes)
       --upper/--no-upper        uppercase A-Z (default yes)
@@ -242,6 +470,8 @@ Examples:
   passgen -m ru -l 16 -n 5           five Russian-syllable passwords
   passgen -m zh -l 16 -n 5           five pinyin-syllable passwords
   passgen -m random -l 20 -n 3       three random passwords
+  passgen -m words -w 6 --bits       six-word passphrase
+  passgen -b 80 -m ru --bits         Russian password at 80 bits or more
   passgen -c \"abc123\" -l 10          custom character set
   passgen -s 42 --bits               reproducible run + strength
 ",
@@ -259,6 +489,8 @@ static ZH: Texts = Texts {
     no_digits: "字符集中没有数字——末尾需要三个数字",
     no_syllables: "没有可用的音节",
     too_short: "音节模式需要更长——至少 {n} 个字符",
+    min_words: "单词模式至少需要 {n} 个单词",
+    no_words: "该语言没有单词列表",
     no_repeat_long: "「不重复」：长度 {len} 超过字符集（{n} 个字符）",
     warn_no_repeat: "--no-repeat 仅适用于 random 模式",
     bits: "强度：约 {bits} 比特 · {label}",
@@ -277,14 +509,18 @@ passgen — 密码生成器：普通随机密码与易记音节密码
   passgen [选项]
 
 模式：
-  -m, --mode <cv|ru|zh|random>  cv —— 与原程序相同的易记密码（默认）；
+  -m, --mode <cv|ru|zh|random|words>
+                                cv —— 与原程序相同的易记密码（默认）；
                                 ru —— 俄语音节的拉丁转写；
                                 zh —— 拼音音节；
+                                words —— 由单词组成的短语密码；
                                 random —— 普通随机字符
 
 选项：
   -l, --length <N>              密码长度（默认 15）
   -n, --count <K>               输出多少个密码（默认 1）
+  -w, --words <N>               words 模式的单词数（默认 6）
+  -b, --min-bits <B>            强度不低于 B 位：自动挑选长度与单词数
   -c, --charset <CHARS>         自定义字符集，覆盖分组开关
       --lower/--no-lower        小写字母 a-z（默认启用）
       --upper/--no-upper        大写字母 A-Z（默认启用）
@@ -601,8 +837,9 @@ fn generate_random(
 
 
 /// Заглавные: 1-й символ и 1–2 случайных на нечётных позициях (1-based, с 3-й),
-/// плюс по одной на каждые 4 символа длины сверх 16. Заглавными становятся
-/// только буквы: спецсимволы и цифры в конце остаются как есть.
+/// сверх 16 символов — ещё 0..N, где N = (длина − 16) / 4, то есть не больше
+/// одной дополнительной на каждые четыре символа. Заглавными становятся только
+/// буквы: спецсимволы и цифры в конце остаются как есть.
 fn apply_case(password: &str, rng: &mut Rng) -> String {
     let mut chars: Vec<char> = password.to_lowercase().chars().collect();
     let candidates: Vec<usize> = (2..chars.len())
@@ -610,7 +847,13 @@ fn apply_case(password: &str, rng: &mut Rng) -> String {
         .filter(|&index| chars[index].is_ascii_alphabetic())
         .collect();
     let bonus = chars.len().saturating_sub(16) / 4;
-    let extra = 1 + rng.below(2) as usize + bonus;
+    let extra = 1
+        + rng.below(2) as usize
+        + if bonus > 0 {
+            rng.below(bonus as u64 + 1) as usize
+        } else {
+            0
+        };
     let mut picked = candidates;
     rng.shuffle(&mut picked);
     for index in picked.into_iter().take(extra) {
@@ -717,6 +960,77 @@ fn generate_syllables(
     Ok(apply_case(&format!("{}{}", body, tail), rng))
 }
 
+/// Регистр для фразы: заглавная в начале каждого слова, сверх 16 символов —
+/// до одной дополнительной на каждые 4 символа, тоже на границах слов.
+/// Середину слова не трогаем: фразу должно быть слышно и легко набрать.
+fn apply_case_words(phrase: &str, rng: &mut Rng) -> String {
+    let mut chars: Vec<char> = phrase.to_lowercase().chars().collect();
+    let mut starts: Vec<usize> = vec![0];
+    for (index, ch) in chars.iter().enumerate() {
+        if *ch == WORD_SEP {
+            starts.push(index + 1);
+        }
+    }
+
+    let mut extra_starts: Vec<usize> = Vec::new();
+    let room = chars.len().saturating_sub(16) / 4;
+    if room > 0 {
+        let extra = rng.below(room as u64 + 1) as usize;
+        if extra > 0 && starts.len() > 1 {
+            let mut pool: Vec<usize> = starts[1..].to_vec();
+            rng.shuffle(&mut pool);
+            extra_starts = pool.into_iter().take(extra).collect();
+        }
+    }
+
+    for index in starts.iter().chain(extra_starts.iter()) {
+        if let Some(ch) = chars.get(*index) {
+            if ch.is_ascii_alphabetic() {
+                chars[*index] = ch.to_ascii_uppercase();
+            }
+        }
+    }
+    chars.into_iter().collect()
+}
+
+fn generate_words(
+    count: usize,
+    charset: &[char],
+    rng: &mut Rng,
+    lang: Lang,
+) -> Result<String, String> {
+    let t = lang.texts();
+    if count < 2 {
+        return Err(fill(t.min_words, &[("{n}", "2")]));
+    }
+    let pool = word_pool(lang);
+    if pool.is_empty() {
+        return Err(t.no_words.to_string());
+    }
+
+    let classes = classify(charset);
+    let mut tail = String::new();
+    if !classes.others.is_empty() {
+        tail.push(*rng.choice(&classes.others));
+    }
+    if !classes.digits.is_empty() {
+        for _ in 0..3 {
+            tail.push(*rng.choice(&classes.digits));
+        }
+    }
+
+    let picked: Vec<&str> = if count <= pool.len() {
+        let mut copy = pool.clone();
+        rng.shuffle(&mut copy);
+        copy.into_iter().take(count).collect()
+    } else {
+        (0..count).map(|_| *rng.choice(&pool)).collect()
+    };
+    let body = picked.join("-");
+
+    Ok(apply_case_words(&format!("{}{}", body, tail), rng))
+}
+
 // ---------------------------------------------------------------------------
 // Стойкость
 // ---------------------------------------------------------------------------
@@ -735,9 +1049,18 @@ fn entropy_bits(
     charset: &[char],
     no_repeat: bool,
     no_similar: bool,
+    words_count: usize,
+    lang: Lang,
 ) -> f64 {
     let classes = classify(charset);
     match mode {
+        "words" => {
+            let pool = word_pool(lang);
+            let mut bits = words_count as f64 * log2(pool.len() as f64);
+            bits += log2(classes.others.len() as f64);
+            bits += 3.0 * log2(classes.digits.len() as f64);
+            bits
+        }
         "random" => {
             if charset.is_empty() {
                 return 0.0;
@@ -782,6 +1105,31 @@ fn entropy_bits(
     }
 }
 
+/// Минимальная длина (или число слов), при которых оценка стойкости >= target.
+fn fit_bits(
+    mode: &str,
+    target: usize,
+    charset: &[char],
+    no_repeat: bool,
+    no_similar: bool,
+    lang: Lang,
+) -> (usize, usize) {
+    if mode == "words" {
+        for count in 2..=64 {
+            if entropy_bits("words", 0, charset, false, false, count, lang) >= target as f64 {
+                return (0, count);
+            }
+        }
+        return (0, 64);
+    }
+    for length in 4..=1024 {
+        if entropy_bits(mode, length, charset, no_repeat, no_similar, 6, lang) >= target as f64 {
+            return (length, 0);
+        }
+    }
+    (1024, 0)
+}
+
 fn strength_label(bits: f64, lang: Lang) -> &'static str {
     let t = lang.texts();
     if bits >= 80.0 {
@@ -803,6 +1151,8 @@ struct Options {
     mode: String,
     length: usize,
     count: usize,
+    words: usize,
+    min_bits: usize,
     charset: Option<String>,
     lower: bool,
     upper: bool,
@@ -860,6 +1210,8 @@ fn parse_args(argv: &[String], lang: Lang) -> Result<Parsed, String> {
         mode: "cv".to_string(),
         length: 15,
         count: 1,
+        words: 6,
+        min_bits: 0,
         charset: None,
         lower: true,
         upper: true,
@@ -886,7 +1238,7 @@ fn parse_args(argv: &[String], lang: Lang) -> Result<Parsed, String> {
             "-m" | "--mode" => {
                 let value = take_value(argv, &mut index, inline, flag, lang)?;
                 match value.as_str() {
-                    "cv" | "ru" | "zh" | "random" => options.mode = value,
+                    "cv" | "ru" | "zh" | "random" | "words" => options.mode = value,
                     _ => {
                         return Err(fill(t.unknown_mode, &[("{value}", value.as_str())]))
                     }
@@ -901,6 +1253,18 @@ fn parse_args(argv: &[String], lang: Lang) -> Result<Parsed, String> {
             "-n" | "--count" => {
                 let value = take_value(argv, &mut index, inline, flag, lang)?;
                 options.count = value
+                    .parse::<usize>()
+                    .map_err(|_| fill(t.bad_number, &[("{value}", value.as_str())]))?;
+            }
+            "-w" | "--words" => {
+                let value = take_value(argv, &mut index, inline, flag, lang)?;
+                options.words = value
+                    .parse::<usize>()
+                    .map_err(|_| fill(t.bad_number, &[("{value}", value.as_str())]))?;
+            }
+            "-b" | "--min-bits" => {
+                let value = take_value(argv, &mut index, inline, flag, lang)?;
+                options.min_bits = value
                     .parse::<usize>()
                     .map_err(|_| fill(t.bad_number, &[("{value}", value.as_str())]))?;
             }
@@ -955,7 +1319,7 @@ fn run() -> Result<(), (String, i32)> {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let lang = scan_lang(&argv).unwrap_or_else(Lang::detect);
 
-    let options = match parse_args(&argv, lang) {
+    let mut options = match parse_args(&argv, lang) {
         Ok(Parsed::Help) => {
             print!("{}", lang.texts().help);
             return Ok(());
@@ -990,7 +1354,27 @@ fn run() -> Result<(), (String, i32)> {
         return Err(fail(lang, t.empty_charset.to_string()));
     }
 
-    if options.mode != "random" && options.length < 6 {
+    if options.min_bits > 0 {
+        options.bits = true;
+        let (length, words) = fit_bits(
+            &options.mode,
+            options.min_bits,
+            &charset,
+            options.no_repeat,
+            options.no_similar,
+            lang,
+        );
+        if options.mode == "words" {
+            options.words = words.max(2);
+        } else {
+            options.length = length.max(6);
+        }
+    }
+
+    if options.mode == "words" && options.words < 2 {
+        return Err(fail(lang, fill(t.min_words, &[("{n}", "2")])));
+    }
+    if options.mode != "random" && options.mode != "words" && options.length < 6 {
         return Err(fail(lang, fill(t.min_simple, &[("{n}", "6")])));
     }
     if options.no_repeat && options.mode != "random" {
@@ -1027,6 +1411,7 @@ fn run() -> Result<(), (String, i32)> {
                 lang,
             ),
             "cv" => generate_cv(options.length, &charset, &mut rng, lang),
+            "words" => generate_words(options.words, &charset, &mut rng, lang),
             kind => generate_syllables(
                 options.length,
                 &charset,
@@ -1049,6 +1434,8 @@ fn run() -> Result<(), (String, i32)> {
             &charset,
             options.no_repeat,
             options.no_similar,
+            options.words,
+            lang,
         );
         eprintln!(
             "{}",
@@ -1109,7 +1496,8 @@ mod tests {
     #[test]
     fn capitals_follow_the_rule() {
         let charset = charset_default();
-        for (length, low, high) in [(16usize, 2usize, 3usize), (20, 3, 4), (24, 4, 5)] {
+        // 16 → 2–3; 20 → 2–4; 24 → 2–5: сверх 16 добавляется 0..(длина−16)/4
+        for (length, low, high) in [(16usize, 2usize, 3usize), (20, 2, 4), (24, 2, 5)] {
             let mut rng = Rng::seeded(9);
             for _ in 0..200 {
                 let password =
@@ -1221,6 +1609,45 @@ mod tests {
                 generate_syllables(16, &charset, &mut rng, "zh", false, Lang::Zh).unwrap();
             let body: String = password.chars().take(password.chars().count() - 4).collect();
             assert!(!body.ends_with('h'), "обрубок слога: {}", password);
+        }
+    }
+
+    #[test]
+    fn words_phrase_is_distinct_and_capitalised() {
+        let charset = charset_default();
+        for lang in [Lang::Ru, Lang::En] {
+            let mut rng = Rng::seeded(21);
+            for _ in 0..50 {
+                let phrase = generate_words(6, &charset, &mut rng, lang).unwrap();
+                let body: String = phrase.chars().take(phrase.chars().count() - 4).collect();
+                let words: Vec<&str> = body.split('-').collect();
+                assert_eq!(words.len(), 6, "слов в фразе: {}", phrase);
+                let mut sorted = words.clone();
+                sorted.sort_unstable();
+                sorted.dedup();
+                assert_eq!(sorted.len(), words.len(), "повтор слова: {}", phrase);
+                for word in &words {
+                    assert!(
+                        word.chars().next().unwrap().is_ascii_uppercase(),
+                        "слово без заглавной: {}",
+                        phrase
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn fit_bits_reaches_the_target() {
+        let charset = charset_default();
+        for target in [60usize, 75, 90] {
+            let (length, _) = fit_bits("ru", target, &charset, false, false, Lang::Ru);
+            let bits = entropy_bits("ru", length, &charset, false, false, 6, Lang::Ru);
+            assert!(bits >= target as f64, "ru: {} < {}", bits, target);
+
+            let (_, words) = fit_bits("words", target, &charset, false, false, Lang::Ru);
+            let bits = entropy_bits("words", 0, &charset, false, false, words, Lang::Ru);
+            assert!(bits >= target as f64, "words: {} < {}", bits, target);
         }
     }
 
