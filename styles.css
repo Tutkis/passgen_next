@@ -1,7 +1,7 @@
-/* passgen — PWA-генератор паролей. Светлая и тёмная темы, системный шрифт. */
+/* passgen — PWA-генератор паролей. Две темы: светлая и тёмная. */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --bg: #f5f6fa;
   --bg-glow: radial-gradient(1200px 600px at 15% -10%, #e6e9ff 0%, transparent 60%),
@@ -22,31 +22,32 @@
   --bad-soft: #fde8e6;
   --shadow: 0 1px 2px rgba(16, 19, 34, .06), 0 12px 32px rgba(16, 19, 34, .06);
   --radius: 18px;
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+          "PingFang SC", "Microsoft YaHei", sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1117;
-    --bg-glow: radial-gradient(1100px 560px at 12% -10%, #17203a 0%, transparent 60%),
-               radial-gradient(900px 480px at 100% 0%, #0e2a30 0%, transparent 55%);
-    --card: #151b26;
-    --card-soft: #1b2230;
-    --text: #e8ecf5;
-    --muted: #98a2b8;
-    --border: #273040;
-    --accent: #7c7bff;
-    --accent-contrast: #0d1117;
-    --accent-soft: #1e2140;
-    --ok: #4ade9f;
-    --ok-soft: #14291f;
-    --warn: #f4bd6a;
-    --warn-soft: #2c2314;
-    --bad: #ff8b7e;
-    --bad-soft: #2e1a18;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 16px 40px rgba(0, 0, 0, .35);
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0d1117;
+  --bg-glow: radial-gradient(1100px 560px at 12% -10%, #17203a 0%, transparent 60%),
+             radial-gradient(900px 480px at 100% 0%, #0e2a30 0%, transparent 55%);
+  --card: #151b26;
+  --card-soft: #1b2230;
+  --text: #e8ecf5;
+  --muted: #98a2b8;
+  --border: #273040;
+  --accent: #7c7bff;
+  --accent-contrast: #0d1117;
+  --accent-soft: #1e2140;
+  --ok: #4ade9f;
+  --ok-soft: #14291f;
+  --warn: #f4bd6a;
+  --warn-soft: #2c2314;
+  --bad: #ff8b7e;
+  --bad-soft: #2e1a18;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 16px 40px rgba(0, 0, 0, .35);
 }
 
 * { box-sizing: border-box; }
@@ -66,6 +67,7 @@ body {
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-size-adjust: 100%;
+  transition: background-color .2s ease, color .2s ease;
 }
 
 .app {
@@ -86,15 +88,20 @@ body {
 }
 
 .logo {
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
   display: grid;
   place-items: center;
   border-radius: 16px;
-  color: var(--accent-contrast);
+  color: #fff;
   background: linear-gradient(135deg, #4f46e5, #22d3ee);
-  box-shadow: 0 10px 24px rgba(79, 70, 229, .35);
+  box-shadow: 0 10px 24px rgba(79, 70, 229, .32);
   flex: none;
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
 }
 
 .titles h1 {
@@ -110,6 +117,60 @@ body {
   color: var(--muted);
 }
 
+.head-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.lang {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 8px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: center;
+}
+
+.lang:hover { color: var(--text); border-color: var(--accent); }
+.lang:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease;
+}
+
+.icon-btn:hover { color: var(--accent); border-color: var(--accent); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.icon-btn .ic-sun { display: none; }
+:root[data-theme="dark"] .icon-btn .ic-sun { display: block; }
+:root[data-theme="dark"] .icon-btn .ic-moon { display: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* ---------- карточка настроек ---------- */
 
 .card {
@@ -122,8 +183,6 @@ body {
   flex-direction: column;
   gap: 16px;
 }
-
-/* переключатель «простой пароль» */
 
 .switch {
   display: flex;
@@ -180,7 +239,7 @@ body {
   font-style: normal;
 }
 
-/* подпанель выбора слогов */
+/* выбор слогов */
 
 .subpanel {
   background: var(--card-soft);
@@ -194,7 +253,7 @@ body {
 
 .seg {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -207,12 +266,13 @@ body {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 9px 8px;
+  padding: 9px 6px;
   border-radius: 9px;
   cursor: pointer;
   transition: background .15s ease, color .15s ease;
+  line-height: 1.25;
 }
 
 .seg-btn:hover { color: var(--text); }
@@ -252,6 +312,7 @@ body {
   display: flex;
   align-items: baseline;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .field b {
@@ -278,7 +339,7 @@ input[type="range"] {
 input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--fill, 10%), var(--border) var(--fill, 10%), var(--border) 100%);
+  background: var(--border);
 }
 
 input[type="range"]::-moz-range-track {
@@ -443,11 +504,7 @@ input::placeholder { color: var(--muted); opacity: .7; }
   outline-offset: 2px;
 }
 
-.check input:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-}
-
+.check input:disabled { opacity: .4; cursor: not-allowed; }
 .check:has(input:disabled) { opacity: .55; cursor: not-allowed; }
 
 .check em {
@@ -480,7 +537,7 @@ button.ghost {
 button.primary {
   flex: 1 1 200px;
   border: 1px solid transparent;
-  color: var(--accent-contrast);
+  color: #fff;
   background: linear-gradient(135deg, #4f46e5, #6d5cff);
   box-shadow: 0 8px 20px rgba(79, 70, 229, .3);
 }
@@ -550,15 +607,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   transition: all .15s ease;
 }
 
-.copy:hover {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.copy.done {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
+.copy:hover { background: var(--accent-soft); color: var(--accent); }
+.copy.done { background: var(--ok-soft); color: var(--ok); }
 
 .meta {
   margin: 0;
@@ -622,8 +672,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   color: var(--muted);
 }
 
-.tips b { color: var(--text); font-weight: 600; }
-
 .foot {
   text-align: center;
   font-size: 12px;
@@ -672,9 +720,11 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 460px) {
   .app { padding: 18px 14px 36px; }
   .grid { grid-template-columns: 1fr 92px; }
-  .logo { width: 46px; height: 46px; border-radius: 14px; }
+  .logo { width: 44px; height: 44px; border-radius: 14px; }
   .titles h1 { font-size: 19px; }
   .row code { font-size: 14px; }
+  .seg { flex-direction: column; }
+  .head { gap: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

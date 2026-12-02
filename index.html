@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>passgen — генератор паролей</title>
-<meta name="description" content="Генератор паролей: надёжные случайные и простые «слоговые» пароли, которые легко запомнить. Работает офлайн, устанавливается как приложение.">
+<meta name="description" content="Генератор паролей: надёжные случайные и простые пароли из слогов (в том числе русских и китайских), которые легко запомнить. Работает офлайн.">
 <meta name="theme-color" content="#0d1117">
 <meta name="color-scheme" content="dark light">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -22,14 +22,33 @@
 
   <header class="head">
     <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 64 64" width="42" height="42" fill="none">
+      <svg viewBox="0 0 64 64" width="40" height="40" fill="none">
         <circle cx="21" cy="24" r="8" stroke="currentColor" stroke-width="5"/>
         <path d="M26 30 44 48M36 40l5-5M43 47l5-5" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
       </svg>
     </div>
     <div class="titles">
       <h1>passgen</h1>
-      <p class="sub">генератор паролей · офлайн · PWA</p>
+      <p class="sub" data-i18n="app.subtitle">генератор паролей · офлайн · PWA</p>
+    </div>
+    <div class="head-tools">
+      <label class="lang-wrap" title="Language">
+        <span class="sr-only">Language</span>
+        <select id="lang" class="lang">
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+          <option value="zh">中文</option>
+        </select>
+      </label>
+      <button id="theme" class="icon-btn" type="button" aria-label="Theme">
+        <svg class="ic-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <svg class="ic-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -39,30 +58,32 @@
       <input id="simple" type="checkbox">
       <span class="switch-track" aria-hidden="true"></span>
       <span class="switch-text">
-        Простой пароль <em>слоги — легко продиктовать и запомнить</em>
+        <span data-i18n="simple.label">Простой пароль</span>
+        <em data-i18n="simple.hint">слоги — легко продиктовать и запомнить</em>
       </span>
     </label>
 
-    <div id="sylWrap" class="sub hidden">
-      <div class="seg" role="radiogroup" aria-label="Тип слогов">
-        <button type="button" class="seg-btn is-active" data-syl="cv" role="radio" aria-checked="true">Согласная + гласная</button>
-        <button type="button" class="seg-btn" data-syl="ru" role="radio" aria-checked="false">Русские слоги латиницей</button>
+    <div id="sylWrap" class="subpanel hidden">
+      <div class="seg" role="radiogroup" aria-label="Syllables">
+        <button type="button" class="seg-btn is-active" data-syl="cv" role="radio" aria-checked="true" data-i18n="syl.cv">Согласная + гласная</button>
+        <button type="button" class="seg-btn" data-syl="ru" role="radio" aria-checked="false" data-i18n="syl.ru">Русские слоги</button>
+        <button type="button" class="seg-btn" data-syl="zh" role="radio" aria-checked="false" data-i18n="syl.zh">Китайские слоги</button>
       </div>
       <p class="hint" id="sylHint"></p>
     </div>
 
     <div class="grid">
       <label class="field grow">
-        <span>Длина пароля <b id="lenVal">16</b></span>
+        <span><span data-i18n="length">Длина пароля</span> <b id="lenVal">16</b></span>
         <input id="length" type="range" min="4" max="128" step="1" value="16">
       </label>
       <label class="field narrow">
-        <span>Паролей</span>
+        <span data-i18n="count">Паролей</span>
         <input id="count" type="number" min="1" max="50" step="1" value="5" inputmode="numeric">
       </label>
     </div>
 
-    <div class="presets" role="group" aria-label="Быстрый выбор длины">
+    <div class="presets" role="group" aria-label="Length presets">
       <button type="button" class="chip" data-len="8">8</button>
       <button type="button" class="chip" data-len="12">12</button>
       <button type="button" class="chip" data-len="16">16</button>
@@ -72,27 +93,27 @@
     </div>
 
     <fieldset class="checks">
-      <legend>Набор символов</legend>
-      <label class="check"><input id="lower" type="checkbox" checked><span>Строчные <em>a–z</em></span></label>
-      <label class="check"><input id="upper" type="checkbox" checked><span>Заглавные <em>A–Z</em></span></label>
-      <label class="check"><input id="digits" type="checkbox" checked><span>Цифры <em>0–9</em></span></label>
-      <label class="check"><input id="symbols" type="checkbox" checked><span>Спецсимволы <em>!@#$</em></span></label>
+      <legend data-i18n="charset">Набор символов</legend>
+      <label class="check"><input id="lower" type="checkbox" checked><span><span data-i18n="charset.lower">Строчные</span> <em>a–z</em></span></label>
+      <label class="check"><input id="upper" type="checkbox" checked><span><span data-i18n="charset.upper">Заглавные</span> <em>A–Z</em></span></label>
+      <label class="check"><input id="digits" type="checkbox" checked><span><span data-i18n="charset.digits">Цифры</span> <em>0–9</em></span></label>
+      <label class="check"><input id="symbols" type="checkbox" checked><span><span data-i18n="charset.symbols">Спецсимволы</span> <em>!@#$</em></span></label>
     </fieldset>
 
     <div class="row-checks">
-      <label class="check"><input id="noSimilar" type="checkbox" checked><span>Без похожих <em>0 O 1 l I</em></span></label>
-      <label class="check"><input id="noRepeat" type="checkbox"><span>Без повторов <em>каждый знак один раз</em></span></label>
+      <label class="check"><input id="noSimilar" type="checkbox" checked><span><span data-i18n="noSimilar">Без похожих</span> <em>0 O 1 l I</em></span></label>
+      <label class="check"><input id="noRepeat" type="checkbox"><span><span data-i18n="noRepeat">Без повторов</span> <em data-i18n="noRepeat.hint">каждый знак один раз</em></span></label>
     </div>
 
     <label class="field custom">
-      <span>Свой набор <small>перекрывает галочки выше</small></span>
-      <input id="custom" type="text" placeholder="например: abcdef0123456789_-" autocomplete="off" spellcheck="false">
+      <span><span data-i18n="custom">Свой набор</span> <small data-i18n="custom.hint">перекрывает галочки выше</small></span>
+      <input id="custom" type="text" placeholder="abcdef0123456789_-" autocomplete="off" spellcheck="false">
     </label>
 
     <div class="actions">
-      <button id="gen" class="primary" type="button">Сгенерировать</button>
-      <button id="copyAll" class="ghost" type="button">Копировать все</button>
-      <button id="install" class="ghost hidden" type="button">Установить</button>
+      <button id="gen" class="primary" type="button" data-i18n="generate">Сгенерировать</button>
+      <button id="copyAll" class="ghost" type="button" data-i18n="copyAll">Копировать все</button>
+      <button id="install" class="ghost hidden" type="button" data-i18n="install">Установить</button>
     </div>
   </section>
 
@@ -103,20 +124,16 @@
   </section>
 
   <section class="tips">
-    <h2>Что выбрать</h2>
+    <h2 data-i18n="tips.title">Что выбрать</h2>
     <ul>
-      <li><b>Важные аккаунты</b> — обычный режим, 16+ символов, буквы обоих регистров, цифры и спецсимволы.</li>
-      <li><b>Надо запомнить и набрать вручную</b> — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость.</li>
-      <li><b>Не используйте один пароль дважды.</b> Храните пароли в менеджере и включайте двухфакторную аутентификацию.</li>
+      <li data-i18n="tips.1">Важные аккаунты — обычный режим, 16+ символов, буквы обоих регистров, цифры и спецсимволы.</li>
+      <li data-i18n="tips.2">Надо запомнить и набрать вручную — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость.</li>
+      <li data-i18n="tips.3">Не используйте один пароль дважды. Храните пароли в менеджере и включайте двухфакторную аутентификацию.</li>
     </ul>
   </section>
 
   <footer class="foot">
-    <p>
-      Консольная версия — в ветке
-      <a href="https://github.com/tutkis/passgen_next/tree/clip" target="_blank" rel="noopener">clip</a>.
-      Лицензия MIT.
-    </p>
+    <p id="footText"></p>
   </footer>
 
 </main>
