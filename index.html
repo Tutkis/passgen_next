@@ -32,14 +32,20 @@
       <p class="sub" data-i18n="app.subtitle">генератор паролей · офлайн · PWA</p>
     </div>
     <div class="head-tools">
-      <label class="lang-wrap" title="Language">
+      <label class="lang-wrap" title="Язык / Language">
         <span class="sr-only">Language</span>
+        <span class="flag" id="langFlag" aria-hidden="true"></span>
         <select id="lang" class="lang">
           <option value="ru">RU</option>
           <option value="en">EN</option>
           <option value="zh">中文</option>
         </select>
       </label>
+      <button id="install" class="icon-btn hidden" type="button" aria-label="Install app">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3v11m0 0 4.2-4.2M12 14l-4.2-4.2M4 17v2.2A1.8 1.8 0 0 0 5.8 21h12.4A1.8 1.8 0 0 0 20 19.2V17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
       <button id="theme" class="icon-btn" type="button" aria-label="Theme">
         <svg class="ic-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
@@ -86,10 +92,6 @@
         <span data-i18n="count">Паролей</span>
         <input id="count" type="number" min="1" max="50" step="1" value="5" inputmode="numeric">
       </label>
-      <label class="field narrow" title="0 — не ограничивать">
-        <span data-i18n="minBits.label">Мин. бит</span>
-        <input id="minBits" type="number" min="0" max="200" step="5" value="0" inputmode="numeric">
-      </label>
     </div>
 
     <div class="presets" role="group" aria-label="Length presets" id="presetRow">
@@ -100,6 +102,42 @@
       <button type="button" class="chip" data-len="24">24</button>
       <button type="button" class="chip" data-len="32">32</button>
     </div>
+
+    <section class="bits" aria-labelledby="bitsTitle">
+      <div class="bits-head">
+        <h2 class="bits-heading" id="bitsTitle" data-i18n="bits.title">Минимальная криптостойкость</h2>
+        <p class="bits-sub" data-i18n="bits.sub">Задайте порог в битах — длина пароля или число слов подберутся под него.</p>
+      </div>
+
+      <div class="bits-cards" role="radiogroup" aria-labelledby="bitsTitle">
+        <button type="button" class="bits-card" data-bits="60" role="radio" aria-checked="false">
+          <span class="bits-num">60</span>
+          <span class="bits-card-title" data-i18n="bits.60.title">Онлайн-аккаунт</span>
+          <span class="bits-desc" data-i18n="bits.60.desc">вход с ограничением попыток</span>
+        </button>
+        <button type="button" class="bits-card" data-bits="75" role="radio" aria-checked="false">
+          <span class="bits-num">75</span>
+          <span class="bits-card-title" data-i18n="bits.75.title">Почта, банк</span>
+          <span class="bits-desc" data-i18n="bits.75.desc">важные аккаунты</span>
+        </button>
+        <button type="button" class="bits-card" data-bits="90" role="radio" aria-checked="false">
+          <span class="bits-num">90</span>
+          <span class="bits-card-title" data-i18n="bits.90.title">Если хеш утечёт</span>
+          <span class="bits-desc" data-i18n="bits.90.desc">перебор по украденной базе</span>
+        </button>
+        <button type="button" class="bits-card" data-bits="0" role="radio" aria-checked="false">
+          <span class="bits-num">—</span>
+          <span class="bits-card-title" data-i18n="bits.off.title">Без порога</span>
+          <span class="bits-desc" data-i18n="bits.off.desc">длина как задана</span>
+        </button>
+      </div>
+
+      <label class="bits-custom">
+        <span data-i18n="bits.custom">Своё значение</span>
+        <input id="minBits" type="number" min="0" max="200" step="5" value="0" inputmode="numeric">
+        <span class="bits-unit" data-i18n="bits.unit">бит</span>
+      </label>
+    </section>
 
     <fieldset class="checks">
       <legend data-i18n="charset">Набор символов</legend>
@@ -122,14 +160,25 @@
     <div class="actions">
       <button id="gen" class="primary" type="button" data-i18n="generate">Сгенерировать</button>
       <button id="copyAll" class="ghost" type="button" data-i18n="copyAll">Копировать все</button>
-      <button id="install" class="ghost hidden" type="button" data-i18n="install">Установить</button>
     </div>
+
   </section>
 
   <section class="results">
     <p id="error" class="error hidden" role="alert"></p>
     <div id="out" class="out" aria-live="polite"></div>
     <p class="meta" id="meta"></p>
+  </section>
+
+  <section class="checker" aria-labelledby="checkTitle">
+    <div class="bits-head">
+      <h2 class="bits-heading" id="checkTitle" data-i18n="check.title">Проверить пароль</h2>
+      <p class="bits-sub" data-i18n="check.sub">Вставьте свой пароль — оценка считается в браузере, никуда не отправляется.</p>
+    </div>
+    <input id="checkInput" class="check-input" type="text" autocomplete="off" autocapitalize="off"
+           spellcheck="false" placeholder="Вставьте пароль">
+    <p class="check-result" id="checkResult" aria-live="polite"></p>
+    <p class="check-note" data-i18n="check.note">Оценка приблизительная: база утечек не используется, словари и шаблоны учитываются.</p>
   </section>
 
   <section class="tips">

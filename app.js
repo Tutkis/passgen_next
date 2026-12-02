@@ -340,7 +340,7 @@
       'custom.placeholder': 'например: abcdef0123456789_-',
       generate: 'Сгенерировать',
       copyAll: 'Копировать все',
-      install: 'Установить',
+      install: 'Установить приложение',
       'tips.title': 'Что выбрать',
       'tips.1': 'Важные аккаунты — обычный режим, 16+ символов, буквы обоих регистров, цифры и спецсимволы.',
       'tips.2': 'Надо запомнить и набрать вручную — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость.',
@@ -357,10 +357,41 @@
       'meta.words': 'фраза: {n} слов',
       'meta.fitted': 'подобрано под {bits} бит',
       'meta.bits': '≈ {bits} бит',
-      'strength.weak': 'слабая',
-      'strength.medium': 'средняя',
-      'strength.good': 'надёжная',
-      'strength.excellent': 'отличная',
+      'check.title': 'Проверить пароль',
+      'check.sub': 'Вставьте свой пароль — оценка считается в браузере, никуда не отправляется.',
+      'check.placeholder': 'Вставьте пароль',
+      'check.bits': '≈ {bits} бит',
+      'check.detail': '{len} симв. · алфавит {pool}',
+      'check.weak': 'не хватит даже для онлайн-аккаунта с ограничением попыток',
+      'check.online': 'хватит для онлайн-аккаунта с ограничением попыток',
+      'check.mail': 'хватит для почты и банка',
+      'check.leak': 'хватит, даже если хеш утечёт',
+      'check.note': 'Оценка приблизительная: база утечек не используется, словари и шаблоны учитываются.',
+      'check.note.words': 'словарные слова: {n}',
+      'check.note.repeat': 'повтор «{s}»',
+      'check.note.sequence': 'последовательность символов',
+      'check.note.common': 'известный пароль из списков утечек',
+      'hint.words': 'Слова через дефис — легче всего запомнить; в конце спецсимвол и три цифры.',
+      'bits.title': 'Минимальная криптостойкость',
+      'bits.sub': 'Задайте порог в битах — длина пароля или число слов подберутся под него.',
+      'bits.60.title': 'Онлайн-аккаунт',
+      'bits.60.desc': 'вход с ограничением попыток',
+      'bits.75.title': 'Почта, банк',
+      'bits.75.desc': 'важные аккаунты',
+      'bits.90.title': 'Если хеш утечёт',
+      'bits.90.desc': 'перебор по украденной базе',
+      'bits.off.title': 'Без порога',
+      'bits.off.desc': 'длина как задана',
+      'bits.custom': 'Своё значение',
+      'bits.unit': 'бит',
+      'strength.weak': 'мало',
+      'strength.online': 'онлайн',
+      'strength.mail': 'почта, банк',
+      'strength.leak': 'утечка хеша',
+      'strength.tip.weak': 'Меньше 60 бит — не хватает даже для онлайн-аккаунта с ограничением попыток.',
+      'strength.tip.online': '60+ бит — онлайн-аккаунт с ограничением попыток (NIST SP 800-63B-4, OWASP).',
+      'strength.tip.mail': '75+ бит — почта, банк, важные аккаунты.',
+      'strength.tip.leak': '90+ бит — если хеш пароля может утечь и его будут перебирать офлайн.',
       'err.emptySet': 'набор символов пуст — отметьте группу или впишите свой набор',
       'err.noRepeatTooLong': '«без повторов»: длина {len} больше набора ({n} символов)',
       'err.minLength': 'минимальная длина в этом режиме — {n} символов',
@@ -405,7 +436,7 @@
       'custom.placeholder': 'e.g. abcdef0123456789_-',
       generate: 'Generate',
       copyAll: 'Copy all',
-      install: 'Install',
+      install: 'Install app',
       'tips.title': 'What to choose',
       'tips.1': 'Important accounts — use the regular mode, 16+ characters, both letter cases, digits and symbols.',
       'tips.2': 'If you must memorize and type it — use the “easy password”: syllables read like a word, while digits and a symbol keep it strong.',
@@ -422,10 +453,41 @@
       'meta.words': 'phrase: {n} words',
       'meta.fitted': 'fitted to {bits} bits',
       'meta.bits': '≈ {bits} bits',
-      'strength.weak': 'weak',
-      'strength.medium': 'fair',
-      'strength.good': 'strong',
-      'strength.excellent': 'excellent',
+      'check.title': 'Check a password',
+      'check.sub': 'Paste your password — the estimate is computed in the browser and never sent anywhere.',
+      'check.placeholder': 'Paste a password',
+      'check.bits': '≈ {bits} bits',
+      'check.detail': '{len} chars · alphabet {pool}',
+      'check.weak': 'not enough even for an online account with throttled attempts',
+      'check.online': 'enough for an online account with throttled attempts',
+      'check.mail': 'enough for mail and banking',
+      'check.leak': 'enough even if the hash leaks',
+      'check.note': 'Rough estimate: no breach database, only dictionaries and patterns.',
+      'check.note.words': 'dictionary words: {n}',
+      'check.note.repeat': 'repeat “{s}”',
+      'check.note.sequence': 'character sequence',
+      'check.note.common': 'a known password from breach lists',
+      'hint.words': 'Hyphen-separated words are the easiest to remember; a symbol and three digits close it.',
+      'bits.title': 'Minimum strength',
+      'bits.sub': 'Set the threshold in bits — the password length or word count is fitted to it.',
+      'bits.60.title': 'Online account',
+      'bits.60.desc': 'sign-in with throttled attempts',
+      'bits.75.title': 'Mail, bank',
+      'bits.75.desc': 'important accounts',
+      'bits.90.title': 'If the hash leaks',
+      'bits.90.desc': 'cracking of a stolen dump',
+      'bits.off.title': 'No threshold',
+      'bits.off.desc': 'length as set',
+      'bits.custom': 'Custom value',
+      'bits.unit': 'bits',
+      'strength.weak': 'too weak',
+      'strength.online': 'online',
+      'strength.mail': 'mail, bank',
+      'strength.leak': 'hash leak',
+      'strength.tip.weak': 'Below 60 bits — not enough even for an online account with throttling.',
+      'strength.tip.online': '60+ bits — online account with throttled attempts (NIST SP 800-63B-4, OWASP).',
+      'strength.tip.mail': '75+ bits — mail, banking, important accounts.',
+      'strength.tip.leak': '90+ bits — when the password hash may leak and be attacked offline.',
       'err.emptySet': 'the character set is empty — tick a group or enter your own set',
       'err.noRepeatTooLong': '“no repeats”: length {len} exceeds the set ({n} characters)',
       'err.minLength': 'minimum length in this mode is {n} characters',
@@ -470,7 +532,7 @@
       'custom.placeholder': '例如：abcdef0123456789_-',
       generate: '生成',
       copyAll: '全部复制',
-      install: '安装',
+      install: '安装应用',
       'tips.title': '如何选择',
       'tips.1': '重要账号——使用普通模式，16 位以上，大小写字母、数字和符号。',
       'tips.2': '需要记住并手动输入时——用「易记密码」：音节读起来像单词，末尾数字和符号保证强度。',
@@ -485,10 +547,41 @@
       'meta.words': '短语：{n} 个单词',
       'meta.fitted': '已匹配 {bits} 位',
       'meta.bits': '≈ {bits} 比特',
-      'strength.weak': '弱',
-      'strength.medium': '中',
-      'strength.good': '强',
-      'strength.excellent': '很强',
+      'check.title': '检查密码',
+      'check.sub': '粘贴你的密码——评估在浏览器内完成，不会上传。',
+      'check.placeholder': '粘贴密码',
+      'check.bits': '约 {bits} 位',
+      'check.detail': '{len} 字符 · 字母表 {pool}',
+      'check.weak': '连有次数限制的在线账号都不够',
+      'check.online': '够用于有次数限制的在线账号',
+      'check.mail': '够用于邮箱和银行',
+      'check.leak': '即使哈希泄露也够用',
+      'check.note': '这是近似评估：没有泄露库，只考虑词典和常见模式。',
+      'check.note.words': '词典单词：{n}',
+      'check.note.repeat': '重复“{s}”',
+      'check.note.sequence': '字符序列',
+      'check.note.common': '常见泄露密码',
+      'hint.words': '用连字符连接的单词最容易记住；末尾一个符号和三个数字。',
+      'bits.title': '最低强度',
+      'bits.sub': '设置位数阈值——密码长度或单词数会自动匹配。',
+      'bits.60.title': '在线账号',
+      'bits.60.desc': '登录有次数限制',
+      'bits.75.title': '邮箱、银行',
+      'bits.75.desc': '重要账号',
+      'bits.90.title': '哈希泄露',
+      'bits.90.desc': '被盗库离线破解',
+      'bits.off.title': '不设阈值',
+      'bits.off.desc': '按设定长度',
+      'bits.custom': '自定义',
+      'bits.unit': '位',
+      'strength.weak': '太弱',
+      'strength.online': '在线',
+      'strength.mail': '邮箱、银行',
+      'strength.leak': '哈希泄露',
+      'strength.tip.weak': '低于 60 位——连有次数限制的在线账号都不够。',
+      'strength.tip.online': '60 位以上——有尝试次数限制的在线账号（NIST SP 800-63B-4、OWASP）。',
+      'strength.tip.mail': '75 位以上——邮箱、银行等重要账号。',
+      'strength.tip.leak': '90 位以上——密码哈希可能泄露并被离线暴力破解时。',
       'err.emptySet': '字符集为空——请勾选分组或输入自定义字符',
       'err.noRepeatTooLong': '「不重复」：长度 {len} 超过字符集（{n} 个字符）',
       'err.minLength': '该模式的最小长度为 {n} 个字符',
@@ -747,6 +840,176 @@
     return applyCaseWords(picked.join('-') + tail.join(''));
   }
 
+  /** Флаги языков — инлайновым SVG: эмодзи-флаги на Windows не рисуются. */
+  const FLAGS = {
+    ru: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect y="13.3" width="60" height="13.4" fill="#0039a6"/><rect y="26.7" width="60" height="13.3" fill="#d52b1e"/></svg>',
+    en: '<svg viewBox="0 0 60 40"><defs><clipPath id="ukClip"><rect width="60" height="40" rx="2"/></clipPath></defs><g clip-path="url(#ukClip)"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="4"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></g></svg>',
+    zh: '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#de2910"/><path d="M19 8l2.4 7.4h7.8l-6.3 4.6 2.4 7.4-6.3-4.6-6.3 4.6 2.4-7.4-6.3-4.6h7.8z" fill="#ffde00"/></svg>'
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* проверка произвольного пароля на стойкость                           */
+  /* ------------------------------------------------------------------ */
+
+  const COMMON_PASSWORDS = new Set(`password 123456 123456789 12345678 qwerty 111111 iloveyou admin
+    welcome monkey dragon letmein abc123 password1 qwerty123 12345 1q2w3e4r football baseball
+    sunshine princess master shadow superman michael jennifer trustno1 654321 121212 q1w2e3r4
+    zxcvbnm asdfgh passw0rd p@ssw0rd hello freedom whatever qazwsx`.split(/\s+/).filter(Boolean));
+
+  const LEET = { '4': 'a', '@': 'a', '0': 'o', '3': 'e', '1': 'l', '!': 'i', '5': 's', '$': 's', '7': 't', '8': 'b', '9': 'g' };
+
+  let EN_SET = null;
+  let RU_SET = null;
+
+  function wordSets() {
+    if (!EN_SET) EN_SET = new Set(EN_WORDS);
+    if (!RU_SET) RU_SET = new Set(RU_WORDS);
+    return [EN_SET, RU_SET];
+  }
+
+  /** Буквы пароля в нижнем регистре с раскрытой leet-заменой — для поиска слов. */
+  function normalizeWord(password) {
+    let out = '';
+    for (const ch of password.toLowerCase()) {
+      if (ch >= 'a' && ch <= 'z') out += ch;
+      else if (LEET[ch]) out += LEET[ch];
+    }
+    return out;
+  }
+
+  /** Длина самого длинного словарного слова, начинающегося с позиции start. */
+  function dictionaryHit(text, start) {
+    const [en, ru] = wordSets();
+    const max = Math.min(14, text.length - start);
+    for (let len = max; len >= 3; len--) {
+      const piece = text.slice(start, start + len);
+      if (en.has(piece) || ru.has(piece) || COMMON_PASSWORDS.has(piece)) return len;
+    }
+    return 0;
+  }
+
+  /**
+   * Оценка стойкости чужого пароля: длина × log2(алфавит), но со скидками за
+   * словарные слова, повторы и последовательности. Это не zxcvbn: базы утечек
+   * нет, поэтому результат — верхняя граница, а не приговор.
+   */
+  function checkPassword(password) {
+    const len = [...password].length;
+    if (!len) return null;
+
+    const naive = (() => {
+      let pool = 0;
+      if (/[a-z]/.test(password)) pool += 26;
+      if (/[A-Z]/.test(password)) pool += 26;
+      if (/[0-9]/.test(password)) pool += 10;
+      if (/[^A-Za-z0-9]/.test(password)) pool += 33;
+      return pool ? { pool, bits: len * Math.log2(pool) } : null;
+    })();
+    if (!naive) return null;
+
+    const digits = (password.match(/[0-9]/g) || []).length;
+    const symbols = (password.match(/[^A-Za-z0-9]/g) || []).length;
+
+    // Словарные слова стоят ~12 бит на слово, даже если это 8 букв.
+    const norm = normalizeWord(password);
+    let letterBits = 0;
+    let words = 0;
+    for (let i = 0; i < norm.length;) {
+      const hit = dictionaryHit(norm, i);
+      if (hit) {
+        letterBits += Math.log2(EN_WORDS.length) + 1;
+        words += 1;
+        i += hit;
+        continue;
+      }
+      let j = i + 1;
+      while (j < norm.length && !dictionaryHit(norm, j)) j += 1;
+      const run = norm.slice(i, j);
+      const vowels = (run.match(/[aeiouy]/g) || []).length;
+      const pronounceable = run.length >= 4 && vowels / run.length >= 0.2;
+      // Читаемый кусок перебирают по слогам (~3.5 бита на букву), случайный — по буквам.
+      letterBits += pronounceable ? Math.max(14, run.length * 3.5) : run.length * Math.log2(26);
+      i = j;
+    }
+
+    let bits = letterBits + digits * Math.log2(10) + symbols * Math.log2(33);
+    bits = Math.min(bits, naive.bits);
+
+    // Фраза из одних слов через разделитель: слова ценятся по словарю, а
+    // разделители почти ничего не добавляют.
+    if (/^[A-Za-z]+(?:[-_. ][A-Za-z]+)+$/.test(password)) {
+      const parts = password.split(/[-_. ]/);
+      bits = Math.min(bits, parts.length * 14 + (parts.length - 1));
+    }
+
+    const notes = [];
+    if (words) notes.push(t('check.note.words', { n: words }));
+
+    // Повторы одного символа и последовательности (abc, 987) не добавляют выбора.
+    const repeats = password.match(/(.)\1{2,}/g) || [];
+    for (const run of repeats) {
+      bits -= (run.length - 1) * (Math.log2(26) + 1);
+      notes.push(t('check.note.repeat', { s: run }));
+    }
+
+    let sequences = 0;
+    for (let i = 0; i + 2 < len; i++) {
+      const a = password.charCodeAt(i);
+      const b = password.charCodeAt(i + 1);
+      const c = password.charCodeAt(i + 2);
+      if (Math.abs(b - a) === 1 && Math.abs(c - b) === 1) sequences += 1;
+    }
+    if (sequences) {
+      bits -= sequences * 2.5;
+      notes.push(t('check.note.sequence'));
+    }
+
+    const flat = password.toLowerCase();
+    if (COMMON_PASSWORDS.has(flat) || COMMON_PASSWORDS.has(norm)) {
+      bits = Math.min(bits, 12);
+      notes.push(t('check.note.common'));
+    }
+
+    bits = Math.max(2, Math.round(bits));
+    return { bits, len, pool: naive.pool, notes };
+  }
+
+  function runCheck() {
+    const password = ui.checkInput.value;
+    const result = checkPassword(password);
+    ui.checkResult.replaceChildren();
+    if (!result) return;
+
+    const strength = strengthInfo(result.bits);
+    const badge = document.createElement('span');
+    badge.className = 'strength ' + strength.level;
+    badge.textContent = strength.text;
+    badge.title = strength.tip;
+
+    const verdictKey = result.bits >= 90 ? 'check.leak'
+      : result.bits >= 75 ? 'check.mail'
+        : result.bits >= 60 ? 'check.online'
+          : 'check.weak';
+
+    const line = document.createElement('span');
+    line.className = 'check-line';
+    line.textContent = `${t('check.bits', { bits: result.bits })} · ${t('check.detail', { len: result.len, pool: result.pool })}`;
+
+    const verdict = document.createElement('span');
+    verdict.className = 'check-verdict';
+    verdict.textContent = t(verdictKey);
+
+    ui.checkResult.append(badge, line, verdict);
+    if (result.notes.length) {
+      const notes = document.createElement('span');
+      notes.className = 'check-notes';
+      notes.textContent = result.notes.join(' · ');
+      ui.checkResult.append(notes);
+    }
+  }
+
+  let checkTimer = 0;
+
   /* ------------------------------------------------------------------ */
   /* состояние и DOM                                                     */
   /* ------------------------------------------------------------------ */
@@ -758,6 +1021,11 @@
     sylWrap: $('sylWrap'),
     sylHint: $('sylHint'),
     sylBtns: Array.from(document.querySelectorAll('.seg-btn')),
+    langFlag: $('langFlag'),
+    bitsCards: Array.from(document.querySelectorAll('.bits-card')),
+    bitsCustom: document.querySelector('.bits-custom'),
+    checkInput: $('checkInput'),
+    checkResult: $('checkResult'),
     length: $('length'),
     lenVal: $('lenVal'),
     lenField: $('lenField'),
@@ -766,7 +1034,8 @@
     minBits: $('minBits'),
     presetRow: $('presetRow'),
     count: $('count'),
-    presets: Array.from(document.querySelectorAll('.chip')),
+    presets: Array.from(document.querySelectorAll('.chip[data-len]')),
+
     lower: $('lower'),
     upper: $('upper'),
     digits: $('digits'),
@@ -849,6 +1118,12 @@
     ui.custom.placeholder = t('custom.placeholder');
     ui.foot.innerHTML = t('foot');
     ui.lang.value = settings.lang;
+    ui.langFlag.innerHTML = FLAGS[settings.lang] || FLAGS.ru;
+    ui.checkInput.placeholder = t('check.placeholder');
+    if (ui.checkInput.value) runCheck();
+
+    ui.install.setAttribute('aria-label', t('install'));
+    ui.install.title = t('install');
 
     const themeKey = settings.theme === 'dark' ? 'themeLight' : 'themeDark';
     ui.theme.setAttribute('aria-label', t(themeKey));
@@ -865,7 +1140,7 @@
   }
 
   function updateSylHint() {
-    const key = settings.syl === 'cv' ? 'hint.cv' : settings.syl === 'ru' ? 'hint.ru' : 'hint.zh';
+    const key = `hint.${settings.syl}`;
     ui.sylHint.textContent = t(key);
   }
 
@@ -912,6 +1187,12 @@
     for (const chip of ui.presets) {
       chip.classList.toggle('is-active', Number(chip.dataset.len) === settings.length);
     }
+    for (const card of ui.bitsCards) {
+      const active = !bitsFromField && Number(card.dataset.bits) === settings.minBits;
+      card.classList.toggle('is-active', active);
+      card.setAttribute('aria-checked', String(active));
+    }
+    ui.bitsCustom.classList.toggle('is-active', bitsFromField && settings.minBits > 0);
     updateSylHint();
   }
 
@@ -957,11 +1238,16 @@
     return row;
   }
 
+  /**
+   * Пороги — из требований, а не «на глаз»: NIST SP 800-63B-4 с ограничением
+   * попыток ≈60 бит, важные аккаунты (почта, банк) ≈75, если хеш пароля может
+   * утечь и его перебирают офлайн — 90+.
+   */
   function strengthInfo(bits) {
-    if (bits >= 80) return { text: t('strength.excellent'), level: 'good' };
-    if (bits >= 60) return { text: t('strength.good'), level: 'good' };
-    if (bits >= 40) return { text: t('strength.medium'), level: 'medium' };
-    return { text: t('strength.weak'), level: 'bad' };
+    if (bits >= 90) return { text: `${t('strength.leak')} ≥ 90`, level: 'good', tip: t('strength.tip.leak') };
+    if (bits >= 75) return { text: `${t('strength.mail')} ≥ 75`, level: 'good', tip: t('strength.tip.mail') };
+    if (bits >= 60) return { text: `${t('strength.online')} ≥ 60`, level: 'medium', tip: t('strength.tip.online') };
+    return { text: `${t('strength.weak')} < 60`, level: 'bad', tip: t('strength.tip.weak') };
   }
 
   function modeOf() {
@@ -977,6 +1263,11 @@
     if (kind === 'zh') return settings.noSimilar ? ZH_SYLLABLES.filter((s) => !s.includes('l')) : ZH_SYLLABLES;
     return RU_SYLLABLES;
   }
+
+  /** Последняя посчитанная стойкость — подсказка в поле «Своё значение». */
+  let lastBits = 0;
+  /** Что сейчас определяет стойкость: карточка-плашка или поле «Своё значение». */
+  let bitsFromField = false;
 
   /** Оценка стойкости по режиму: биты на токен, а не на букву. */
   function bitsFor(mode, length, words, charset, groups) {
@@ -1068,6 +1359,8 @@
     lastGenerated = result;
 
     const bits = Math.round(bitsFor(mode, length, words, charset, groups));
+    lastBits = bits;
+    ui.minBits.placeholder = String(bits);
     const strength = strengthInfo(bits);
     const detail = {
       random: t('meta.alphabet', { n: charset.length }),
@@ -1081,6 +1374,7 @@
     const badge = document.createElement('span');
     badge.className = 'strength ' + strength.level;
     badge.textContent = strength.text;
+    badge.title = strength.tip;
     const suffix = fitted ? ` · ${t('meta.fitted', { bits: settings.minBits })}` : '';
     ui.meta.append(badge, document.createTextNode(` ${t('meta.bits', { bits })} · ${detail}${suffix}`));
   }
@@ -1167,12 +1461,36 @@
     generate();
   });
 
+  // Клик по полю «Своё значение» делает его определяющим: серая подсказка —
+  // это текущая оценка, она же становится целевой стойкостью, а длина (или
+  // число слов) подбирается под неё. Пока порог не задан, клик только делает
+  // поле главным — повторные клики уже ничего не меняют.
+  function adoptFieldBits() {
+    const wasEmpty = settings.minBits === 0;
+    bitsFromField = true;
+    if (wasEmpty && lastBits > 0) {
+      settings.minBits = clamp(Math.round(lastBits), 0, 200);
+      ui.minBits.value = String(settings.minBits);
+      saveSettings();
+      generate();
+    }
+    syncControls();
+  }
+
+  ui.minBits.addEventListener('focus', adoptFieldBits);
+  ui.minBits.addEventListener('click', adoptFieldBits);
+
   ui.minBits.addEventListener('input', () => {
     settings.minBits = clamp(parseInt(ui.minBits.value, 10) || 0, 0, 200);
     ui.minBits.value = String(settings.minBits);
     saveSettings();
     syncControls();
     generate();
+  });
+
+  ui.checkInput.addEventListener('input', () => {
+    clearTimeout(checkTimer);
+    checkTimer = setTimeout(runCheck, 150);
   });
 
   ui.length.addEventListener('input', () => {
@@ -1182,6 +1500,17 @@
     saveSettings();
     generate();
   });
+
+  for (const card of ui.bitsCards) {
+    card.addEventListener('click', () => {
+      bitsFromField = false;
+      settings.minBits = Number(card.dataset.bits);
+      ui.minBits.value = String(settings.minBits);
+      saveSettings();
+      syncControls();
+      generate();
+    });
+  }
 
   for (const chip of ui.presets) {
     chip.addEventListener('click', () => {

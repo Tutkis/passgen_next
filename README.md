@@ -30,8 +30,12 @@ all randomness comes from `crypto.getRandomValues`.
 - Strength estimate in bits — counted per mode, by tokens rather than letters —
   and a **min bits** field: give the target and the length or word count is
   fitted to reach it. Length presets, one-click copy.
-- Install to the home screen, offline via service worker, settings kept in
-  `localStorage`.
+- **Password check**: paste any password and get its strength in bits plus what
+  it is good for — ranked against the same 60 / 75 / 90 thresholds, with
+  dictionary words, repeats, sequences and known-password lists taken into
+  account. Runs entirely in the browser.
+- Install to the home screen straight from the header icon, offline via service
+  worker, settings kept in `localStorage`.
 - Three interface languages (ru / en / zh) and light / dark themes.
 
 ## Install as an app
