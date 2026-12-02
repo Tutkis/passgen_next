@@ -270,7 +270,7 @@ STR = {
     },
 }
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 
 def msg(lang: str, key: str, **kwargs) -> str:
@@ -448,9 +448,12 @@ def generate_syllables(length: int, charset: str, rng, *, kind: str = "ru",
     chunks: list[str] = []
     filled = 0
     while filled < budget:
-        syllable = rng.choice(syllables)
         room = budget - filled
-        piece = syllable if len(syllable) <= room else syllable[:room]
+        fits = [s for s in syllables if len(s) <= room]
+        if fits:
+            piece = rng.choice(fits)
+        else:  # остаток в один символ — режем слог (для ru это возможно)
+            piece = rng.choice(syllables)[:room]
         chunks.append(piece)
         filled += len(piece)
 
