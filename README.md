@@ -4,8 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A password generator that lives in the browser: works offline, installs as an
-app, sends nothing anywhere. No accounts, no analytics, no network requests —
-all randomness comes from `crypto.getRandomValues`.
+app, never sends a password anywhere. No accounts, no analytics, no backend —
+all randomness comes from `crypto.getRandomValues`. The only network traffic is
+loading and updating the app's own files.
 
 **Docs:** [Русский](README.ru.md) · [中文](README.zh.md) ·
 [Wiki](https://github.com/tutkis/passgen_next/wiki)
@@ -76,6 +77,10 @@ Same generation logic outside the browser:
 |---|---|---|
 | [`clip`](https://github.com/tutkis/passgen_next/tree/clip) | Python 3 | single script, no dependencies |
 | [`clir`](https://github.com/tutkis/passgen_next/tree/clir) | Rust | static binaries for Windows and Linux, [Releases](https://github.com/tutkis/passgen_next/releases) |
+
+All three follow the same rules — modes, capitals, entropy model and fitting
+limits — written down in [SPEC.md](SPEC.md). Each branch runs its own tests on
+push.
 
 ## How the syllable modes work
 

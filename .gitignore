@@ -21,6 +21,14 @@ venv/
 # Если хотите держать exe в репозитории — удалите строку ниже.
 passgen.exe
 
+# Артефакты сборки Rust (в ветке clir собирается в target/)
+/target/
+node_modules/
+
+# Артефакты сборки Rust (в ветке clir собирается в target/)
+/target/
+node_modules/
+
 # Локальные служебные файлы
 push.sh
 .env.example.bak

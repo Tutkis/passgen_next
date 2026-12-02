@@ -1,7 +1,8 @@
 # passgen — 密码生成器（网页 / PWA）
 
-浏览器里的密码生成器：可离线使用，可安装为应用，不上传任何数据。
-没有账号、没有统计、没有网络请求——所有随机性来自 `crypto.getRandomValues`。
+浏览器里的密码生成器：可离线使用，可安装为应用，密码从不上传。
+没有账号、没有统计、没有服务器——所有随机性来自 `crypto.getRandomValues`。
+唯一的网络流量是加载和更新应用自身的文件。
 
 **文档：** [English](README.md) · [Русский](README.ru.md) ·
 [Wiki](https://github.com/tutkis/passgen_next/wiki)
@@ -61,6 +62,9 @@
 |---|---|---|
 | [`clip`](https://github.com/tutkis/passgen_next/tree/clip) | Python 3 | 单个脚本，无依赖 |
 | [`clir`](https://github.com/tutkis/passgen_next/tree/clir) | Rust | Windows 与 Linux 静态二进制，[Releases](https://github.com/tutkis/passgen_next/releases) |
+
+三个实现遵循同一套规则——模式、大小写、强度模型与长度拟合——写在
+[SPEC.md](SPEC.md) 里。每个分支在 push 时运行自己的测试。
 
 ## 音节模式的原理
 

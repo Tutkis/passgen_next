@@ -31,6 +31,8 @@
 
   const SIMILAR = new Set(['0', '1', 'O', 'l', 'I']);
   const VOWELS = new Set('AEIOUYaeiouy');
+  /** Одиночные гласные — ими закрывается остаток в один символ. */
+  const VOWEL_CHARS = ['a', 'e', 'i', 'o', 'u', 'y'];
 
   // Слоги русской фонетики: одна латинская буква на согласную.
   const RU_CONSONANTS = ['b', 'v', 'g', 'd', 'j', 'z', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'f', 'h', 'q', 'c', 'w', 'x'];
@@ -357,6 +359,7 @@
       'meta.cv': 'слоги: согласная+гласная',
       'meta.words': 'фраза: {n} слов',
       'meta.fitted': 'подобрано под {bits} бит',
+      'meta.unreachable': 'максимум при этих настройках',
       'meta.ru': 'слоги: русская фонетика',
       'meta.zh': 'слоги: пиньинь',
       'meta.words': 'фраза: {n} слов',
@@ -394,7 +397,7 @@
       'strength.mail': 'почта, банк',
       'strength.leak': 'утечка хеша',
       'strength.tip.weak': 'Меньше 60 бит — не хватает даже для онлайн-аккаунта с ограничением попыток.',
-      'strength.tip.online': '60+ бит — онлайн-аккаунт с ограничением попыток (NIST SP 800-63B-4, OWASP).',
+      'strength.tip.online': '60+ бит — онлайн-аккаунт с ограничением попыток (порог этой оценки).',
       'strength.tip.mail': '75+ бит — почта, банк, важные аккаунты.',
       'strength.tip.leak': '90+ бит — если хеш пароля может утечь и его будут перебирать офлайн.',
       'err.emptySet': 'набор символов пуст — отметьте группу или впишите свой набор',
@@ -458,6 +461,7 @@
       'meta.cv': 'syllables: consonant+vowel',
       'meta.words': 'phrase: {n} words',
       'meta.fitted': 'fitted to {bits} bits',
+      'meta.unreachable': 'the most these settings allow',
       'meta.ru': 'syllables: Russian phonetics',
       'meta.zh': 'syllables: pinyin',
       'meta.words': 'phrase: {n} words',
@@ -495,7 +499,7 @@
       'strength.mail': 'mail, bank',
       'strength.leak': 'hash leak',
       'strength.tip.weak': 'Below 60 bits — not enough even for an online account with throttling.',
-      'strength.tip.online': '60+ bits — online account with throttled attempts (NIST SP 800-63B-4, OWASP).',
+      'strength.tip.online': '60+ bits — online account with throttled attempts (threshold of this estimate).',
       'strength.tip.mail': '75+ bits — mail, banking, important accounts.',
       'strength.tip.leak': '90+ bits — when the password hash may leak and be attacked offline.',
       'err.emptySet': 'the character set is empty — tick a group or enter your own set',
@@ -561,6 +565,7 @@
       'meta.zh': '音节：拼音',
       'meta.words': '短语：{n} 个单词',
       'meta.fitted': '已匹配 {bits} 位',
+      'meta.unreachable': '当前设置的上限',
       'meta.bits': '≈ {bits} 比特',
       'check.title': '检查密码',
       'check.sub': '粘贴你的密码——评估在浏览器内完成，不会上传。',
@@ -594,7 +599,7 @@
       'strength.mail': '邮箱、银行',
       'strength.leak': '哈希泄露',
       'strength.tip.weak': '低于 60 位——连有次数限制的在线账号都不够。',
-      'strength.tip.online': '60 位以上——有尝试次数限制的在线账号（NIST SP 800-63B-4、OWASP）。',
+      'strength.tip.online': '60 位以上——有尝试次数限制的在线账号（本工具的评估阈值）。',
       'strength.tip.mail': '75 位以上——邮箱、银行等重要账号。',
       'strength.tip.leak': '90 位以上——密码哈希可能泄露并被离线暴力破解时。',
       'err.emptySet': '字符集为空——请勾选分组或输入自定义字符',
@@ -618,6 +623,8 @@
   const MIN_LEN = 4;
   const MIN_SIMPLE_LEN = 6;
   const MAX_LEN = 128;
+  /** Потолок числа слов — столько же, сколько в поле ввода. */
+  const MAX_WORDS = 12;
 
   const DEFAULTS = {
     lang: null,
@@ -671,7 +678,12 @@
 
   function buildCharset(s) {
     const custom = s.custom.trim();
-    if (custom) return Array.from(custom);
+    if (custom) {
+      // Один и тот же символ дважды не расширяет алфавит: «aaaab» — это {a, b}.
+      let own = [...new Set(Array.from(custom))];
+      if (s.noSimilar) own = own.filter((ch) => !SIMILAR.has(ch));
+      return own;
+    }
 
     let chars = '';
     if (s.lower) chars += GROUPS.lower;
@@ -808,7 +820,8 @@
     while (length < budget) {
       const room = budget - length;
       const fits = syllables.filter((syllable) => syllable.length <= room);
-      const piece = fits.length ? pick(fits) : pick(syllables).slice(0, room);
+      // Обрезать слог нельзя: остаток в один символ закрываем гласной.
+      const piece = fits.length ? pick(fits) : pick(VOWEL_CHARS);
       chunks.push(piece);
       length += piece.length;
     }
@@ -1254,9 +1267,11 @@
   }
 
   /**
-   * Пороги — из требований, а не «на глаз»: NIST SP 800-63B-4 с ограничением
-   * попыток ≈60 бит, важные аккаунты (почта, банк) ≈75, если хеш пароля может
-   * утечь и его перебирают офлайн — 90+.
+   * Пороги 60 / 75 / 90 бит — собственная модель проекта, а не требование
+   * стандарта: NIST SP 800-63B-4 нормирует длину пароля (15 символов для
+   * однофакторной аутентификации) и не задаёт порогов энтропии. Здесь это
+   * ориентир: с ограничением попыток хватает ≈60 бит, важные аккаунты (почта,
+   * банк) ≈75, если хеш пароля может утечь и его перебирают офлайн — 90+.
    */
   function strengthInfo(bits) {
     if (bits >= 90) return { text: `${t('strength.leak')} ≥ 90`, level: 'good', tip: t('strength.tip.leak') };
@@ -1275,8 +1290,9 @@
   }
 
   function syllablePool(kind) {
-    if (kind === 'zh') return settings.noSimilar ? ZH_SYLLABLES.filter((s) => !s.includes('l')) : ZH_SYLLABLES;
-    return RU_SYLLABLES;
+    const pool = kind === 'zh' ? ZH_SYLLABLES : RU_SYLLABLES;
+    // «l» похожа на «1» — с включённой настройкой убираем слоги с ней.
+    return settings.noSimilar ? pool.filter((s) => !s.includes('l')) : pool;
   }
 
   /** Последняя посчитанная стойкость — подсказка в поле «Своё значение». */
@@ -1284,24 +1300,91 @@
   /** Что сейчас определяет стойкость: карточка-плашка или поле «Своё значение». */
   let bitsFromField = false;
 
-  /** Оценка стойкости по режиму: биты на токен, а не на букву. */
+  /** Пул-ы символов, из которых генератор гарантирует хотя бы по одному. */
+  function forcedPools(groups, s) {
+    if (s.custom.trim()) return [];
+    const pools = [];
+    if (s.lower && groups.lower.length) pools.push(groups.lower);
+    if (s.upper && groups.upper.length) pools.push(groups.upper);
+    if (s.digits && groups.digits.length) pools.push(groups.digits);
+    if (s.symbols && groups.others.length) pools.push(groups.others);
+    return pools;
+  }
+
+  /**
+   * log2 числа строк длины length, где каждый из пулов даёт хотя бы один
+   * символ, — включениями-исключениями по непересекающимся группам.
+   */
+  function guaranteedBits(unique, pools, length) {
+    if (!pools.length || pools.length > length) return length * Math.log2(unique);
+    const k = pools.length;
+    let total = 0;
+    for (let mask = 0; mask < (1 << k); mask++) {
+      let removed = 0;
+      let selected = 0;
+      for (let i = 0; i < k; i++) {
+        if (mask & (1 << i)) {
+          removed += pools[i].length;
+          selected += 1;
+        }
+      }
+      const size = unique - removed;
+      if (size <= 0) continue;
+      total += (selected % 2 ? -1 : 1) * Math.pow(size, length);
+    }
+    return total > 0 ? Math.log2(total) : 0;
+  }
+
+  /** Стойкость слогового пароля по реальному пулу: токенов, а не букв. */
+  function syllableBits(mode, length, groups) {
+    const pool = syllablePool(mode);
+    if (!pool.length) return 0;
+    const lg = (n) => (n > 0 ? Math.log2(n) : 0);
+    const tailLen = (groups.others.length ? 1 : 0) + (groups.digits.length ? 3 : 0);
+    const budget = Math.max(length - tailLen, 0);
+    const avgLen = pool.reduce((sum, syllable) => sum + syllable.length, 0) / pool.length;
+    const minLen = pool.reduce((min, syllable) => Math.min(min, syllable.length), Infinity);
+    let bits = (budget / avgLen) * lg(pool.length);
+    // Остаток в один символ закрывается гласной, если слоги не короче двух.
+    if (budget % 2 === 1 && minLen >= 2) bits += lg(VOWEL_CHARS.length);
+    bits += groups.others.length ? lg(groups.others.length) : 0;
+    bits += groups.digits.length ? 3 * lg(groups.digits.length) : 0;
+    return bits;
+  }
+
+  /**
+   * Оценка стойкости по режиму: биты на токен, а не на букву. Считается по
+   * фактическому алфавиту (без дублей) и по той же схеме выбора, что и в
+   * генераторе: гарантированные группы — включениями-исключениями,
+   * «без повторов» — размещениями, фраза — размещениями из словаря.
+   */
   function bitsFor(mode, length, words, charset, groups) {
     const lg = (n) => (n > 0 ? Math.log2(n) : 0);
     const tailBits = (groups.others.length ? lg(groups.others.length) : 0)
       + (groups.digits.length ? 3 * lg(groups.digits.length) : 0);
 
     if (mode === 'words') {
-      return words * lg(wordPool().length) + tailBits;
+      const pool = wordPool();
+      if (!pool.length) return 0;
+      const taken = Math.min(words, pool.length);
+      let space = 1;
+      for (let i = 0; i < taken; i++) space *= (pool.length - i);
+      const bits = words > pool.length ? words * lg(pool.length) : Math.log2(space);
+      return bits + tailBits;
     }
+
+    const unique = new Set(charset).size;
+
     if (mode === 'random') {
-      if (!charset.length) return 0;
+      if (!unique) return 0;
       if (settings.noRepeat) {
         let space = 1;
-        for (let i = 0; i < length; i++) space *= Math.max(charset.length - i, 1);
+        for (let i = 0; i < length; i++) space *= Math.max(unique - i, 1);
         return Math.log2(space);
       }
-      return length * lg(charset.length);
+      return guaranteedBits(unique, forcedPools(groups, settings), length);
     }
+
     if (mode === 'cv') {
       const pairs = Math.floor((length - 4) / 2);
       return pairs * lg(groups.consonants.length * groups.vowels.length)
@@ -1309,24 +1392,22 @@
         + lg(groups.others.length || groups.consonants.length)
         + 3 * lg(groups.digits.length);
     }
-    const tail = (groups.others.length ? 1 : 0) + (groups.digits.length ? 3 : 0);
-    const perSyllable = mode === 'zh' ? 3.4 : 2.5;
-    const count = Math.ceil((length - tail) / perSyllable);
-    return count * lg(syllablePool(mode).length) + tailBits;
+
+    return syllableBits(mode, length, groups);
   }
 
   /** Минимальные длина или число слов, при которых оценка достигает target. */
   function fitBits(target, mode, charset, groups) {
     if (mode === 'words') {
-      for (let count = 2; count <= 64; count++) {
-        if (bitsFor('words', 0, count, charset, groups) >= target) return { words: count };
+      for (let count = 2; count <= MAX_WORDS; count++) {
+        if (bitsFor('words', 0, count, charset, groups) >= target) return { words: count, achieved: true };
       }
-      return { words: 64 };
+      return { words: MAX_WORDS, achieved: false };
     }
     for (let len = Math.max(minLength(), MIN_LEN); len <= MAX_LEN; len++) {
-      if (bitsFor(mode, len, 0, charset, groups) >= target) return { length: len };
+      if (bitsFor(mode, len, 0, charset, groups) >= target) return { length: len, achieved: true };
     }
-    return { length: MAX_LEN };
+    return { length: MAX_LEN, achieved: false };
   }
 
   function generate() {
@@ -1339,12 +1420,25 @@
     let words = settings.words;
     let fitted = false;
 
+    let reached = true;
+
     try {
       if (settings.minBits > 0) {
         const fit = fitBits(settings.minBits, mode, charset, groups);
-        if (fit.words) words = fit.words;
-        if (fit.length) length = fit.length;
-        fitted = true;
+        if (fit.words) {
+          words = fit.words;
+          settings.words = words;
+          ui.words.value = String(words);
+        }
+        if (fit.length) {
+          length = fit.length;
+          settings.length = length;
+          ui.length.value = String(length);
+        }
+        // Подбор упёрся в потолок длины или числа слов — цель не достигнута.
+        fitted = fit.achieved;
+        reached = fit.achieved;
+        if (fitted) saveSettings();
       }
 
       if (mode === 'words') {
@@ -1390,7 +1484,9 @@
     badge.className = 'strength ' + strength.level;
     badge.textContent = strength.text;
     badge.title = strength.tip;
-    const suffix = fitted ? ` · ${t('meta.fitted', { bits: settings.minBits })}` : '';
+    const suffix = fitted
+      ? ` · ${t('meta.fitted', { bits: settings.minBits })}`
+      : (settings.minBits > 0 && !reached ? ` · ${t('meta.unreachable', { bits })}` : '');
     ui.meta.append(badge, document.createTextNode(` ${t('meta.bits', { bits })} · ${detail}${suffix}`));
   }
 
@@ -1610,4 +1706,10 @@
   applyTheme();
   syncControls();
   generate();
+  /* Для тестов и отладки из консоли; на работу приложения не влияет. */
+  globalThis.__passgen = {
+    settings, generate, buildCharset, classify, bitsFor, fitBits, checkPassword,
+    passwordRandom, passwordCv, passwordSyllables, passwordWords, wordPool, syllablePool,
+    forcedPools, guaranteedBits, syllableBits
+  };
 })();
