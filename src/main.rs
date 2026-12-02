@@ -1,8 +1,9 @@
 //! passgen — генератор паролей: обычные случайные и «простые» слоговые.
 //!
 //! Режимы:
-//!   cv     — пары «согласная+гласная», спецсимвол и три цифры, 1-й и 7-й
-//!            символы заглавные (как в оригинальном passgen.exe);
+//!   cv     — пары «согласная+гласная», спецсимвол и три цифры; заглавные —
+//!            1-й символ и 1–2 случайных на нечётных позициях с 3-й
+//!            (как в оригинальном passgen.exe);
 //!   ru     — слоги русской фонетики латиницей: «ка-ро-ве» -> `karove`;
 //!   zh     — слоги пиньинь: «чжун-го» -> `zhongguo`;
 //!   random — N независимых случайных символов, по одному из каждой группы.
@@ -598,6 +599,29 @@ fn generate_random(
     Ok(result.into_iter().collect())
 }
 
+
+/// Заглавные: 1-й символ и 1–2 случайных на нечётных позициях (1-based, с 3-й),
+/// плюс по одной на каждые 4 символа длины сверх 16. Заглавными становятся
+/// только буквы: спецсимволы и цифры в конце остаются как есть.
+fn apply_case(password: &str, rng: &mut Rng) -> String {
+    let mut chars: Vec<char> = password.to_lowercase().chars().collect();
+    let candidates: Vec<usize> = (2..chars.len())
+        .step_by(2)
+        .filter(|&index| chars[index].is_ascii_alphabetic())
+        .collect();
+    let bonus = chars.len().saturating_sub(16) / 4;
+    let extra = 1 + rng.below(2) as usize + bonus;
+    let mut picked = candidates;
+    rng.shuffle(&mut picked);
+    for index in picked.into_iter().take(extra) {
+        chars[index] = chars[index].to_ascii_uppercase();
+    }
+    if let Some(first) = chars.first_mut() {
+        *first = first.to_ascii_uppercase();
+    }
+    chars.into_iter().collect()
+}
+
 fn generate_cv(
     length: usize,
     charset: &[char],
@@ -636,12 +660,7 @@ fn generate_cv(
         parts.push(*rng.choice(&classes.digits));
     }
 
-    let mut password: Vec<char> = parts.iter().map(|ch| ch.to_ascii_lowercase()).collect();
-    password[0] = password[0].to_ascii_uppercase();
-    if password.len() >= 7 && password[6].is_ascii_alphabetic() {
-        password[6] = password[6].to_ascii_uppercase();
-    }
-    Ok(password.into_iter().collect())
+    Ok(apply_case(&parts.iter().collect::<String>(), rng))
 }
 
 fn generate_syllables(
@@ -695,10 +714,7 @@ fn generate_syllables(
         }
     }
 
-    let combined = format!("{}{}", body, tail).to_lowercase();
-    let mut chars: Vec<char> = combined.chars().collect();
-    chars[0] = chars[0].to_ascii_uppercase();
-    Ok(chars.into_iter().collect())
+    Ok(apply_case(&format!("{}{}", body, tail), rng))
 }
 
 // ---------------------------------------------------------------------------
@@ -1080,8 +1096,38 @@ mod tests {
                 assert_eq!(password.chars().count(), length, "длина {}", length);
                 let chars: Vec<char> = password.chars().collect();
                 assert!(chars[0].is_ascii_uppercase(), "1-й символ заглавный");
-                if length >= 7 && chars[6].is_ascii_alphabetic() {
-                    assert!(chars[6].is_ascii_uppercase(), "7-й символ заглавный");
+                for (index, ch) in chars.iter().enumerate() {
+                    if ch.is_ascii_uppercase() {
+                        assert_eq!(index % 2, 0, "заглавная на чётной позиции: {}", password);
+
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn capitals_follow_the_rule() {
+        let charset = charset_default();
+        for (length, low, high) in [(16usize, 2usize, 3usize), (20, 3, 4), (24, 4, 5)] {
+            let mut rng = Rng::seeded(9);
+            for _ in 0..200 {
+                let password =
+                    generate_syllables(length, &charset, &mut rng, "zh", false, Lang::Zh).unwrap();
+                let chars: Vec<char> = password.chars().collect();
+                assert!(chars[0].is_ascii_uppercase());
+                let upper = chars.iter().filter(|ch| ch.is_ascii_uppercase()).count();
+                assert!(
+                    (low..=high).contains(&upper),
+                    "{}: {} заглавных в {}",
+                    length,
+                    upper,
+                    password
+                );
+                for (index, ch) in chars.iter().enumerate() {
+                    if ch.is_ascii_uppercase() {
+                        assert_eq!(index % 2, 0, "чётная позиция: {}", password);
+                    }
                 }
             }
         }
