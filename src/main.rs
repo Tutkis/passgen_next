@@ -976,13 +976,19 @@ fn apply_case_words(phrase: &str, rng: &mut Rng) -> String {
     // до N слов (N = комнат на четыре символа). Заглавные — только в начале
     // слова: середину не трогаем, фразу должно быть легко прочитать.
     let room = chars.len().saturating_sub(16) / 4;
-    let mut total = 1 + 1 + rng.below(2) as usize;
+    let mut extra = 1 + rng.below(2) as usize;
     if room > 0 {
-        total += rng.below(room as u64 + 1) as usize;
+        extra += rng.below(room as u64 + 1) as usize;
     }
 
-    rng.shuffle(&mut starts);
-    for index in starts.into_iter().take(total) {
+    // Первое слово — всегда, остальные выбираются случайно.
+    let first = starts[0];
+    let mut pool: Vec<usize> = starts[1..].to_vec();
+    rng.shuffle(&mut pool);
+    let picked: Vec<usize> = std::iter::once(first)
+        .chain(pool.into_iter().take(extra))
+        .collect();
+    for index in picked {
         if let Some(ch) = chars.get(index) {
             if ch.is_ascii_alphabetic() {
                 chars[index] = ch.to_ascii_uppercase();
