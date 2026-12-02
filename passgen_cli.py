@@ -690,31 +690,25 @@ def apply_case(password: str, rng) -> str:
 
 
 def apply_case_words(phrase: str, rng) -> str:
-    """Регистр для фразы: заглавная в начале каждого слова, плюс сверх 16
-    символов — до одной дополнительной на каждые 4 символа на границах слов.
+    """Регистр для фразы: первое слово с заглавной, остальные — случайно.
 
-    Середину слова не трогаем: фразу должно быть слышно и легко набрать.
+    Как и в символьных режимах: 1-й символ плюс 1–2 слова и ещё до N слов сверх
+    16 символов (N = (длина − 16) // 4). Заглавные ставятся только в начале
+    слова: середину не трогаем, чтобы фразу было легко прочитать и набрать.
     """
     words = phrase.split(WORD_SEP)
     starts = [0]
     for word in words[:-1]:
         starts.append(starts[-1] + len(word) + len(WORD_SEP))
 
-    extra = 0
     room = max(0, (len(phrase) - 16) // 4)
-    if room:
-        extra = rng.randint(0, room)
-    extra_starts = set()
-    if extra:
-        pool = starts[1:]
-        extra_starts = set(rng.sample(pool, min(extra, len(pool))))
+    total = 1 + rng.randint(1, 2) + (rng.randint(0, room) if room else 0)
+    picked = rng.sample(starts, min(total, len(starts)))
 
     chars = list(phrase.lower())
-    for index in starts:
+    for index in picked:
         if chars[index].isalpha():
             chars[index] = chars[index].upper()
-    for index in extra_starts:
-        chars[index] = chars[index].upper()
     return "".join(chars)
 
 
