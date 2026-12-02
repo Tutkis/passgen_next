@@ -1,0 +1,115 @@
+# passgen — 密码生成器（Rust 命令行版）
+
+单个静态二进制文件，无依赖、不联网。四种模式：普通随机密码，以及三种
+便于口述和记忆的「易记」音节密码。
+
+与 Python 版（分支 [`clip`](https://github.com/tutkis/passgen_next/tree/clip)）和
+网页版（分支 [`main`](https://github.com/tutkis/passgen_next)）逻辑一致。
+
+**文档：** [English](README.md) · [Русский](README.ru.md)
+
+## 安装
+
+预编译文件在 [Releases](https://github.com/tutkis/passgen_next/releases) 页面：
+
+| 文件 | 平台 |
+|---|---|
+| `passgen-windows-x86.exe` | Windows，32 位（x86） |
+| `passgen-windows-x64.exe` | Windows，64 位 |
+| `passgen-linux-x86` | Linux，32 位（静态 musl） |
+| `passgen-linux-x64` | Linux，64 位（静态 musl） |
+
+```bash
+# Linux
+curl -L -o passgen https://github.com/tutkis/passgen_next/releases/latest/download/passgen-linux-x64
+chmod +x passgen && sudo mv passgen /usr/local/bin/
+```
+
+每个版本附带 `SHA256SUMS.txt`：
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing
+```
+
+从源码构建：`cargo build --release`（Rust 1.70+）。不拉取任何 crate，可离线构建；
+发布配置使用 `opt-level="z"`、LTO、`strip` 与 `panic="abort"`。
+
+## 快速开始
+
+```bash
+passgen                          # 易记密码，15 个字符
+passgen -m ru -l 16 -n 5         # 五个俄语音节密码
+passgen -m zh -l 16 -n 5         # 五个拼音音节密码
+passgen -m random -l 20 -n 3     # 三个随机密码
+passgen -m random --no-symbols --no-similar -l 12
+passgen -c "abc123" -l 10        # 完全自定义字符集
+passgen -s 42 --bits             # 可复现 + 强度
+```
+
+```
+$ passgen -m zh -n 3
+Huohenganjia[797
+Yiranrunuofe{829
+Shuangwaikao_996
+```
+
+## 模式
+
+| 模式 | 输出 | 用途 |
+|---|---|---|
+| `cv`（默认） | 「辅音+元音」对，一个符号，三个数字；第 1 与第 7 个字符大写：`ZydaniBaped=926` | 与原版 passgen.exe 一致 |
+| `ru` | 俄语音节的拉丁转写：「ка-ро-ве」→ `karove`；末尾一个符号和三个数字 | 手输、记忆 |
+| `zh` | 拼音音节：「чжун-го」→ `zhongguo`；末尾一个符号和三个数字 | 手输、记忆 |
+| `random` | N 个独立随机字符，每个启用的分组至少一个 | 密码管理器、密钥 |
+
+## 选项
+
+| 参数 | 说明 |
+|---|---|
+| `-m, --mode <cv\|ru\|zh\|random>` | 生成模式，默认 `cv` |
+| `-l, --length <N>` | 密码长度，默认 `15` |
+| `-n, --count <K>` | 输出多少个密码，默认 `1` |
+| `-c, --charset <CHARS>` | 自定义字符集，覆盖分组开关 |
+| `--lower` / `--no-lower` | 小写 `a-z`，默认启用 |
+| `--upper` / `--no-upper` | 大写 `A-Z`，默认启用 |
+| `--digits` / `--no-digits` | 数字 `0-9`，默认启用 |
+| `--symbols` / `--no-symbols` | 符号 `!@#$…`，默认启用 |
+| `--no-similar` | 排除易混字符 `0 O 1 l I`（音节中去掉 `l`） |
+| `--no-repeat` | 密码内字符不重复（仅 `random`） |
+| `-s, --seed <S>` | 随机种子，可复现结果 |
+| `--bits` | 输出强度估算（到 stderr） |
+| `--lang <ru\|en\|zh>` | 界面语言，默认跟随系统 |
+| `-h, --help` | 所选语言的完整帮助 |
+| `-V, --version` | 版本 |
+
+随机性来自操作系统：Windows 用 `BCryptGenRandom`，其他平台读 `/dev/urandom`，
+并做拒绝采样以避免取模偏差。加 `--seed` 时改用确定性 SplitMix64。
+
+## 「易记」模式的原理
+
+1. 字符集分为：元音 `AEIOUYaeiouy`、辅音、数字、其他。
+2. `cv` 生成「辅音+元音」对，再加一个符号和三个数字；`ru` 和 `zh` 改用
+   各自语言的音节表。
+3. 整个密码转小写，再把第 1 个字符（`cv` 还有第 7 个）转大写。
+
+转写规则是每个辅音对应一个拉丁字母，绝不出现双字母组合：
+б b、в v、г g、д d、ж j、з z、к k、л l、м m、н n、п p、р r、с s、т t、
+ф f、х h、ц q、ч c、ш w、щ x；元音 а a、е e、и i、о o、у u、ы y、ю yu、я ya。
+
+## 退出码
+
+| 码 | 含义 |
+|---|---|
+| `0` | 成功 |
+| `2` | 参数错误——例如易记密码短于 6 个字符，或字符集中缺少辅音、元音、数字 |
+
+## 链接
+
+- Python 版：分支 [`clip`](https://github.com/tutkis/passgen_next/tree/clip)
+- 网页版（离线 PWA）：分支 [`main`](https://github.com/tutkis/passgen_next) · [在线](https://tutkis.github.io/passgen_next/)
+- Wiki：[tutkis/passgen_next/wiki](https://github.com/tutkis/passgen_next/wiki)
+- 原始想法：[realstealer/passgen](https://github.com/realstealer/passgen)
+
+## 许可
+
+[MIT](LICENSE) © 2026 Tutkis

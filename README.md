@@ -1,22 +1,27 @@
-# passgen — генератор паролей (Rust CLI)
+# passgen — password generator (Rust CLI)
 
-Один статический бинарник, без зависимостей и без интернета. Три режима:
-обычный случайный и два «простых» слоговых, которые легко продиктовать
-и запомнить.
+[![Release](https://img.shields.io/github/v/release/tutkis/passgen_next?label=release)](https://github.com/tutkis/passgen_next/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Та же логика, что в Python-версии (ветка [`clip`](https://github.com/tutkis/passgen_next/tree/clip))
-и в веб-версии (ветка [`main`](https://github.com/tutkis/passgen_next)).
+One static binary, no dependencies, no network. Four modes: a regular random
+password and three “easy” syllable modes you can dictate over the phone and
+still remember.
 
-## Установка
+Same logic as the Python version (branch [`clip`](https://github.com/tutkis/passgen_next/tree/clip))
+and the web version (branch [`main`](https://github.com/tutkis/passgen_next)).
 
-Готовые сборки — в [Releases](../../releases):
+**Docs:** [Русский](README.ru.md) · [中文](README.zh.md)
 
-| Файл | Платформа |
+## Install
+
+Prebuilt binaries are on the [Releases](https://github.com/tutkis/passgen_next/releases) page:
+
+| File | Platform |
 |---|---|
-| `passgen-windows-x86.exe` | Windows, 32-бит (x86) |
-| `passgen-windows-x64.exe` | Windows, 64-бит |
-| `passgen-linux-x86` | Linux, 32-бит (статический musl) |
-| `passgen-linux-x64` | Linux, 64-бит (статический musl) |
+| `passgen-windows-x86.exe` | Windows, 32-bit (x86) |
+| `passgen-windows-x64.exe` | Windows, 64-bit |
+| `passgen-linux-x86` | Linux, 32-bit (static musl) |
+| `passgen-linux-x64` | Linux, 64-bit (static musl) |
 
 ```bash
 # Linux
@@ -27,67 +32,96 @@ chmod +x passgen && sudo mv passgen /usr/local/bin/
 Invoke-WebRequest -Uri https://github.com/tutkis/passgen_next/releases/latest/download/passgen-windows-x86.exe -OutFile passgen.exe
 ```
 
-Из исходников: `cargo build --release` (нужен Rust 1.70+).
-
-## Быстрый старт
+Every release ships `SHA256SUMS.txt`:
 
 ```bash
-passgen                          # простой пароль, 15 символов
-passgen -m ru -l 16 -n 5         # пять слоговых «русских» паролей
-passgen -m random -l 20 -n 3     # три случайных пароля
+sha256sum -c SHA256SUMS.txt --ignore-missing
+```
+
+From source: `cargo build --release` (Rust 1.70+). No crates are pulled, so the
+build works offline; the release profile uses `opt-level="z"`, LTO, `strip` and
+`panic="abort"`.
+
+## Quick start
+
+```bash
+passgen                          # easy password, 15 characters
+passgen -m ru -l 16 -n 5         # five Russian-syllable passwords
+passgen -m zh -l 16 -n 5         # five pinyin-syllable passwords
+passgen -m random -l 20 -n 3     # three random passwords
 passgen -m random --no-symbols --no-similar -l 12
-passgen -c "abc123" -l 10        # полностью свой набор
-passgen -s 42 --bits             # воспроизводимо + стойкость в битах
+passgen -c "abc123" -l 10        # fully custom character set
+passgen -s 42 --bits             # reproducible + strength estimate
 ```
 
 ```
-$ passgen -m ru -n 3
-Muhyuryubihy*858
-Honufeqyunuc-411
-Fazufasipete@669
+$ passgen -m zh -n 3
+Huohenganjia[797
+Yiranrunuofe{829
+Shuangwaikao_996
 ```
 
-## Режимы
+## Modes
 
-| Режим | Что получается | Для чего |
+| Mode | Output | Use for |
 |---|---|---|
-| `cv` (по умолчанию) | пары «согласная+гласная», спецсимвол и три цифры; 1-й и 7-й символы заглавные: `ZydaniBaped=926` | как в оригинальном passgen.exe |
-| `ru` | слоги русской речи латиницей: «ка-ро-ве» → `karove`, «ча-ша» → `cawa`; в конце спецсимвол и три цифры | запомнить и набрать вручную |
-| `random` | N независимых случайных символов, по одному из каждой выбранной группы | пароли для менеджера паролей |
+| `cv` (default) | consonant+vowel pairs, one symbol, three digits; characters 1 and 7 uppercase: `ZydaniBaped=926` | parity with the original passgen.exe |
+| `ru` | Russian speech syllables in Latin letters: «ка-ро-ве» → `karove`, «ча-ша» → `cawa`; symbol and three digits at the end | typing by hand |
+| `zh` | pinyin syllables: «чжун-го» → `zhongguo`; symbol and three digits at the end | typing by hand |
+| `random` | N independent random characters, at least one from every enabled group | password managers, keys |
 
-## Опции
+## Options
 
-| Ключ | Значение |
+| Flag | Meaning |
 |---|---|
-| `-m, --mode <cv\|ru\|random>` | режим генерации (по умолчанию `cv`) |
-| `-l, --length <N>` | длина пароля (по умолчанию 15) |
-| `-n, --count <K>` | сколько паролей вывести (по умолчанию 1) |
-| `-c, --charset <CHARS>` | свой набор символов; перекрывает галочки групп |
-| `--lower/--no-lower` | строчные `a-z` |
-| `--upper/--no-upper` | заглавные `A-Z` |
-| `--digits/--no-digits` | цифры `0-9` |
-| `--symbols/--no-symbols` | спецсимволы `!@#$…` |
-| `--no-similar` | исключить похожие `0 O 1 l I` |
-| `--no-repeat` | не повторять символы внутри пароля (режим `random`) |
-| `-s, --seed <S>` | зерно ГПСЧ — воспроизводимые серии |
-| `--bits` | оценка стойкости в битах (в stderr) |
-| `-h, --help` / `-V, --version` | справка и версия |
+| `-m, --mode <cv\|ru\|zh\|random>` | generation mode, default `cv` |
+| `-l, --length <N>` | password length, default `15` |
+| `-n, --count <K>` | how many passwords to print, default `1` |
+| `-c, --charset <CHARS>` | custom character set; overrides the group flags |
+| `--lower` / `--no-lower` | lowercase `a-z`, default on |
+| `--upper` / `--no-upper` | uppercase `A-Z`, default on |
+| `--digits` / `--no-digits` | digits `0-9`, default on |
+| `--symbols` / `--no-symbols` | symbols `!@#$…`, default on |
+| `--no-similar` | drop look-alikes `0 O 1 l I` (`l` is dropped from syllables too) |
+| `--no-repeat` | no repeated characters inside a password (`random` only) |
+| `-s, --seed <S>` | PRNG seed for reproducible output |
+| `--bits` | print the strength estimate to stderr |
+| `--lang <ru\|en\|zh>` | interface language, default from the locale |
+| `-h, --help` | full help text in the selected language |
+| `-V, --version` | version |
 
-Без `--seed` случайность берётся из ОС (`BCryptGenRandom` в Windows,
-`/dev/urandom` в Linux) с отбраковкой значений — без смещения по модулю.
-С `--seed` используется детерминированный SplitMix64.
+Randomness comes from the OS: `BCryptGenRandom` on Windows, `/dev/urandom`
+elsewhere, with rejection sampling so there is no modulo bias. `--seed`
+switches to a deterministic SplitMix64, so the same seed gives the same output.
 
-## Как устроен «простой» режим
+## How the “easy” modes work
 
-1. Набор символов делится на классы: гласные `AEIOUYaeiouy`, согласные, цифры, «прочее».
-2. Для `cv` собираются пары «согласная+гласная», затем спецсимвол и три цифры;
-   для `ru` — слоги русской фонетики латиницей.
-3. Весь пароль в нижний регистр, 1-й (и 7-й для `cv`) символы — заглавные.
+1. The character set is split into classes: vowels `AEIOUYaeiouy`, consonants,
+   digits, everything else.
+2. `cv` builds consonant+vowel pairs, then one symbol and three digits; `ru`
+   and `zh` build syllables from the language tables instead.
+3. The whole password is lowercased, then the first character (and the seventh,
+   in `cv`) is uppercased.
 
-Транслитерация по одной букве на согласную: б b, в v, г g, д d, ж j, з z,
-к k, л l, м m, н n, п p, р r, с s, т t, ф f, х h, ц q, ч c, ш w, щ x;
-гласные: а a, е e, и i, о o, у u, ы y, ю yu, я ya.
+Transliteration uses exactly one Latin letter per consonant, so no digraphs
+ever appear: б b, в v, г g, д d, ж j, з z, к k, л l, м m, н n, п p, р r, с s,
+т t, ф f, х h, ц q, ч c, ш w, щ x; vowels а a, е e, и i, о o, у u, ы y, ю yu,
+я ya.
 
-## Лицензия
+## Exit codes
 
-MIT — см. [LICENSE](LICENSE).
+| Code | Meaning |
+|---|---|
+| `0` | success |
+| `2` | bad arguments — e.g. an easy password shorter than 6 characters, or a set without consonants, vowels or digits |
+
+## Links
+
+- Python version: branch [`clip`](https://github.com/tutkis/passgen_next/tree/clip)
+- Web version (offline PWA): branch [`main`](https://github.com/tutkis/passgen_next) · [live](https://tutkis.github.io/passgen_next/)
+- Wiki: [tutkis/passgen_next/wiki](https://github.com/tutkis/passgen_next/wiki)
+- Original idea: [realstealer/passgen](https://github.com/realstealer/passgen)
+
+## License
+
+[MIT](LICENSE) © 2026 Tutkis

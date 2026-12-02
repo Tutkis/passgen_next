@@ -52,8 +52,9 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: |
           ./dist/${{ matrix.asset }} -m ru -l 16 -n 3
+          ./dist/${{ matrix.asset }} -m zh -l 16 -n 3
           ./dist/${{ matrix.asset }} -m random -l 20 --bits -s 7
-          ./dist/${{ matrix.asset }} --help | head -5
+          ./dist/${{ matrix.asset }} --help --lang zh | head -3
 
       - uses: actions/upload-artifact@v4
         with:
@@ -83,16 +84,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > NOTES.md <<'EOF'
-          Статические сборки CLI-генератора паролей (Rust, без зависимостей).
+          Static builds of the password generator CLI (Rust, no dependencies).
 
-          - `passgen-windows-x86.exe` — Windows, 32-бит (x86)
-          - `passgen-windows-x64.exe` — Windows, 64-бит
-          - `passgen-linux-x86` — Linux, 32-бит (статический musl)
-          - `passgen-linux-x64` — Linux, 64-бит (статический musl)
+          - `passgen-windows-x86.exe` — Windows, 32-bit (x86)
+          - `passgen-windows-x64.exe` — Windows, 64-bit
+          - `passgen-linux-x86` — Linux, 32-bit (static musl)
+          - `passgen-linux-x64` — Linux, 64-bit (static musl)
 
-          Контрольные суммы — в `SHA256SUMS.txt`.
+          Checksums are in `SHA256SUMS.txt`.
 
-          Примеры: `passgen -m ru -l 16 -n 5`, `passgen -m random -l 20 --bits`.
+          Modes: `cv` (default), `ru`, `zh`, `random`; interface in ru/en/zh
+          (`--lang`). Examples: `passgen -m zh -l 16 -n 5`,
+          `passgen -m random -l 20 --bits`, `passgen --help --lang ru`.
           EOF
           gh release create "${GITHUB_REF_NAME}" assets/* \
             --title "passgen CLI ${GITHUB_REF_NAME}" \
