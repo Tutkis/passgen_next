@@ -1,5 +1,5 @@
 /* passgen service worker: офлайн-кеш оболочки приложения. */
-const CACHE = 'passgen-v1';
+const CACHE = 'passgen-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -49,17 +49,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Ресурсы: кеш, при промахе — сеть с сохранением.
+  // Ресурсы: сеть (чтобы обновления доезжали), при сбое — кеш.
   event.respondWith(
-    caches.match(request).then((hit) => {
-      if (hit) return hit;
-      return fetch(request).then((response) => {
+    fetch(request)
+      .then((response) => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy));
         }
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(request))
   );
 });
