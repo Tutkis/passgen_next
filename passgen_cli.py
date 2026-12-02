@@ -1,78 +1,28 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""passgen_cli.py — генератор паролей: обычный и «простой» (слоговый).
+"""passgen_cli.py — генератор паролей: обычный и «простые» слоговые.
 
-Программа выросла из реверса оригинального passgen.exe
-(https://github.com/realstealer/passgen). Ниже — что удалось
-восстановить из бинарника и что из этого воспроизведено здесь.
+Три режима: random (N случайных символов), cv (пары «согласная+гласная»,
+как в оригинальном passgen.exe), ru и zh — слоги русской фонетики и пиньинь
+латиницей. Интерфейс на русском, английском и китайском (--lang).
 
-=====================================================================
-ЧТО БЫЛО ВОССТАНОВЛЕНО ИЗ passgen.exe
-=====================================================================
-Форма TForm2 («Генератор паролей») содержит:
+Алгоритм cv восстановлен из оригинального passgen.exe
+(https://github.com/realstealer/passgen):
 
-  * Edit1      — набор символов, по умолчанию
-                 "23456789ABCDEFGHKMNPRSTUVWXYZabcdefghikmnprstuvwxyz*-="
-                 (исключены похожие 0, 1, I, J, L, O, Q, j, l, o, q);
-  * ComboBox1  — длины 6, 8, 10, 15, 30, 48, 64, 128, 256, 512, 1024
-                 (по умолчанию 15);
-  * CheckBox1  — «Упрощенные пароли», по умолчанию включён;
-  * Button1    — «re-gen»: сразу 10 вариантов, клик по варианту копирует его.
+  * Edit1 — набор символов "23456789ABCDEFGHKMNPRSTUVWXYZabcdefghikmnprstuvwxyz*-=";
+  * ComboBox1 — длины 6, 8, 10, 15, 30, 48, 64, 128, 256, 512, 1024 (по умолчанию 15);
+  * CheckBox1 — «Упрощенные пароли», включён; Button1 «re-gen» выдаёт 10 вариантов.
 
-Все обработчики (FormCreate, CheckBox1Click, ComboBox1Click, Edit1Change)
-сводятся к TForm2.Button1Click @0x61779C, который в цикле вызывает либо
-sub_617A74 (упрощённый режим), либо sub_617980 (обычный).
+  Обычный режим (sub_617980): пароль += charset[Random(Length(charset))], N раз.
 
---- Обычный режим (sub_617980 @0x617980) ------------------------------
-  для i = 1..N:  пароль += charset[ Random(Length(charset)) ]
-  Никакой фильтрации классов и регистра — просто N случайных символов.
+  Упрощённый режим (sub_617A74): набор делится масками на гласные
+  (AEIOUYaeiouy), согласные, цифры и «прочее»; собираются pairs=(N-4)//2 пар
+  «согласная+гласная», при нечётном остатке — одна согласная, затем один символ
+  из «прочего» (или согласная) и три цифры. Всё в нижний регистр, 1-й и 7-й
+  символы — заглавные (если 7-й вообще буква).
 
---- Упрощённый режим (sub_617A74 @0x617A74) ---------------------------
-  Шаг 1. charset разбивается на 4 списка по 256-битным маскам
-         (@0x617F30 гласные, @0x617F50 согласные, @0x617F70 цифры),
-         четвёртый список — «прочее» (всё, что не попало в маски):
-
-           гласные   : AEIOUYaeiouy
-           согласные : BCDFGHJKLMNPQRSTVWXZbcdfghjklmnpqrstvwxz
-           цифры     : 0123456789
-
-  Шаг 2. Сборка строго в таком порядке:
-           pairs = (N - 4) // 2
-           pairs раз: согласная + гласная
-           если (N - 4) нечётно: +1 согласная
-           +1 символ из «прочего» (если таких нет — согласная)
-           +3 случайные цифры
-         Итого всегда ровно N символов.
-
-  Шаг 3. Весь пароль в нижний регистр (LowerCase), затем ПЕРВЫЙ и
-         СЕДЬМОЙ символы — в верхний (UpCase). Отсюда «фирменный» вид
-         ZydaniBaped=926: слог-слово, спецсимвол, три цифры.
-         Если длина < 7, седьмого символа нет — второй апкейс не делается
-         (в оригинале там читается нулевой терминатор, т.е. баг).
-
-=====================================================================
-ЧТО ДОБАВЛЕНО СВЕРХ ОРИГИНАЛА
-=====================================================================
-  * режим «random» — тот же обычный режим, но с галочками групп символов:
-    можно гарантировать хотя бы один символ из каждой выбранной группы
-    (строчные, заглавные, цифры, спецсимволы), как в современных
-    генераторах;
-  * режим «ru» — те же слоги, но из русской фонетики латиницей:
-    «ка-ро-ве» -> «karove», «ча-ша» -> «cawa» (каждая согласная —
-    одна латинская буква, без диграфов). Слово читается и запоминается,
-    а спецсимвол и три цифры в конце держат стойкость;
-  * фильтр похожих символов (0 O 1 l I), запрет повторов, свой набор;
-  * оценка стойкости в битах (--bits).
-
-=====================================================================
-ПРИМЕРЫ
-=====================================================================
-  python passgen_cli.py                          # простой пароль, 15 символов
-  python passgen_cli.py -m ru -l 16 -n 5         # 5 слоговых «русских» паролей
-  python passgen_cli.py -m random -l 20 -n 3     # обычные случайные пароли
-  python passgen_cli.py -m random --no-symbols --no-similar -l 12
-  python passgen_cli.py -c "abc123" -m random -l 10   # полностью свой набор
-  python passgen_cli.py -s 42 --bits             # воспроизводимо + стойкость
+Сверх оригинала: галочки групп символов, фильтр похожих (0 O 1 l I), запрет
+повторов, свой набор, seed, слоги ru/zh и оценка стойкости в битах.
 
 Коды возврата: 0 — успех, 2 — ошибка в параметрах.
 """
@@ -81,14 +31,14 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import random
 import sys
 
 # ---------------------------------------------------------------------------
-# Константы
+# Наборы символов
 # ---------------------------------------------------------------------------
 
-# Набор символов по умолчанию — ровно как Edit1.Text в passgen.exe.
 DEFAULT_CHARSET = "23456789ABCDEFGHKMNPRSTUVWXYZabcdefghikmnprstuvwxyz*-="
 
 ASCII_LOWER = "abcdefghijklmnopqrstuvwxyz"
@@ -96,30 +46,260 @@ ASCII_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 ASCII_DIGITS = "0123456789"
 ASCII_SYMBOLS = "!@#$%^&*()-_=+[]{};:,.<>?/~|"
 
-# Символы, которые легко спутать при наборе глазами.
 SIMILAR = frozenset("0O1lI")
-
-# Классы символов — ровно как 256-битные маски @0x617F30 / 0x617F50 / 0x617F70.
 VOWELS = frozenset("AEIOUYaeiouy")
-CONSONANTS = frozenset("BCDFGHJKLMNPQRSTVWXZbcdfghjklmnpqrstvwxz")
-DIGITS = frozenset("0123456789")
 
-# Длины из ComboBox1 — подсказка в --help.
 PRESET_LENGTHS = (6, 8, 10, 15, 30, 48, 64, 128, 256, 512, 1024)
 
-# Транслитерация русских слогов: согласная + гласная -> латиница.
-# Каждая русская согласная — ровно одна латинская буква, без диграфов
-# (ч=c, ш=w, щ=x, ж=j, х=h, ц=q вместо ch/sh/shch/zh/kh/ts):
-#   б b, в v, г g, д d, ж j, з z, к k, л l, м m, н n, п p, р r, с s,
-#   т t, ф f, х h, ц q, ч c, ш w, щ x
+# Русские слоги: одна латинская буква на согласную.
 RU_CONSONANTS = ("b", "v", "g", "d", "j", "z", "k", "l", "m", "n",
                  "p", "r", "s", "t", "f", "h", "q", "c", "w", "x")
 RU_VOWELS = ("a", "e", "i", "o", "u", "y", "yu", "ya")
 RU_SYLLABLES = tuple(c + v for c in RU_CONSONANTS for v in RU_VOWELS)
 
+# Слоги пиньинь без тонов.
+ZH_SYLLABLES = tuple("""
+a ai an ang ao ba bai ban bang bao bei ben beng bi bian biao bie bin bing bo bu
+ca cai can cang cao ce cen ceng cha chai chan chang chao che chen cheng chi chong chou
+chu chua chuai chuan chuang chui chun chuo ci cong cou cu cuan cui cun cuo
+da dai dan dang dao de dei deng di dia dian diao die ding diu dong dou du duan dui dun duo
+e ei en eng er fa fan fang fei fen feng fo fou fu
+ga gai gan gang gao ge gei gen geng gong gou gu gua guai guan guang gui gun guo
+ha hai han hang hao he hei hen heng hong hou hu hua huai huan huang hui hun huo
+ji jia jian jiang jiao jie jin jing jiu ju juan jue jun
+ka kai kan kang kao ke ken keng kong kou ku kua kuai kuan kuang kui kun kuo
+la lai lan lang lao le lei leng li lia lian liang liao lie lin ling liu lo long lou lu luan lun luo lv lve
+ma mai man mang mao me mei men meng mi mian miao mie min ming miu mo mou mu
+na nai nan nang nao ne nei nen neng ni nian niang niao nie nin ning niu nong nou nu nuan nuo nv nve
+o ou pa pai pan pang pao pei pen peng pi pian piao pie pin ping po pou pu
+qi qia qian qiang qiao qie qin qing qiu qu quan que qun
+ran rang rao re ren reng ri rong rou ru ruan rui run ruo
+sa sai san sang sao se sen seng sha shai shan shang shao she shei shen sheng shi shou
+shu shua shuai shuan shuang shui shun shuo si song sou su suan sui sun suo
+ta tai tan tang tao te teng ti tian tiao tie ting tong tou tu tuan tui tun tuo
+wa wai wan wang wei wen weng wo wu
+xi xia xian xiang xiao xie xin xing xiong xiu xu xuan xue xun
+ya yan yang yao ye yi yin ying yo yong you yu yuan yue yun
+za zai zan zang zao ze zei zen zeng zha zhai zhan zhang zhao zhe zhen zheng zhi
+zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo zi zong zou zu zuan zui zun zuo
+""".split())
+
+LANGS = ("ru", "en", "zh")
 
 # ---------------------------------------------------------------------------
-# Вспомогательное
+# Тексты интерфейса
+# ---------------------------------------------------------------------------
+
+HELP_HEAD = {
+    "ru": "passgen — генератор паролей: обычные случайные и «простые» слоговые",
+    "en": "passgen — password generator: regular random and easy-to-remember syllables",
+    "zh": "passgen — 密码生成器：普通随机密码与易记音节密码",
+}
+
+HELP_BODY = {
+    "ru": """Использование:
+  passgen_cli.py [ОПЦИИ]
+
+Режимы:
+  -m, --mode <cv|ru|zh|random>  cv — простой пароль как в оригинале (по умолчанию);
+                                ru — слоги русской фонетики латиницей;
+                                zh — слоги пиньинь;
+                                random — обычный случайный набор
+
+Опции:
+  -l, --length <N>              длина пароля (по умолчанию 15)
+  -n, --count <K>               сколько паролей вывести (по умолчанию 1)
+  -c, --charset <CHARS>         свой набор символов; перекрывает галочки групп
+      --lower/--no-lower        строчные a-z (по умолчанию да)
+      --upper/--no-upper        заглавные A-Z (по умолчанию да)
+      --digits/--no-digits      цифры 0-9 (по умолчанию да)
+      --symbols/--no-symbols    спецсимволы !@#$ (по умолчанию да)
+      --no-similar              исключить похожие 0 O 1 l I
+      --no-repeat               не повторять символы внутри пароля (режим random)
+  -s, --seed <S>                зерно ГПСЧ для воспроизводимых результатов
+      --bits                    оценка стойкости в битах (в stderr)
+      --lang <ru|en|zh>         язык интерфейса (по умолчанию по локали)
+  -h, --help                    эта справка
+  -V, --version                 версия""",
+    "en": """Usage:
+  passgen_cli.py [OPTIONS]
+
+Modes:
+  -m, --mode <cv|ru|zh|random>  cv — easy password as in the original (default);
+                                ru — Russian syllables in Latin letters;
+                                zh — pinyin syllables;
+                                random — regular random character set
+
+Options:
+  -l, --length <N>              password length (default 15)
+  -n, --count <K>               how many passwords to print (default 1)
+  -c, --charset <CHARS>         custom character set; overrides group flags
+      --lower/--no-lower        lowercase a-z (default yes)
+      --upper/--no-upper        uppercase A-Z (default yes)
+      --digits/--no-digits      digits 0-9 (default yes)
+      --symbols/--no-symbols    symbols !@#$ (default yes)
+      --no-similar              drop look-alikes 0 O 1 l I
+      --no-repeat               no repeated characters (random mode)
+  -s, --seed <S>                PRNG seed for reproducible runs
+      --bits                    print the strength estimate (to stderr)
+      --lang <ru|en|zh>         interface language (default from the locale)
+  -h, --help                    this help
+  -V, --version                 version""",
+    "zh": """用法：
+  passgen_cli.py [选项]
+
+模式：
+  -m, --mode <cv|ru|zh|random>  cv —— 与原程序相同的易记密码（默认）；
+                                ru —— 俄语音节的拉丁转写；
+                                zh —— 拼音音节；
+                                random —— 普通随机字符
+
+选项：
+  -l, --length <N>              密码长度（默认 15）
+  -n, --count <K>               输出多少个密码（默认 1）
+  -c, --charset <CHARS>         自定义字符集，覆盖分组开关
+      --lower/--no-lower        小写字母 a-z（默认启用）
+      --upper/--no-upper        大写字母 A-Z（默认启用）
+      --digits/--no-digits      数字 0-9（默认启用）
+      --symbols/--no-symbols    符号 !@#$（默认启用）
+      --no-similar              排除易混字符 0 O 1 l I
+      --no-repeat               密码内字符不重复（random 模式）
+  -s, --seed <S>                随机种子，可复现结果
+      --bits                    输出强度估算（到 stderr）
+      --lang <ru|en|zh>         界面语言（默认跟随系统）
+  -h, --help                    帮助
+  -V, --version                 版本""",
+}
+
+HELP_TAIL = {
+    "ru": """Примеры:
+  passgen_cli.py                        один простой пароль, 15 символов
+  passgen_cli.py -m ru -l 16 -n 5       пять слоговых паролей «по-русски»
+  passgen_cli.py -m zh -l 16 -n 5       пять слоговых паролей пиньинь
+  passgen_cli.py -m random -l 20 -n 3   три случайных пароля
+  passgen_cli.py -c "abc123" -l 10      свой набор символов
+  passgen_cli.py -s 42 --bits           воспроизводимо + стойкость
+
+Набор символов по умолчанию:
+  {charset}
+Длины из оригинального списка: {lengths}""",
+    "en": """Examples:
+  passgen_cli.py                        one easy password, 15 characters
+  passgen_cli.py -m ru -l 16 -n 5       five Russian-syllable passwords
+  passgen_cli.py -m zh -l 16 -n 5       five pinyin-syllable passwords
+  passgen_cli.py -m random -l 20 -n 3   three random passwords
+  passgen_cli.py -c "abc123" -l 10      custom character set
+  passgen_cli.py -s 42 --bits           reproducible run + strength
+
+Default character set:
+  {charset}
+Lengths from the original drop-down: {lengths}""",
+    "zh": """示例：
+  passgen_cli.py                        一个易记密码，15 个字符
+  passgen_cli.py -m ru -l 16 -n 5       五个俄语音节密码
+  passgen_cli.py -m zh -l 16 -n 5       五个拼音音节密码
+  passgen_cli.py -m random -l 20 -n 3   三个随机密码
+  passgen_cli.py -c "abc123" -l 10      自定义字符集
+  passgen_cli.py -s 42 --bits           可复现 + 强度
+
+默认字符集：
+  {charset}
+原程序的长度列表：{lengths}""",
+}
+
+STR = {
+    "ru": {
+        "err_prefix": "ошибка: ",
+        "warn_prefix": "предупреждение: ",
+        "length_positive": "длина должна быть положительной",
+        "count_positive": "количество должно быть положительным",
+        "empty_charset": "набор символов пуст — включите группу или задайте --charset",
+        "min_simple": "простому паролю нужна длина от {n} символов",
+        "no_consonants": "в наборе нет согласных — нужны латинские буквы",
+        "no_vowels": "в наборе нет гласных (AEIOUYaeiouy)",
+        "no_digits": "в наборе нет цифр — в конце нужны три цифры",
+        "no_syllables": "нет доступных слогов",
+        "too_short": "для слогов нужна длина побольше — от {n} символов",
+        "no_repeat_long": "«без повторов»: длина {length} больше набора ({n} символов)",
+        "warn_no_repeat": "--no-repeat действует только в режиме random",
+        "bits": "стойкость: ≈ {bits} бит · {label}",
+        "weak": "слабая",
+        "medium": "средняя",
+        "good": "надёжная",
+        "excellent": "отличная",
+    },
+    "en": {
+        "err_prefix": "error: ",
+        "warn_prefix": "warning: ",
+        "length_positive": "length must be positive",
+        "count_positive": "count must be positive",
+        "empty_charset": "the character set is empty — enable a group or pass --charset",
+        "min_simple": "an easy password needs at least {n} characters",
+        "no_consonants": "no consonants in the set — Latin letters are required",
+        "no_vowels": "no vowels in the set (AEIOUYaeiouy)",
+        "no_digits": "no digits in the set — three digits are required at the end",
+        "no_syllables": "no syllables available",
+        "too_short": "syllables need more length — from {n} characters",
+        "no_repeat_long": "“no repeats”: length {length} exceeds the set ({n} characters)",
+        "warn_no_repeat": "--no-repeat only applies to the random mode",
+        "bits": "strength: ≈ {bits} bits · {label}",
+        "weak": "weak",
+        "medium": "fair",
+        "good": "strong",
+        "excellent": "excellent",
+    },
+    "zh": {
+        "err_prefix": "错误：",
+        "warn_prefix": "警告：",
+        "length_positive": "长度必须为正数",
+        "count_positive": "数量必须为正数",
+        "empty_charset": "字符集为空——请启用分组或指定 --charset",
+        "min_simple": "易记密码至少需要 {n} 个字符",
+        "no_consonants": "字符集中没有辅音——需要拉丁字母",
+        "no_vowels": "字符集中没有元音（AEIOUYaeiouy）",
+        "no_digits": "字符集中没有数字——末尾需要三个数字",
+        "no_syllables": "没有可用的音节",
+        "too_short": "音节模式需要更长——至少 {n} 个字符",
+        "no_repeat_long": "「不重复」：长度 {length} 超过字符集（{n} 个字符）",
+        "warn_no_repeat": "--no-repeat 仅适用于 random 模式",
+        "bits": "强度：约 {bits} 比特 · {label}",
+        "weak": "弱",
+        "medium": "中",
+        "good": "强",
+        "excellent": "很强",
+    },
+}
+
+VERSION = "0.2.0"
+
+
+def msg(lang: str, key: str, **kwargs) -> str:
+    """Строка интерфейса на выбранном языке."""
+    text = STR[lang].get(key) or STR["en"].get(key) or key
+    return text.format(**kwargs) if kwargs else text
+
+
+def detect_lang() -> str:
+    """Язык интерфейса по локали (ru/zh, иначе английский)."""
+    raw = " ".join(
+        filter(None, (os.environ.get("LC_ALL"), os.environ.get("LANG"),
+                      os.environ.get("LANGUAGE")))
+    ).lower()
+    if not raw:
+        try:
+            import locale
+            raw = (locale.getlocale()[0] or "").lower()
+        except Exception:  # noqa: BLE001 — локаль может быть недоступна
+            raw = ""
+    if raw.startswith("ru") or "russian" in raw:
+        return "ru"
+    if raw.startswith("zh") or "chinese" in raw:
+        return "zh"
+    return "en"
+
+
+# ---------------------------------------------------------------------------
+# Случайность и наборы
 # ---------------------------------------------------------------------------
 
 def make_rng(seed: int | None):
@@ -127,26 +307,11 @@ def make_rng(seed: int | None):
     return random.Random(seed) if seed is not None else random.SystemRandom()
 
 
-def _lower_ascii(text: str) -> str:
-    """LowerCase из System.SysUtils: понижает только латинские A-Z."""
-    return "".join(chr(ord(c) + 32) if "A" <= c <= "Z" else c for c in text)
-
-
-def _upper_ascii_char(ch: str) -> str:
-    """UpCase из System.SysUtils: повышает только латинские a-z."""
-    return chr(ord(ch) - 32) if "a" <= ch <= "z" else ch
-
-
 def build_charset(*, lower: bool = True, upper: bool = True, digits: bool = True,
                   symbols: bool = True, no_similar: bool = False,
                   custom: str | None = None) -> str:
-    """Собирает набор символов из галочек либо из готовой строки.
-
-    ``custom`` перекрывает галочки: что вписали, из того и генерируем.
-    """
     if custom:
         return custom
-
     charset = ""
     if lower:
         charset += ASCII_LOWER
@@ -156,19 +321,13 @@ def build_charset(*, lower: bool = True, upper: bool = True, digits: bool = True
         charset += ASCII_DIGITS
     if symbols:
         charset += ASCII_SYMBOLS
-
     if no_similar:
         charset = "".join(ch for ch in charset if ch not in SIMILAR)
     return charset
 
 
 def classify(charset: str) -> dict[str, list[str]]:
-    """Разбивает набор на классы — как маски в sub_617A74.
-
-    Возвращает словарь с ключами ``lower``, ``upper``, ``digits``,
-    ``others`` (всё, что не буква и не цифра), ``vowels``, ``consonants``.
-    Порядок символов сохраняется, как в исходной строке.
-    """
+    """Классы символов: строчные, заглавные, цифры, прочее, гласные, согласные."""
     classes: dict[str, list[str]] = {
         "lower": [], "upper": [], "digits": [], "others": [],
         "vowels": [], "consonants": [],
@@ -187,38 +346,31 @@ def classify(charset: str) -> dict[str, list[str]]:
     return classes
 
 
-def ru_syllables(no_similar: bool = False) -> tuple[str, ...]:
-    """Слоги «ка-ро-ве» латиницей: ``karove``, ``shchukha`` и т.п."""
+def syllable_pool(kind: str, no_similar: bool) -> tuple[str, ...]:
+    """Слоги выбранного языка; с no_similar убираем «l» (похожа на 1)."""
+    pool = ZH_SYLLABLES if kind == "zh" else RU_SYLLABLES
     if no_similar:
-        return tuple(s for s in RU_SYLLABLES if "l" not in s)
-    return RU_SYLLABLES
+        return tuple(s for s in pool if "l" not in s)
+    return pool
 
 
 # ---------------------------------------------------------------------------
-# Режимы генерации
+# Генерация
 # ---------------------------------------------------------------------------
 
-def generate_random(length: int, charset: str, rng, *,
-                    groups: tuple[str, ...] = (), no_repeat: bool = False) -> str:
-    """Обычный режим: ``length`` независимых случайных символов.
-
-    ``groups`` — именованные классы (``lower``, ``upper``, ``digits``,
-    ``others``), из каждого в пароль гарантированно попадает хотя бы один
-    символ. ``no_repeat`` — не повторять символы внутри пароля.
-    """
+def generate_random(length: int, charset: str, rng, *, groups: tuple[str, ...] = (),
+                    no_repeat: bool = False, lang: str = "ru") -> str:
     if not charset:
-        raise ValueError("набор символов пуст — отметьте группу или впишите свой набор")
+        raise ValueError(msg(lang, "empty_charset"))
     if length <= 0:
-        raise ValueError("длина должна быть положительной")
+        raise ValueError(msg(lang, "length_positive"))
 
     classes = classify(charset)
     pools = [classes[name] for name in groups if classes[name]]
 
     if no_repeat:
         if length > len(charset):
-            raise ValueError(
-                f"«без повторов»: длина {length} больше набора ({len(charset)} символов)"
-            )
+            raise ValueError(msg(lang, "no_repeat_long", length=length, n=len(charset)))
         used: set[str] = set()
         result: list[str] = []
         for pool in pools:
@@ -243,27 +395,21 @@ def generate_random(length: int, charset: str, rng, *,
     return "".join(result[:length])
 
 
-def generate_cv(length: int, charset: str, rng) -> str:
-    """Упрощённый режим оригинала (sub_617A74): слоги + спецсимвол + 3 цифры.
-
-    Раскладка: ``pairs = (length - 4) // 2`` пар «согласная+гласная»,
-    при нечётном остатке одна согласная, один символ из «прочего»
-    (или согласная, если прочих нет), три цифры. Затем весь пароль в
-    нижний регистр, 1-й и 7-й символы — заглавные.
-    """
+def generate_cv(length: int, charset: str, rng, *, lang: str = "ru") -> str:
+    """Упрощённый режим оригинала: пары, спецсимвол, три цифры."""
     if length < 4:
-        raise ValueError("упрощённому режиму нужна длина >= 4 (в оригинале минимум 6)")
+        raise ValueError(msg(lang, "min_simple", n=6))
 
     classes = classify(charset)
     vowels, consonants = classes["vowels"], classes["consonants"]
     digits, others = classes["digits"], classes["others"]
 
     if not consonants:
-        raise ValueError("в наборе нет согласных — нужны латинские буквы")
+        raise ValueError(msg(lang, "no_consonants"))
     if not vowels:
-        raise ValueError("в наборе нет гласных (AEIOUYaeiouy)")
+        raise ValueError(msg(lang, "no_vowels"))
     if not digits:
-        raise ValueError("в наборе нет цифр — в конце нужны три цифры")
+        raise ValueError(msg(lang, "no_digits"))
 
     parts: list[str] = []
     for _ in range((length - 4) // 2):
@@ -274,23 +420,19 @@ def generate_cv(length: int, charset: str, rng) -> str:
     parts.append(rng.choice(others) if others else rng.choice(consonants))
     parts.extend(rng.choice(digits) for _ in range(3))
 
-    password = _lower_ascii("".join(parts))
-    password = _upper_ascii_char(password[0]) + password[1:]
-    if len(password) >= 7:
-        password = password[:6] + _upper_ascii_char(password[6]) + password[7:]
+    password = "".join(parts).lower()
+    password = password[0].upper() + password[1:]
+    if len(password) >= 7 and password[6].isalpha():
+        password = password[:6] + password[6].upper() + password[7:]
     return password
 
 
-def generate_ru(length: int, charset: str, rng, *, no_similar: bool = False) -> str:
-    """Слоговый режим на русской фонетике латиницей: «ка-ро-ве» -> «karove».
-
-    Слоги заполняют длину за вычетом хвоста: спецсимвол (если в наборе есть
-    «прочие») и три цифры (если есть цифры). Последний слог может обрезаться,
-    чтобы длина была ровно ``length``. Первая буква — заглавная.
-    """
-    syllables = ru_syllables(no_similar)
+def generate_syllables(length: int, charset: str, rng, *, kind: str = "ru",
+                       no_similar: bool = False, lang: str = "ru") -> str:
+    """Слоговый пароль: слоги + спецсимвол + три цифры."""
+    syllables = syllable_pool(kind, no_similar)
     if not syllables:
-        raise ValueError("нет доступных слогов")
+        raise ValueError(msg(lang, "no_syllables"))
 
     classes = classify(charset)
     tail: list[str] = []
@@ -301,7 +443,7 @@ def generate_ru(length: int, charset: str, rng, *, no_similar: bool = False) -> 
 
     budget = length - len(tail)
     if budget < 2:
-        raise ValueError("для слогов нужна длина побольше — от 6 символов")
+        raise ValueError(msg(lang, "too_short", n=6))
 
     chunks: list[str] = []
     filled = 0
@@ -313,21 +455,15 @@ def generate_ru(length: int, charset: str, rng, *, no_similar: bool = False) -> 
         filled += len(piece)
 
     password = ("".join(chunks) + "".join(tail)).lower()
-    return _upper_ascii_char(password[0]) + password[1:]
+    return password[0].upper() + password[1:]
 
 
 # ---------------------------------------------------------------------------
 # Стойкость
 # ---------------------------------------------------------------------------
 
-def entropy_bits(mode: str, length: int, charset: str, *,
-                 no_repeat: bool = False, no_similar: bool = False) -> float:
-    """Грубая оценка энтропии пароля в битах.
-
-    Для случайного режима — ``length * log2(|алфавит|)`` (при ``no_repeat``
-    произведение убывающих размеров); для слоговых режимов — энтропия
-    слогов плюс хвост из цифр и спецсимвола.
-    """
+def entropy_bits(mode: str, length: int, charset: str, *, no_repeat: bool = False,
+                 no_similar: bool = False) -> float:
     classes = classify(charset)
     lg = lambda n: math.log2(n) if n > 0 else 0.0  # noqa: E731
 
@@ -347,23 +483,24 @@ def entropy_bits(mode: str, length: int, charset: str, *,
         bits += 3 * lg(len(classes["digits"]))
         return bits
 
+    kind = "zh" if mode == "zh" else "ru"
     tail = (1 if classes["others"] else 0) + (3 if classes["digits"] else 0)
-    syllable_count = math.ceil(max(length - tail, 0) / 2.5)
-    bits = syllable_count * lg(len(ru_syllables(no_similar)))
+    per_syllable = 3.4 if kind == "zh" else 2.5
+    count = math.ceil(max(length - tail, 0) / per_syllable)
+    bits = count * lg(len(syllable_pool(kind, no_similar)))
     bits += lg(len(classes["others"]))
     bits += 3 * lg(len(classes["digits"]))
     return bits
 
 
-def strength_label(bits: float) -> str:
-    """Человеческая оценка стойкости по числу бит."""
+def strength_label(bits: float, lang: str = "ru") -> str:
     if bits >= 80:
-        return "отличная"
+        return msg(lang, "excellent")
     if bits >= 60:
-        return "надёжная"
+        return msg(lang, "good")
     if bits >= 40:
-        return "средняя"
-    return "слабая"
+        return msg(lang, "medium")
+    return msg(lang, "weak")
 
 
 # ---------------------------------------------------------------------------
@@ -371,83 +508,61 @@ def strength_label(bits: float) -> str:
 # ---------------------------------------------------------------------------
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog="passgen_cli.py",
-        description=(
-            "Генератор паролей: обычные случайные и «простые» слоговые, "
-            "которые легко запомнить. Алгоритм слогового режима восстановлен "
-            "из оригинального passgen.exe (github.com/realstealer/passgen)."
-        ),
-        epilog=(
-            "примеры:\n"
-            "  passgen_cli.py                        один простой пароль, 15 символов\n"
-            "  passgen_cli.py -m ru -l 16 -n 5       пять слоговых паролей «по-русски»\n"
-            "  passgen_cli.py -m random -l 20 -n 3   три случайных пароля\n"
-            "  passgen_cli.py -m random --no-symbols --no-similar -l 12\n"
-            "  passgen_cli.py -c \"abc123\" -l 10      свой набор символов\n"
-            "  passgen_cli.py -s 42 --bits           воспроизводимо + стойкость\n"
-            "\nнабор символов по умолчанию (как Edit1 в passgen.exe):\n  "
-            + DEFAULT_CHARSET
-            + "\nдлины из оригинального выпадающего списка: "
-            + ", ".join(map(str, PRESET_LENGTHS))
-        ),
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-
-    parser.add_argument(
-        "-m", "--mode", choices=("cv", "ru", "random"), default="cv",
-        help="режим: cv — простой пароль как в оригинале (по умолчанию); "
-             "ru — слоги русской фонетики латиницей; random — обычный случайный набор",
-    )
-    parser.add_argument(
-        "-l", "--length", type=int, default=15, metavar="N",
-        help="длина пароля в символах (по умолчанию 15)",
-    )
-    parser.add_argument(
-        "-n", "--count", type=int, default=1, metavar="K",
-        help="сколько паролей вывести (по умолчанию 1)",
-    )
-    parser.add_argument(
-        "-c", "--charset", default=None, metavar="CHARS",
-        help="свой набор символов; перекрывает галочки групп",
-    )
-
-    groups = parser.add_argument_group("группы символов")
-    for name, text in (("lower", "строчные a-z"), ("upper", "заглавные A-Z"),
-                       ("digits", "цифры 0-9"), ("symbols", "спецсимволы !@#$")):
-        groups.add_argument(
-            f"--{name}", action=argparse.BooleanOptionalAction, default=True,
-            help=f"использовать {text} (по умолчанию да)",
-        )
-
-    parser.add_argument(
-        "--no-similar", action="store_true",
-        help="исключить похожие символы 0 O 1 l I",
-    )
-    parser.add_argument(
-        "--no-repeat", action="store_true",
-        help="не повторять символы внутри пароля (только режим random)",
-    )
-    parser.add_argument(
-        "-s", "--seed", type=int, default=None, metavar="S",
-        help="зерно ГПСЧ для воспроизводимых результатов",
-    )
-    parser.add_argument(
-        "--bits", action="store_true",
-        help="показать оценку стойкости в битах (в stderr)",
-    )
+    parser = argparse.ArgumentParser(prog="passgen_cli.py", add_help=False)
+    parser.add_argument("-m", "--mode", choices=("cv", "ru", "zh", "random"), default="cv")
+    parser.add_argument("-l", "--length", type=int, default=15, metavar="N")
+    parser.add_argument("-n", "--count", type=int, default=1, metavar="K")
+    parser.add_argument("-c", "--charset", default=None, metavar="CHARS")
+    for name in ("lower", "upper", "digits", "symbols"):
+        parser.add_argument(f"--{name}", action=argparse.BooleanOptionalAction,
+                            default=True)
+    parser.add_argument("--no-similar", action="store_true")
+    parser.add_argument("--no-repeat", action="store_true")
+    parser.add_argument("-s", "--seed", type=int, default=None, metavar="S")
+    parser.add_argument("--bits", action="store_true")
+    parser.add_argument("--lang", choices=LANGS, default=None)
+    parser.add_argument("-h", "--help", action="store_true")
+    parser.add_argument("-V", "--version", action="store_true")
     return parser
 
 
+def print_help(lang: str) -> None:
+    lengths = ", ".join(map(str, PRESET_LENGTHS))
+    print(HELP_HEAD[lang])
+    print()
+    print(HELP_BODY[lang])
+    print()
+    print(HELP_TAIL[lang].format(charset=DEFAULT_CHARSET, lengths=lengths))
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    lang = detect_lang()
+
+    # Язык нужен до разбора остальных аргументов — ищем его вручную.
+    for index, arg in enumerate(argv):
+        if arg == "--lang" and index + 1 < len(argv) and argv[index + 1] in LANGS:
+            lang = argv[index + 1]
+        elif arg.startswith("--lang=") and arg.split("=", 1)[1] in LANGS:
+            lang = arg.split("=", 1)[1]
+
     parser = build_parser()
+    if "-h" in argv or "--help" in argv:
+        print_help(lang)
+        return 0
+    if "-V" in argv or "--version" in argv:
+        print(f"passgen_cli.py {VERSION}")
+        return 0
+
     args = parser.parse_args(argv)
+    if args.lang:
+        lang = args.lang
 
     if args.length <= 0:
-        print("ошибка: длина должна быть положительной", file=sys.stderr)
+        print(msg(lang, "err_prefix") + msg(lang, "length_positive"), file=sys.stderr)
         return 2
     if args.count <= 0:
-        print("ошибка: количество должно быть положительным", file=sys.stderr)
+        print(msg(lang, "err_prefix") + msg(lang, "count_positive"), file=sys.stderr)
         return 2
 
     charset = build_charset(
@@ -455,16 +570,14 @@ def main(argv: list[str] | None = None) -> int:
         symbols=args.symbols, no_similar=args.no_similar, custom=args.charset,
     )
     if not charset:
-        print("ошибка: набор символов пуст — включите группу или задайте -c",
-              file=sys.stderr)
+        print(msg(lang, "err_prefix") + msg(lang, "empty_charset"), file=sys.stderr)
         return 2
 
-    if args.mode in ("cv", "ru") and args.length < 6:
-        print("ошибка: простому паролю нужна длина от 6 символов", file=sys.stderr)
+    if args.mode != "random" and args.length < 6:
+        print(msg(lang, "err_prefix") + msg(lang, "min_simple", n=6), file=sys.stderr)
         return 2
     if args.no_repeat and args.mode != "random":
-        print("предупреждение: --no-repeat действует только в режиме random",
-              file=sys.stderr)
+        print(msg(lang, "warn_prefix") + msg(lang, "warn_no_repeat"), file=sys.stderr)
 
     rng = make_rng(args.seed)
     groups = tuple(
@@ -477,17 +590,18 @@ def main(argv: list[str] | None = None) -> int:
             if args.mode == "random":
                 password = generate_random(
                     args.length, charset, rng, groups=groups,
-                    no_repeat=args.no_repeat,
+                    no_repeat=args.no_repeat, lang=lang,
                 )
             elif args.mode == "cv":
-                password = generate_cv(args.length, charset, rng)
+                password = generate_cv(args.length, charset, rng, lang=lang)
             else:
-                password = generate_ru(
-                    args.length, charset, rng, no_similar=args.no_similar,
+                password = generate_syllables(
+                    args.length, charset, rng, kind=args.mode,
+                    no_similar=args.no_similar, lang=lang,
                 )
             print(password)
     except ValueError as exc:
-        print(f"ошибка: {exc}", file=sys.stderr)
+        print(msg(lang, "err_prefix") + str(exc), file=sys.stderr)
         return 2
 
     if args.bits:
@@ -495,7 +609,8 @@ def main(argv: list[str] | None = None) -> int:
             args.mode, args.length, charset,
             no_repeat=args.no_repeat, no_similar=args.no_similar,
         )
-        print(f"стойкость: ≈ {bits:.0f} бит · {strength_label(bits)}", file=sys.stderr)
+        print(msg(lang, "bits", bits=round(bits),
+                  label=strength_label(bits, lang)), file=sys.stderr)
     return 0
 
 
