@@ -1,0 +1,20 @@
+name: ci
+
+on:
+  push:
+    branches: [clir]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Тесты
+        run: cargo test --quiet
+      - name: Дымовой прогон
+        run: |
+          cargo run --quiet -- -m random -l 16 -n 2 --min-bits 75 --bits
+          cargo run --quiet -- -m words -w 4 -n 1 --lang en

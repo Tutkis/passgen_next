@@ -23,6 +23,8 @@ const ASCII_SYMBOLS: &str = "!@#$%^&*()-_=+[]{};:,.<>?/~|";
 
 const SIMILAR: &str = "0O1lI";
 const VOWELS: &str = "AEIOUYaeiouy";
+/// Одиночные гласные — ими закрывается остаток слогового пароля в один символ.
+const SINGLE_VOWELS: [char; 6] = ['a', 'e', 'i', 'o', 'u', 'y'];
 
 const RU_CONSONANTS: [&str; 20] = [
     "b", "v", "g", "d", "j", "z", "k", "l", "m", "n", "p", "r", "s", "t", "f", "h", "q", "c", "w",
@@ -325,6 +327,7 @@ struct Texts {
     no_words: &'static str,
     no_repeat_long: &'static str,
     warn_no_repeat: &'static str,
+    warn_unreachable: &'static str,
     bits: &'static str,
     weak: &'static str,
     medium: &'static str,
@@ -353,6 +356,7 @@ static RU: Texts = Texts {
     no_words: "нет списка слов для этого языка",
     no_repeat_long: "«без повторов»: длина {len} больше набора ({n} символов)",
     warn_no_repeat: "--no-repeat действует только в режиме random",
+    warn_unreachable: "{bits} бит при этих настройках недостижимы — взял максимум",
     bits: "стойкость: ≈ {bits} бит · {label}",
     weak: "слабая",
     medium: "средняя",
@@ -423,6 +427,7 @@ static EN: Texts = Texts {
     no_words: "no word list for this language",
     no_repeat_long: "“no repeats”: length {len} exceeds the set ({n} characters)",
     warn_no_repeat: "--no-repeat only applies to the random mode",
+    warn_unreachable: "{bits} bits are unreachable with these settings — using the maximum",
     bits: "strength: ≈ {bits} bits · {label}",
     weak: "weak",
     medium: "fair",
@@ -493,6 +498,7 @@ static ZH: Texts = Texts {
     no_words: "该语言没有单词列表",
     no_repeat_long: "「不重复」：长度 {len} 超过字符集（{n} 个字符）",
     warn_no_repeat: "--no-repeat 仅适用于 random 模式",
+    warn_unreachable: "当前设置无法达到 {bits} 位——已取最大值",
     bits: "强度：约 {bits} 比特 · {label}",
     weak: "弱",
     medium: "中",
@@ -695,7 +701,18 @@ fn build_charset(
     custom: Option<&str>,
 ) -> Vec<char> {
     if let Some(text) = custom {
-        return text.chars().collect();
+        // «aaaab» — это два символа: дубли алфавит не расширяют.
+        let mut own: Vec<char> = Vec::new();
+        for ch in text.chars() {
+            if own.contains(&ch) {
+                continue;
+            }
+            if no_similar && SIMILAR.contains(ch) {
+                continue;
+            }
+            own.push(ch);
+        }
+        return own;
     }
     let mut charset = String::new();
     if lower {
@@ -949,9 +966,9 @@ fn generate_syllables(
             .filter(|syllable| syllable.chars().count() <= room)
             .collect();
         if fits.is_empty() {
-            // Остаток в один символ — режем слог (для ru это возможно).
-            let syllable = rng.choice(&pool).clone();
-            body.extend(syllable.chars().take(room));
+            // Остаток в один символ закрываем гласной: обрезанный слог дал бы
+            // одиночную согласную, которой нет в таблице.
+            body.push(*rng.choice(&SINGLE_VOWELS));
         } else {
             body.push_str(rng.choice(&fits));
         }
@@ -1048,6 +1065,31 @@ fn log2(value: f64) -> f64 {
     }
 }
 
+/// log2 числа строк длины `length`, где каждая группа даёт хотя бы один символ.
+fn guaranteed_bits(unique: usize, pools: &[&Vec<char>], length: usize) -> f64 {
+    if pools.is_empty() || pools.len() > length {
+        return length as f64 * log2(unique as f64);
+    }
+    let mut total = 0.0f64;
+    for mask in 0..(1u32 << pools.len()) {
+        let mut removed = 0usize;
+        let mut selected = 0u32;
+        for (i, pool) in pools.iter().enumerate() {
+            if mask & (1 << i) != 0 {
+                removed += pool.len();
+                selected += 1;
+            }
+        }
+        let size = unique as f64 - removed as f64;
+        if size <= 0.0 {
+            continue;
+        }
+        let sign = if selected % 2 == 0 { 1.0 } else { -1.0 };
+        total += sign * size.powi(length as i32);
+    }
+    log2(total)
+}
+
 fn entropy_bits(
     mode: &str,
     length: usize,
@@ -1056,30 +1098,54 @@ fn entropy_bits(
     no_similar: bool,
     words_count: usize,
     lang: Lang,
+    groups: &[Group],
 ) -> f64 {
     let classes = classify(charset);
+    let mut unique = charset.to_vec();
+    unique.sort_unstable();
+    unique.dedup();
+    let tail_bits = log2(classes.others.len() as f64) + 3.0 * log2(classes.digits.len() as f64);
+
     match mode {
         "words" => {
             let pool = word_pool(lang);
-            let mut bits = words_count as f64 * log2(pool.len() as f64);
-            bits += log2(classes.others.len() as f64);
-            bits += 3.0 * log2(classes.digits.len() as f64);
+            let taken = words_count.min(pool.len());
+            let mut bits = if words_count > pool.len() {
+                words_count as f64 * log2(pool.len() as f64)
+            } else {
+                let mut space = 1.0;
+                for i in 0..taken {
+                    space *= (pool.len() - i) as f64;
+                }
+                log2(space)
+            };
+            bits += tail_bits;
             bits
         }
         "random" => {
-            if charset.is_empty() {
+            if unique.is_empty() {
                 return 0.0;
             }
             if no_repeat {
                 let mut bits = 0.0;
                 for i in 0..length {
-                    let remaining = charset.len().saturating_sub(i).max(1) as f64;
-                    bits += log2(remaining);
+                    bits += log2(unique.len().saturating_sub(i).max(1) as f64);
                 }
-                bits
-            } else {
-                length as f64 * log2(charset.len() as f64)
+                return bits;
             }
+            let mut pools: Vec<&Vec<char>> = Vec::new();
+            for group in groups {
+                let pool = match group {
+                    Group::Lower => &classes.lower,
+                    Group::Upper => &classes.upper,
+                    Group::Digits => &classes.digits,
+                    Group::Others => &classes.others,
+                };
+                if !pool.is_empty() {
+                    pools.push(pool);
+                }
+            }
+            guaranteed_bits(unique.len(), &pools, length)
         }
         "cv" => {
             let pairs = (length.saturating_sub(4)) / 2;
@@ -1098,19 +1164,34 @@ fn entropy_bits(
             bits
         }
         _ => {
-            let tail = if classes.others.is_empty() { 0 } else { 1 }
-                + if classes.digits.is_empty() { 0 } else { 3 };
-            let per_syllable = if mode == "zh" { 3.4 } else { 2.5 };
-            let count = ((length.saturating_sub(tail)) as f64 / per_syllable).ceil();
-            let mut bits = count * log2(syllable_pool(mode, no_similar).len() as f64);
-            bits += log2(classes.others.len() as f64);
-            bits += 3.0 * log2(classes.digits.len() as f64);
+            let pool = syllable_pool(mode, no_similar);
+            if pool.is_empty() {
+                return 0.0;
+            }
+            let tail = (if classes.others.is_empty() { 0 } else { 1 })
+                + (if classes.digits.is_empty() { 0 } else { 3 });
+            let budget = length.saturating_sub(tail);
+            let avg: f64 = pool.iter().map(|s| s.chars().count() as f64).sum::<f64>()
+                / pool.len() as f64;
+            let min_len = pool
+                .iter()
+                .map(|s| s.chars().count())
+                .min()
+                .unwrap_or(2);
+            let mut bits = (budget as f64 / avg) * log2(pool.len() as f64);
+            if budget % 2 == 1 && min_len >= 2 {
+                bits += log2(SINGLE_VOWELS.len() as f64);
+            }
+            bits += tail_bits;
             bits
         }
     }
 }
 
-/// Минимальная длина (или число слов), при которых оценка стойкости >= target.
+/// Потолок числа слов для подбора — как в интерфейсе PWA.
+const MAX_FIT_WORDS: usize = 12;
+
+/// Минимальная длина (или число слов) для target; третий флаг — цель достигнута.
 fn fit_bits(
     mode: &str,
     target: usize,
@@ -1118,21 +1199,26 @@ fn fit_bits(
     no_repeat: bool,
     no_similar: bool,
     lang: Lang,
-) -> (usize, usize) {
+    groups: &[Group],
+) -> (usize, usize, bool) {
     if mode == "words" {
-        for count in 2..=64 {
-            if entropy_bits("words", 0, charset, false, false, count, lang) >= target as f64 {
-                return (0, count);
+        for count in 2..=MAX_FIT_WORDS {
+            if entropy_bits("words", 0, charset, false, false, count, lang, groups)
+                >= target as f64
+            {
+                return (0, count, true);
             }
         }
-        return (0, 64);
+        return (0, MAX_FIT_WORDS, false);
     }
     for length in 4..=1024 {
-        if entropy_bits(mode, length, charset, no_repeat, no_similar, 6, lang) >= target as f64 {
-            return (length, 0);
+        if entropy_bits(mode, length, charset, no_repeat, no_similar, 6, lang, groups)
+            >= target as f64
+        {
+            return (length, 0, true);
         }
     }
-    (1024, 0)
+    (1024, 0, false)
 }
 
 fn strength_label(bits: f64, lang: Lang) -> &'static str {
@@ -1359,20 +1445,42 @@ fn run() -> Result<(), (String, i32)> {
         return Err(fail(lang, t.empty_charset.to_string()));
     }
 
+    let mut groups: Vec<Group> = Vec::new();
+    if options.lower {
+        groups.push(Group::Lower);
+    }
+    if options.upper {
+        groups.push(Group::Upper);
+    }
+    if options.digits {
+        groups.push(Group::Digits);
+    }
+    if options.symbols {
+        groups.push(Group::Others);
+    }
+
     if options.min_bits > 0 {
         options.bits = true;
-        let (length, words) = fit_bits(
+        let (length, words, reached) = fit_bits(
             &options.mode,
             options.min_bits,
             &charset,
             options.no_repeat,
             options.no_similar,
             lang,
+            &groups,
         );
         if options.mode == "words" {
             options.words = words.max(2);
         } else {
             options.length = length.max(6);
+        }
+        if !reached {
+            eprintln!(
+                "{}{}",
+                t.warn_prefix,
+                fill(t.warn_unreachable, &[("{bits}", &options.min_bits.to_string())])
+            );
         }
     }
 
@@ -1390,20 +1498,6 @@ fn run() -> Result<(), (String, i32)> {
         Some(seed) => Rng::seeded(seed),
         None => Rng::os(),
     };
-
-    let mut groups: Vec<Group> = Vec::new();
-    if options.lower {
-        groups.push(Group::Lower);
-    }
-    if options.upper {
-        groups.push(Group::Upper);
-    }
-    if options.digits {
-        groups.push(Group::Digits);
-    }
-    if options.symbols {
-        groups.push(Group::Others);
-    }
 
     for _ in 0..options.count {
         let password = match options.mode.as_str() {
@@ -1441,6 +1535,7 @@ fn run() -> Result<(), (String, i32)> {
             options.no_similar,
             options.words,
             lang,
+            &groups,
         );
         eprintln!(
             "{}",
@@ -1654,14 +1749,73 @@ mod tests {
     fn fit_bits_reaches_the_target() {
         let charset = charset_default();
         for target in [60usize, 75, 90] {
-            let (length, _) = fit_bits("ru", target, &charset, false, false, Lang::Ru);
-            let bits = entropy_bits("ru", length, &charset, false, false, 6, Lang::Ru);
+            let (length, _, reached) = fit_bits("ru", target, &charset, false, false, Lang::Ru, &[]);
+            assert!(reached);
+            let bits = entropy_bits("ru", length, &charset, false, false, 6, Lang::Ru, &[]);
             assert!(bits >= target as f64, "ru: {} < {}", bits, target);
 
-            let (_, words) = fit_bits("words", target, &charset, false, false, Lang::Ru);
-            let bits = entropy_bits("words", 0, &charset, false, false, words, Lang::Ru);
+            let (_, words, reached) = fit_bits("words", target, &charset, false, false, Lang::Ru, &[]);
+            assert!(reached);
+            let bits = entropy_bits("words", 0, &charset, false, false, words, Lang::Ru, &[]);
             assert!(bits >= target as f64, "words: {} < {}", bits, target);
         }
+    }
+
+    #[test]
+    fn custom_charset_drops_duplicates_and_lookalikes() {
+        let charset = build_charset(true, true, true, true, false, Some("aaaab"));
+        assert_eq!(charset.len(), 2, "{:?}", charset);
+
+        let filtered = build_charset(true, true, true, true, true, Some("l1Oab"));
+        assert_eq!(filtered.len(), 2, "{:?}", filtered);
+
+        // шести символов из {a, b} без повторов не набрать — честная ошибка
+        let mut rng = Rng::seeded(5);
+        let error = generate_random(6, &charset, &mut rng, &[], true, Lang::Ru)
+            .expect_err("должно упасть");
+        assert!(error.contains('2'), "{}", error);
+    }
+
+    #[test]
+    fn syllables_stay_within_length_and_never_get_cut() {
+        let charset = charset_default();
+        let mut rng = Rng::seeded(7);
+        for length in [16usize, 17, 21] {
+            for _ in 0..40 {
+                let password =
+                    generate_syllables(length, &charset, &mut rng, "ru", false, Lang::Ru).unwrap();
+                assert_eq!(password.chars().count(), length, "{}", password);
+                let body: String = password.chars().take(length - 4).collect();
+                let last = body.chars().last().unwrap().to_ascii_lowercase();
+                assert!(
+                    VOWELS.contains(last) || body.chars().count() % 2 == 0,
+                    "обрезанный слог: {}",
+                    password
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn forced_groups_cost_less_than_the_full_alphabet() {
+        let charset = charset_default();
+        let groups = vec![Group::Lower, Group::Upper, Group::Digits, Group::Others];
+        let bits = entropy_bits("random", 16, &charset, false, false, 6, Lang::Ru, &groups);
+        let naive = 16.0 * log2(charset.len() as f64);
+        assert!(bits < naive, "{} >= {}", bits, naive);
+        assert!(naive - bits < 1.0, "разница {} бит", naive - bits);
+    }
+
+    #[test]
+    fn unreachable_target_is_reported() {
+        let charset: Vec<char> = "a".chars().collect();
+        let (_, words, reached) = fit_bits("words", 400, &charset, false, false, Lang::Ru, &[]);
+        assert!(!reached);
+        assert_eq!(words, MAX_FIT_WORDS);
+
+        let (length, _, reached) = fit_bits("random", 400, &charset, false, false, Lang::Ru, &[]);
+        assert!(!reached);
+        assert_eq!(length, 1024);
     }
 
     #[test]
