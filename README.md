@@ -51,34 +51,6 @@ Same generation logic outside the browser:
 3. A symbol and three digits are appended — they carry the strength while the
    body still reads like a word.
 
-## Why three branches
-
-One repository, three implementations that must stay in sync.
-
-**For separate branches:**
-
-- Each branch holds only its own stack: no shared `package.json`, no mixed
-  build tooling, `main` stays a pure static site that GitHub Pages can serve
-  as-is.
-- The Pages deployment, the Rust release workflow and the Python script never
-  trigger each other — a docs tweak on `main` cannot break a release build.
-- Cloning is cheap and focused, and each branch's README describes exactly that
-  artifact.
-
-**Against (single branch with subdirectories):**
-
-- One checkout gives all three implementations, one commit updates the shared
-  algorithm in one place, and the diff of a cross-cutting change is visible
-  together.
-- No risk of the branches drifting apart (they already differ in transliteration
-  tables and error strings, which has to be kept aligned by hand).
-- Issue and PR links point at one tree instead of three; tags could mark
-  releases for all variants at once.
-
-**Decision:** keep three branches while the implementations are young and each
-one owns its toolchain; move to one tree with `web/`, `python/`, `rust/` once a
-shared algorithm module and a single release pipeline are worth the setup cost.
-
 ## Links
 
 - Live app: [tutkis.github.io/passgen_next](https://tutkis.github.io/passgen_next/)
