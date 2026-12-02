@@ -972,21 +972,20 @@ fn apply_case_words(phrase: &str, rng: &mut Rng) -> String {
         }
     }
 
-    let mut extra_starts: Vec<usize> = Vec::new();
+    // Как в символьных режимах: 1-й символ + 1–2 слова, сверх 16 символов ещё
+    // до N слов (N = комнат на четыре символа). Заглавные — только в начале
+    // слова: середину не трогаем, фразу должно быть легко прочитать.
     let room = chars.len().saturating_sub(16) / 4;
+    let mut total = 1 + 1 + rng.below(2) as usize;
     if room > 0 {
-        let extra = rng.below(room as u64 + 1) as usize;
-        if extra > 0 && starts.len() > 1 {
-            let mut pool: Vec<usize> = starts[1..].to_vec();
-            rng.shuffle(&mut pool);
-            extra_starts = pool.into_iter().take(extra).collect();
-        }
+        total += rng.below(room as u64 + 1) as usize;
     }
 
-    for index in starts.iter().chain(extra_starts.iter()) {
-        if let Some(ch) = chars.get(*index) {
+    rng.shuffle(&mut starts);
+    for index in starts.into_iter().take(total) {
+        if let Some(ch) = chars.get(index) {
             if ch.is_ascii_alphabetic() {
-                chars[*index] = ch.to_ascii_uppercase();
+                chars[index] = ch.to_ascii_uppercase();
             }
         }
     }
@@ -1626,12 +1625,20 @@ mod tests {
                 sorted.sort_unstable();
                 sorted.dedup();
                 assert_eq!(sorted.len(), words.len(), "повтор слова: {}", phrase);
-                for word in &words {
-                    assert!(
-                        word.chars().next().unwrap().is_ascii_uppercase(),
-                        "слово без заглавной: {}",
-                        phrase
-                    );
+                // Первое слово — всегда с заглавной, остальные выборочно,
+                // и заглавные стоят только в начале слова.
+                assert!(
+                    words[0].chars().next().unwrap().is_ascii_uppercase(),
+                    "первое слово без заглавной: {}",
+                    phrase
+                );
+                let caps = words
+                    .iter()
+                    .filter(|word| word.chars().next().unwrap().is_ascii_uppercase())
+                    .count();
+                assert!((1..=words.len()).contains(&caps), "заглавных слов: {}", caps);
+                for ch in words.iter().skip(1).flat_map(|word| word.chars().skip(1)) {
+                    assert!(!ch.is_ascii_uppercase(), "заглавная в середине слова: {}", phrase);
                 }
             }
         }
