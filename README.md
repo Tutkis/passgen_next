@@ -3,8 +3,9 @@
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-One run, one or a few passwords. Four modes: a regular random password and
-three “easy” syllable modes you can dictate over the phone and still remember.
+One run, one or a few passwords. Five modes: a regular random password, three
+“easy” syllable modes you can dictate over the phone and still remember, and a
+dictionary passphrase that is easiest of all to memorise.
 
 The `cv` algorithm reproduces the original
 [passgen.exe](https://github.com/realstealer/passgen); addresses, masks and the
@@ -23,6 +24,8 @@ python passgen_cli.py -m zh -l 16 -n 5         # five pinyin-syllable passwords
 python passgen_cli.py -m random -l 20 -n 3     # three random passwords
 python passgen_cli.py -m random --no-symbols --no-similar -l 12
 python passgen_cli.py -c "abc123" -l 10        # fully custom character set
+python passgen_cli.py -m words -w 6            # six-word passphrase
+python passgen_cli.py -b 80 -m ru              # length fitted to reach 80 bits
 python passgen_cli.py -s 42 --bits             # reproducible + strength in bits
 ```
 
@@ -40,15 +43,18 @@ SefityDijyU@207
 | `cv` (default) | consonant+vowel pairs, one symbol, three digits; character 1 uppercase plus 1–2 random letters on odd positions from the 3rd: `QyfuKahuvoh~624` | parity with the original passgen.exe |
 | `ru` | Russian speech syllables in Latin letters: «ка-ро-ве» → `karove`, «ча-ша» → `cawa`; symbol and three digits at the end | typing by hand |
 | `zh` | pinyin syllables: «чжун-го» → `zhongguo`; symbol and three digits at the end | typing by hand |
+| `words` | six dictionary words by default (`-w`), hyphen-separated, first word and a random part of the rest capitalised, symbol and three digits at the end: `Slate-Dude-Clock-Bask-Tray-Wheat?928` | passphrases you type yourself |
 | `random` | N independent random characters, at least one from every enabled group | password managers, keys |
 
 ## Options
 
 | Flag | Meaning |
 |---|---|
-| `-m, --mode <cv\|ru\|zh\|random>` | generation mode, default `cv` |
+| `-m, --mode <cv\|ru\|zh\|words\|random>` | generation mode, default `cv` |
 | `-l, --length <N>` | password length, default `15` |
 | `-n, --count <K>` | how many passwords to print, default `1` |
+| `-w, --words <N>` | words in a passphrase, default `6` (`words` only) |
+| `-b, --min-bits <B>` | fit the length (or word count) to reach at least `B` bits |
 | `-c, --charset <CHARS>` | custom character set; overrides the group flags |
 | `--lower` / `--no-lower` | lowercase `a-z`, default on |
 | `--upper` / `--no-upper` | uppercase `A-Z`, default on |
@@ -73,9 +79,12 @@ to a deterministic `random.Random`, so the same seed gives the same passwords.
    and `zh` draw syllables from the language tables instead.
 3. The whole password is lowercased, then capital letters are placed: the first
    character, one or two random letters on odd positions starting from the third,
-   and one more for every four characters of length beyond 16 (at 16 characters
-   the extra count is random — never more than one per four extra characters
-   (16 chars gives 2–3 capitals, 24 gives 2–5).
+   plus a random 0…N more beyond 16 characters, where N = (length − 16) / 4 — at
+   16 characters that gives 2–3 capitals, at 24 anywhere from 2 to 5. The word
+   mode applies the same rule on word boundaries and never inside a word.
+4. `-b/--min-bits` inverts the strength estimate: the smallest length (or word
+   count) that reaches the target is found and used, and an explicit `-l` is
+   ignored on that path.
 
 Transliteration uses exactly one Latin letter per consonant, so no digraphs
 ever appear: б b, в v, г g, д d, ж j, з z, к k, л l, м m, н n, п p, р r, с s,
