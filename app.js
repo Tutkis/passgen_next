@@ -6,7 +6,9 @@
  *                   при включённых галочках гарантируется хотя бы один символ
  *                   из каждой группы (строчные, заглавные, цифры, спецсимволы);
  *   простой (cv)  — пары «согласная+гласная», спецсимвол и три цифры; затем
- *                   весь пароль в нижний регистр, а 1-й и 7-й символы — заглавные;
+ *                   весь пароль в нижний регистр, затем заглавные: 1-й символ
+ *                   и 1–2 случайных на нечётных позициях с 3-й, плюс по одной
+ *                   на каждые 4 символа длины сверх 16;
  *   простой (ru)  — то же, но слогами русской фонетики латиницей: «ка-ро-ве» → «karove»;
  *   простой (zh)  — слогами пиньинь: «чжун-го» → «zhongguo».
  *
@@ -75,7 +77,7 @@
       'syl.cv': 'Согласная + гласная',
       'syl.ru': 'Русские слоги',
       'syl.zh': 'Китайские слоги',
-      'hint.cv': 'Пары согласная+гласная, один спецсимвол и три цифры. Первый и седьмой символы — заглавные.',
+      'hint.cv': 'Пары согласная+гласная, один спецсимвол и три цифры. Заглавные — первый символ и 1–2 буквы на нечётных местах.',
       'hint.ru': 'Слоги русской речи латиницей: «ка-ро-ве» → «karove». Первая буква заглавная, в конце спецсимвол и три цифры.',
       'hint.zh': 'Слоги пиньинь: «чжун-го» → «zhongguo». Первая буква заглавная, в конце спецсимвол и три цифры.',
       length: 'Длина пароля',
@@ -130,7 +132,7 @@
       'syl.cv': 'Consonant + vowel',
       'syl.ru': 'Russian syllables',
       'syl.zh': 'Chinese syllables',
-      'hint.cv': 'Consonant+vowel pairs, one symbol and three digits. First and seventh characters are uppercase.',
+      'hint.cv': 'Consonant+vowel pairs, one symbol and three digits. Capitals: the first character and 1–2 letters on odd positions.',
       'hint.ru': 'Russian syllables in Latin letters: “ka-ro-ve” → “karove”. First letter uppercase, then a symbol and three digits.',
       'hint.zh': 'Pinyin syllables: “zhong-guo” → “zhongguo”. First letter uppercase, then a symbol and three digits.',
       length: 'Password length',
@@ -185,7 +187,7 @@
       'syl.cv': '辅音 + 元音',
       'syl.ru': '俄语音节',
       'syl.zh': '中文音节',
-      'hint.cv': '辅音+元音成对，加一个符号和三个数字。第 1 位和第 7 位为大写。',
+      'hint.cv': '辅音+元音成对，加一个符号和三个数字。大写：第 1 个字符和 1–2 个奇数位置上的字母。',
       'hint.ru': '俄语音节的拉丁转写：“ка-ро-ве” → “karove”。首字母大写，末尾一个符号和三个数字。',
       'hint.zh': '拼音音节：“zhong-guo” → “zhongguo”。首字母大写，末尾一个符号和三个数字。',
       length: '密码长度',
@@ -368,7 +370,26 @@
     return shuffle(out).slice(0, len).join('');
   }
 
-  const upperAt = (str, index) => str.slice(0, index) + str[index].toUpperCase() + str.slice(index + 1);
+  /**
+   * Расставляет заглавные: 1-й символ и 1–2 случайных на нечётных позициях
+   * (считая с 1, начиная с 3-й), плюс по одной на каждые 4 символа длины
+   * сверх 16. Заглавными становятся только буквы.
+   */
+  function applyCase(password) {
+    const chars = password.toLowerCase().split('');
+    const candidates = [];
+    for (let i = 2; i < chars.length; i += 2) {
+      if (/[a-z]/.test(chars[i])) candidates.push(i);
+    }
+    const bonus = Math.floor(Math.max(chars.length - 16, 0) / 4);
+    const extra = 1 + randomInt(2) + bonus;
+    const pool = shuffle(candidates);
+    for (const index of pool.slice(0, extra)) {
+      chars[index] = chars[index].toUpperCase();
+    }
+    if (chars.length) chars[0] = chars[0].toUpperCase();
+    return chars.join('');
+  }
 
   function passwordCv(len, groups) {
     if (!groups.consonants.length) throw new Error(t('err.noConsonants'));
@@ -385,10 +406,7 @@
     parts.push(groups.others.length ? pick(groups.others) : pick(groups.consonants));
     for (let i = 0; i < 3; i++) parts.push(pick(groups.digits));
 
-    let password = parts.join('').toLowerCase();
-    password = upperAt(password, 0);
-    if (password.length >= 7) password = upperAt(password, 6);
-    return password;
+    return applyCase(parts.join(''));
   }
 
   /** Слоговый пароль: слоги + спецсимвол + три цифры. */
@@ -407,14 +425,14 @@
     const chunks = [];
     let length = 0;
     while (length < budget) {
-      const syllable = pick(syllables);
       const room = budget - length;
-      const piece = room >= syllable.length ? syllable : syllable.slice(0, room);
+      const fits = syllables.filter((syllable) => syllable.length <= room);
+      const piece = fits.length ? pick(fits) : pick(syllables).slice(0, room);
       chunks.push(piece);
       length += piece.length;
     }
 
-    return upperAt((chunks.join('') + tail.join('')).toLowerCase(), 0);
+    return applyCase(chunks.join('') + tail.join(''));
   }
 
   /* ------------------------------------------------------------------ */

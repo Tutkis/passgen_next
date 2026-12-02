@@ -17,7 +17,8 @@ all randomness comes from `crypto.getRandomValues`.
   character from every enabled group is guaranteed.
 - **Easy-to-remember passwords** — syllables you can dictate over the phone:
   - *consonant + vowel* — the original `passgen.exe` algorithm: pairs, one
-    symbol, three digits, characters 1 and 7 uppercase;
+    symbol, three digits; the first character and 1–2 letters on odd positions
+    are uppercase;
   - *Russian syllables in Latin letters* — «ка-ро-ве» → `karove`, «ча-ша» →
     `cawa` (one Latin letter per consonant: ч→c, ш→w, щ→x, ж→j, х→h, ц→q);
   - *pinyin syllables* — «чжун-го» → `zhongguo`.
@@ -50,6 +51,8 @@ Same generation logic outside the browser:
 2. Pairs of consonant+vowel (`cv`) or language syllables (`ru`, `zh`) are drawn.
 3. A symbol and three digits are appended — they carry the strength while the
    body still reads like a word.
+4. Capitals: the first character, one or two random letters on odd positions
+   from the third, plus one more per four characters of length beyond 16.
 
 ## Links
 
