@@ -3,8 +3,9 @@
 Один запуск — один или несколько паролей. Два режима: обычный случайный и
 «простой» слоговый, который легко продиктовать и запомнить.
 
-Алгоритм «простого» режима восстановлен из [passgen.exe](https://github.com/realstealer/passgen)
-(Delphi, 2019) — все детали, адреса и маски описаны в docstring `passgen_cli.py`.
+Алгоритм «простого» режима — как в
+[оригинальном passgen.exe](https://github.com/realstealer/passgen); все детали,
+адреса и маски описаны в docstring `passgen_cli.py`.
 
 Нужен только Python 3.10+ и стандартная библиотека.
 
@@ -74,4 +75,4 @@ Chetsyunyash%209
 
 ## Лицензия
 
-MIT — см. [LICENSE](LICENSE). Идея и алгоритм: [realstealer/passgen](https://github.com/realstealer/passgen).
+MIT — см. [LICENSE](LICENSE). Алгоритм: [оригинальный passgen.exe](https://github.com/realstealer/passgen).

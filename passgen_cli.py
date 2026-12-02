@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """passgen_cli.py — генератор паролей: обычный и «простой» (слоговый).
 
-Программа выросла из реверса passgen.exe — Delphi-приложения
-(https://github.com/realstealer/passgen, (c) 2019). Ниже — что удалось
+Программа выросла из реверса оригинального passgen.exe
+(https://github.com/realstealer/passgen). Ниже — что удалось
 восстановить из бинарника и что из этого воспроизведено здесь.
 
 =====================================================================
@@ -371,7 +371,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Генератор паролей: обычные случайные и «простые» слоговые, "
             "которые легко запомнить. Алгоритм слогового режима восстановлен "
-            "из passgen.exe (realstealer/passgen, Delphi, 2019)."
+            "из оригинального passgen.exe (github.com/realstealer/passgen)."
         ),
         epilog=(
             "примеры:\n"
