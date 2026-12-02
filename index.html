@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>passgen — генератор паролей</title>
+<meta name="description" content="Генератор паролей: надёжные случайные и простые «слоговые» пароли, которые легко запомнить. Работает офлайн, устанавливается как приложение.">
+<meta name="theme-color" content="#0d1117">
+<meta name="color-scheme" content="dark light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="passgen">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main class="app">
+
+  <header class="head">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="42" height="42" fill="none">
+        <circle cx="21" cy="24" r="8" stroke="currentColor" stroke-width="5"/>
+        <path d="M26 30 44 48M36 40l5-5M43 47l5-5" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="titles">
+      <h1>passgen</h1>
+      <p class="sub">генератор паролей · офлайн · PWA</p>
+    </div>
+  </header>
+
+  <section class="card">
+
+    <label class="switch">
+      <input id="simple" type="checkbox">
+      <span class="switch-track" aria-hidden="true"></span>
+      <span class="switch-text">
+        Простой пароль <em>слоги — легко продиктовать и запомнить</em>
+      </span>
+    </label>
+
+    <div id="sylWrap" class="sub hidden">
+      <div class="seg" role="radiogroup" aria-label="Тип слогов">
+        <button type="button" class="seg-btn is-active" data-syl="cv" role="radio" aria-checked="true">Согласная + гласная</button>
+        <button type="button" class="seg-btn" data-syl="ru" role="radio" aria-checked="false">Русские слоги латиницей</button>
+      </div>
+      <p class="hint" id="sylHint"></p>
+    </div>
+
+    <div class="grid">
+      <label class="field grow">
+        <span>Длина пароля <b id="lenVal">16</b></span>
+        <input id="length" type="range" min="4" max="128" step="1" value="16">
+      </label>
+      <label class="field narrow">
+        <span>Паролей</span>
+        <input id="count" type="number" min="1" max="50" step="1" value="5" inputmode="numeric">
+      </label>
+    </div>
+
+    <div class="presets" role="group" aria-label="Быстрый выбор длины">
+      <button type="button" class="chip" data-len="8">8</button>
+      <button type="button" class="chip" data-len="12">12</button>
+      <button type="button" class="chip" data-len="16">16</button>
+      <button type="button" class="chip" data-len="20">20</button>
+      <button type="button" class="chip" data-len="24">24</button>
+      <button type="button" class="chip" data-len="32">32</button>
+    </div>
+
+    <fieldset class="checks">
+      <legend>Набор символов</legend>
+      <label class="check"><input id="lower" type="checkbox" checked><span>Строчные <em>a–z</em></span></label>
+      <label class="check"><input id="upper" type="checkbox" checked><span>Заглавные <em>A–Z</em></span></label>
+      <label class="check"><input id="digits" type="checkbox" checked><span>Цифры <em>0–9</em></span></label>
+      <label class="check"><input id="symbols" type="checkbox" checked><span>Спецсимволы <em>!@#$</em></span></label>
+    </fieldset>
+
+    <div class="row-checks">
+      <label class="check"><input id="noSimilar" type="checkbox" checked><span>Без похожих <em>0 O 1 l I</em></span></label>
+      <label class="check"><input id="noRepeat" type="checkbox"><span>Без повторов <em>каждый знак один раз</em></span></label>
+    </div>
+
+    <label class="field custom">
+      <span>Свой набор <small>перекрывает галочки выше</small></span>
+      <input id="custom" type="text" placeholder="например: abcdef0123456789_-" autocomplete="off" spellcheck="false">
+    </label>
+
+    <div class="actions">
+      <button id="gen" class="primary" type="button">Сгенерировать</button>
+      <button id="copyAll" class="ghost" type="button">Копировать все</button>
+      <button id="install" class="ghost hidden" type="button">Установить</button>
+    </div>
+  </section>
+
+  <section class="results">
+    <p id="error" class="error hidden" role="alert"></p>
+    <div id="out" class="out" aria-live="polite"></div>
+    <p class="meta" id="meta"></p>
+  </section>
+
+  <section class="tips">
+    <h2>Что выбрать</h2>
+    <ul>
+      <li><b>Важные аккаунты</b> — обычный режим, 16+ символов, буквы обоих регистров, цифры и спецсимволы.</li>
+      <li><b>Надо запомнить и набрать вручную</b> — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость.</li>
+      <li><b>Не используйте один пароль дважды.</b> Храните пароли в менеджере и включайте двухфакторную аутентификацию.</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>
+      Навеяно идеей приложения
+      <a href="https://github.com/realstealer/passgen" target="_blank" rel="noopener">realstealer/passgen</a>
+      (Delphi, 2019): алгоритм «упрощённого» режима восстановлен из бинарника.
+      Консольная версия — в ветке
+      <a href="https://github.com/tutkis/passgen_next/tree/cli" target="_blank" rel="noopener">cli</a>.
+      Лицензия MIT.
+    </p>
+  </footer>
+
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body>
+</html>
