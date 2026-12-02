@@ -681,12 +681,17 @@ fn generate_syllables(
         if guard > 10_000 {
             return Err(t.no_syllables.to_string());
         }
-        let syllable = rng.choice(&pool).clone();
         let room = budget - body.chars().count();
-        if syllable.chars().count() <= room {
-            body.push_str(&syllable);
-        } else {
+        let fits: Vec<&String> = pool
+            .iter()
+            .filter(|syllable| syllable.chars().count() <= room)
+            .collect();
+        if fits.is_empty() {
+            // Остаток в один символ — режем слог (для ru это возможно).
+            let syllable = rng.choice(&pool).clone();
             body.extend(syllable.chars().take(room));
+        } else {
+            body.push_str(rng.choice(&fits));
         }
     }
 
@@ -1159,6 +1164,18 @@ mod tests {
         let err = generate_random(10, &['a', 'b', 'c'], &mut rng, &[], true, Lang::Ru)
             .unwrap_err();
         assert!(err.contains("больше набора"));
+    }
+
+    #[test]
+    fn zh_body_ends_with_a_whole_syllable() {
+        let charset = charset_default();
+        let mut rng = Rng::seeded(5);
+        for _ in 0..200 {
+            let password =
+                generate_syllables(16, &charset, &mut rng, "zh", false, Lang::Zh).unwrap();
+            let body: String = password.chars().take(password.chars().count() - 4).collect();
+            assert!(!body.ends_with('h'), "обрубок слога: {}", password);
+        }
     }
 
     #[test]
