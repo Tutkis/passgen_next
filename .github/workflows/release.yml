@@ -98,5 +98,6 @@ jobs:
           `passgen -m random -l 20 --bits`, `passgen --help --lang ru`.
           EOF
           gh release create "${GITHUB_REF_NAME}" assets/* \
+            --repo "${GITHUB_REPOSITORY}" \
             --title "passgen CLI ${GITHUB_REF_NAME}" \
             --notes-file NOTES.md
