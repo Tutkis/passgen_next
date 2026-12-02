@@ -75,7 +75,7 @@ Slate-Dude-Clock-Bask-Tray-Wheat?928
 | `cv` (default) | consonant+vowel pairs, one symbol, three digits; uppercase on the first character and a random number of letters on odd positions from the 3rd: `QyfuKahuvoh~624` | parity with the original passgen.exe |
 | `ru` | Russian speech syllables in Latin letters: «ка-ро-ве» → `karove`, «ча-ша» → `cawa`; symbol and three digits at the end | typing by hand |
 | `zh` | pinyin syllables: «чжун-го» → `zhongguo`; symbol and three digits at the end | typing by hand |
-| `words` | 6 dictionary words by default, hyphen-separated, capital at every word start, symbol + three digits at the end: `Slate-Dude-Clock-Bask-Tray-Wheat?928` | passphrases you type yourself | 
+| `words` | 6 dictionary words by default, hyphen-separated, the first word and a random part of the rest capitalised, symbol + three digits at the end: `Slate-Dude-Clock-Bask-Tray-Wheat?928` | passphrases you type yourself | 
 | `random` | N independent random characters, at least one from every enabled group | password managers, keys |
 
 ## Options
@@ -116,9 +116,9 @@ switches to a deterministic SplitMix64, so the same seed gives the same output.
    N = (length − 16) / 4 — never more than one extra capital per four extra
    characters, and the positions are drawn at random among the allowed ones.
 
-4. `words` mode does the same on word boundaries: every word starts with a
-   capital, and beyond 16 characters a random number of extra word starts (up to
-   one per four characters) are capitalised. The middle of a word is never
+4. `words` mode does the same on word boundaries: the first word starts with a
+   capital, one or two more words join it at random, and beyond 16 characters the
+   count grows by a random 0…N word starts (N = (length − 16) / 4). The middle of a word is never
    touched, so the phrase stays readable and easy to type. Words never repeat
    inside one passphrase.
 
