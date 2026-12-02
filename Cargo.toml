@@ -1,0 +1,20 @@
+[package]
+name = "passgen-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Генератор паролей: случайные и «простые» слоговые, которые легко запомнить"
+license = "MIT"
+repository = "https://github.com/tutkis/passgen_next"
+readme = "README.md"
+rust-version = "1.70"
+
+[[bin]]
+name = "passgen"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

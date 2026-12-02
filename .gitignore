@@ -1,0 +1,25 @@
+# Секреты — никогда не коммитим
+.env
+.env.local
+
+# Rust
+/target
+dist/
+*.pdb
+
+# Базы IDA Pro и оригинальный бинарник
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
+*.i64
+*.idb
+passgen.exe
+
+# Python (для соседних веток)
+__pycache__/
+*.py[cod]
+
+# Локальные служебные файлы
+push.sh

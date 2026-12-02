@@ -1,0 +1,99 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: i686-pc-windows-msvc
+            os: windows-latest
+            asset: passgen-windows-x86.exe
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            asset: passgen-windows-x64.exe
+          - target: i686-unknown-linux-musl
+            os: ubuntu-latest
+            asset: passgen-linux-x86
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            asset: passgen-linux-x64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установить target
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Тесты
+        run: cargo test
+
+      - name: Сборка
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Подготовить артефакт
+        shell: bash
+        run: |
+          mkdir -p dist
+          bin="target/${{ matrix.target }}/release/passgen"
+          if [[ "${{ matrix.os }}" == windows* ]]; then bin="$bin.exe"; fi
+          cp "$bin" "dist/${{ matrix.asset }}"
+
+      - name: Дымовой прогон (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          ./dist/${{ matrix.asset }} -m ru -l 16 -n 3
+          ./dist/${{ matrix.asset }} -m random -l 20 --bits -s 7
+          ./dist/${{ matrix.asset }} --help | head -5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/*
+
+  release:
+    name: release
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+
+      - name: Контрольные суммы
+        run: |
+          cd assets
+          chmod +x passgen-linux-*
+          sha256sum passgen-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Опубликовать релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > NOTES.md <<'EOF'
+          Статические сборки CLI-генератора паролей (Rust, без зависимостей).
+
+          - `passgen-windows-x86.exe` — Windows, 32-бит (x86)
+          - `passgen-windows-x64.exe` — Windows, 64-бит
+          - `passgen-linux-x86` — Linux, 32-бит (статический musl)
+          - `passgen-linux-x64` — Linux, 64-бит (статический musl)
+
+          Контрольные суммы — в `SHA256SUMS.txt`.
+
+          Примеры: `passgen -m ru -l 16 -n 5`, `passgen -m random -l 20 --bits`.
+          EOF
+          gh release create "${GITHUB_REF_NAME}" assets/* \
+            --title "passgen CLI ${GITHUB_REF_NAME}" \
+            --notes-file NOTES.md
