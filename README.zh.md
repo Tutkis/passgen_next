@@ -28,11 +28,30 @@
 - 可通过顶栏图标添加到主屏幕，service worker 离线缓存，设置保存在本地。
 - 界面三种语言（ru / en / zh），浅色与深色两套主题。
 
-## 安装为应用
+## 安装为应用（PWA）
 
-打开 [tutkis.github.io/passgen_next](https://tutkis.github.io/passgen_next/)，
-在浏览器中选择「安装应用」或「添加到主屏幕」。首次打开后 service worker
-会把全部文件放进缓存，断网也能继续用。
+用任意现代浏览器打开 [tutkis.github.io/passgen_next](https://tutkis.github.io/passgen_next/)。
+安装只会添加一个图标和一个没有地址栏的窗口——生成器在普通标签页里同样可用。
+
+| 设备 | 浏览器 | 安装方式 |
+|---|---|---|
+| Windows | Chrome、Edge、Brave | 地址栏右侧的安装图标，或菜单 → *投放、保存和共享* → *将网页作为应用安装* |
+| Windows | Firefox | 不支持，请用 Chromium 内核浏览器或直接在标签页使用 |
+| macOS | Chrome、Edge、Brave | 菜单 → *投放、保存和共享* → *将网页作为应用安装…* |
+| macOS | Safari 17+ | *文件* → *添加到程序坞* |
+| Linux | Chrome、Chromium、Edge、Brave | 地址栏安装图标，或菜单 → *安装 passgen* |
+| Android | Chrome、Edge、Samsung Internet | 菜单 → *添加到主屏幕* → *安装*；应用标题栏里也有**安装**图标 |
+| Android | Firefox | 菜单 → *添加到主屏幕*，这只是快捷方式，会在浏览器里打开 |
+| iPhone / iPad | Safari | *分享* → *添加到主屏幕*（iOS 只能用 Safari 安装 PWA） |
+| iPhone / iPad | Chrome、Firefox | iOS 不支持安装，按钮只会复制链接 |
+
+首次打开后 service worker 会把所有文件放进缓存：断网也能启动，从图标或标签页
+打开的窗口完全一致。设置（模式、长度、目标比特、语言、主题）保存在设备的
+`localStorage` 里，每个浏览器或配置文件各有一份。生成与密码检查都在本地完成，
+不会上传任何内容。
+
+更新是自动的：下次启动时 service worker 会拉取新版本。卸载与普通应用相同——
+通过浏览器菜单里的「卸载 passgen」或系统设置；站点数据随浏览器配置文件一起删除。
 
 ## 命令行版本
 

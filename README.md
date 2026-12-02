@@ -38,12 +38,35 @@ all randomness comes from `crypto.getRandomValues`.
   worker, settings kept in `localStorage`.
 - Three interface languages (ru / en / zh) and light / dark themes.
 
-## Install as an app
+## Install as an app (PWA)
 
-Open [tutkis.github.io/passgen_next](https://tutkis.github.io/passgen_next/) and
-use the browser's “Install app” / “Add to Home Screen”. After the first visit
-the service worker serves the whole thing from cache, so it keeps working with
-the network switched off.
+Open [tutkis.github.io/passgen_next](https://tutkis.github.io/passgen_next/) in
+any modern browser. Installing only adds an icon and a window without browser
+chrome — the generator itself works in an ordinary tab as well.
+
+| Device | Browser | How to install |
+|---|---|---|
+| Windows | Chrome, Edge, Brave | install icon at the right of the address bar, or menu → *Cast, save and share* → *Install page as app* |
+| Windows | Firefox | not supported — use a Chromium browser or a plain tab |
+| macOS | Chrome, Edge, Brave | menu → *Cast, save and share* → *Install page as app…* |
+| macOS | Safari 17+ | *File* → *Add to Dock* |
+| Linux | Chrome, Chromium, Edge, Brave | install icon in the address bar, or menu → *Install passgen* |
+| Android | Chrome, Edge, Samsung Internet | menu → *Add to Home screen* → *Install*; the app also offers an **Install app** icon in its own header |
+| Android | Firefox | menu → *Add to Home screen* — a shortcut, it opens in the browser |
+| iPhone / iPad | Safari | *Share* → *Add to Home Screen* (iOS installs PWAs from Safari only) |
+| iPhone / iPad | Chrome, Firefox | not available on iOS — the button just copies the link |
+
+After the first visit the service worker keeps every file in cache: the app opens
+with the network switched off, and the window is the same whether you launched it
+from the icon or from a tab. Settings — mode, length, target bits, language,
+theme — are stored in `localStorage` on the device, so every browser or profile
+starts with its own copy. Nothing is sent anywhere: generation and the password
+check run locally.
+
+To update, just open the app — the service worker fetches a new version in the
+background and swaps it on the next launch. To remove it, uninstall it like any
+other app (or *Uninstall passgen* in the browser's app menu); the site's data
+goes away with the browser profile.
 
 ## Command-line versions
 
