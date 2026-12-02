@@ -379,6 +379,7 @@
       'check.note.repeat': 'повтор «{s}»',
       'check.note.sequence': 'последовательность символов',
       'check.note.common': 'известный пароль из списков утечек',
+      'check.note.year': 'год в конце',
       'hint.words': 'Слова через дефис — легче всего запомнить; в конце спецсимвол и три цифры.',
       'bits.title': 'Минимальная криптостойкость',
       'bits.sub': 'Задайте порог в битах — длина пароля или число слов подберутся под него.',
@@ -481,6 +482,7 @@
       'check.note.repeat': 'repeat “{s}”',
       'check.note.sequence': 'character sequence',
       'check.note.common': 'a known password from breach lists',
+      'check.note.year': 'year at the end',
       'hint.words': 'Hyphen-separated words are the easiest to remember; a symbol and three digits close it.',
       'bits.title': 'Minimum strength',
       'bits.sub': 'Set the threshold in bits — the password length or word count is fitted to it.',
@@ -581,6 +583,7 @@
       'check.note.repeat': '重复“{s}”',
       'check.note.sequence': '字符序列',
       'check.note.common': '常见泄露密码',
+      'check.note.year': '末尾年份',
       'hint.words': '用连字符连接的单词最容易记住；末尾一个符号和三个数字。',
       'bits.title': '最低强度',
       'bits.sub': '设置位数阈值——密码长度或单词数会自动匹配。',
@@ -882,7 +885,19 @@
   const COMMON_PASSWORDS = new Set(`password 123456 123456789 12345678 qwerty 111111 iloveyou admin
     welcome monkey dragon letmein abc123 password1 qwerty123 12345 1q2w3e4r football baseball
     sunshine princess master shadow superman michael jennifer trustno1 654321 121212 q1w2e3r4
-    zxcvbnm asdfgh passw0rd p@ssw0rd hello freedom whatever qazwsx`.split(/\s+/).filter(Boolean));
+    zxcvbnm asdfgh passw0rd p@ssw0rd hello freedom whatever qazwsx
+    access mustang batman starwars 666666 888888 777777 999999 000000 123123 112233 696969
+    computer internet service canada mexico russia germany london moscow hacker killer soccer
+    hockey whatever1 charlie donald secret qwertyuiop 1qaz2wsx zaq12wsx qwerty1 qwe123 asd123
+    zxc123 qaz123 132435 123321 987654 159753 102030 147258 2580 pass pass123 test1234 test123
+    guest root toor oracle changeme default temp temp123 admin123 administrator welcome1
+    asdfghjkl poiuytrewq 1q2w3e 1q2w3e4r5t abcdef abcabc abc12345 a123456 a1234567 1111111
+    222222 333333 444444 555555 666666a 1234qwer qwer1234 qwerty12 loveyou mylove angel
+    friends family summer winter spring autumn january february march april june july august
+    september october november december monday friday sunday hello123 helloworld passwort
+    motdepasse contrasena jelszo parol parol123 vladimir tatiana sergey natalia andrey
+    dmitry ekaterina alexey maria anna ivan pavel olga irina svetlana yuriy nikolay
+    moskva piter kiev minsk sochi kavkaz  qwertyui qwerty12345 12qwaszx abcd1234`.split(/\s+/).filter(Boolean));
 
   const LEET = { '4': 'a', '@': 'a', '0': 'o', '3': 'e', '1': 'l', '!': 'i', '5': 's', '$': 's', '7': 't', '8': 'b', '9': 'g' };
 
@@ -990,6 +1005,13 @@
     if (sequences) {
       bits -= sequences * 2.5;
       notes.push(t('check.note.sequence'));
+    }
+
+    // Год в конце — типичная приписка к слову.
+    const year = password.match(/(19|20)\d{2}$/);
+    if (year && Number(year[0]) >= 1950 && Number(year[0]) <= 2030) {
+      bits -= 10;
+      notes.push(t('check.note.year'));
     }
 
     const flat = password.toLowerCase();
