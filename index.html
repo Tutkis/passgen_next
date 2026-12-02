@@ -68,22 +68,31 @@
         <button type="button" class="seg-btn is-active" data-syl="cv" role="radio" aria-checked="true" data-i18n="syl.cv">Согласная + гласная</button>
         <button type="button" class="seg-btn" data-syl="ru" role="radio" aria-checked="false" data-i18n="syl.ru">Русские слоги</button>
         <button type="button" class="seg-btn" data-syl="zh" role="radio" aria-checked="false" data-i18n="syl.zh">Китайские слоги</button>
+        <button type="button" class="seg-btn" data-syl="words" role="radio" aria-checked="false" data-i18n="syl.words">Фраза из слов</button>
       </div>
       <p class="hint" id="sylHint"></p>
     </div>
 
     <div class="grid">
-      <label class="field grow">
+      <label class="field grow" id="lenField">
         <span><span data-i18n="length">Длина пароля</span> <b id="lenVal">16</b></span>
         <input id="length" type="range" min="4" max="128" step="1" value="16">
+      </label>
+      <label class="field narrow hidden" id="wordsField">
+        <span data-i18n="words.label">Слов</span>
+        <input id="words" type="number" min="2" max="12" step="1" value="6" inputmode="numeric">
       </label>
       <label class="field narrow">
         <span data-i18n="count">Паролей</span>
         <input id="count" type="number" min="1" max="50" step="1" value="5" inputmode="numeric">
       </label>
+      <label class="field narrow" title="0 — не ограничивать">
+        <span data-i18n="minBits.label">Мин. бит</span>
+        <input id="minBits" type="number" min="0" max="200" step="5" value="0" inputmode="numeric">
+      </label>
     </div>
 
-    <div class="presets" role="group" aria-label="Length presets">
+    <div class="presets" role="group" aria-label="Length presets" id="presetRow">
       <button type="button" class="chip" data-len="8">8</button>
       <button type="button" class="chip" data-len="12">12</button>
       <button type="button" class="chip" data-len="16">16</button>
@@ -127,7 +136,8 @@
     <h2 data-i18n="tips.title">Что выбрать</h2>
     <ul>
       <li data-i18n="tips.1">Важные аккаунты — обычный режим, 16+ символов, буквы обоих регистров, цифры и спецсимволы.</li>
-      <li data-i18n="tips.2">Надо запомнить и набрать вручную — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость.</li>
+      <li data-i18n="tips.2">Надо запомнить и набрать вручную — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость; фраза из слов запоминается легче всего.</li>
+      <li data-i18n="tips.4">Не хотите считать символы — задайте «мин. бит»: длина или число слов подберутся под результат.</li>
       <li data-i18n="tips.3">Не используйте один пароль дважды. Храните пароли в менеджере и включайте двухфакторную аутентификацию.</li>
     </ul>
   </section>

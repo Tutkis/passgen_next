@@ -64,6 +64,248 @@
     'zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo zi zong zou zu zuan zui zun zuo'
   ).split(' ');
 
+
+  // Слова для режима «фраза»: EFF short list (1296 слов) и 1024 самых частых
+  // русских слова в латинской записи той же таблицей, что и слоги (ж→j, х→h, ю→yu, я→ya).
+  const EN_WORDS = (`
+    acid acorn acre acts afar affix aged agent agile aging
+    agony ahead aide aids aim ajar alarm alias alibi alien
+    alike alive aloe aloft aloha alone amend amino ample amuse
+    angel anger angle ankle apple april apron aqua area arena
+    argue arise armed armor army aroma array arson art ashen
+    ashes atlas atom attic audio avert avoid awake award awoke
+    axis bacon badge bagel baggy baked baker balmy banjo barge
+    barn bash basil bask batch bath baton bats blade blank
+    blast blaze bleak blend bless blimp blink bloat blob blog
+    blot blunt blurt blush boast boat body boil bok bolt
+    boned boney bonus bony book booth boots boss botch both
+    boxer breed bribe brick bride brim bring brink brisk broad
+    broil broke brook broom brush buck bud buggy bulge bulk
+    bully bunch bunny bunt bush bust busy buzz cable cache
+    cadet cage cake calm cameo canal candy cane canon cape
+    card cargo carol carry carve case cash cause cedar chain
+    chair chant chaos charm chase cheek cheer chef chess chest
+    chew chief chili chill chip chomp chop chow chuck chump
+    chunk churn chute cider cinch city civic civil clad claim
+    clamp clap clash clasp class claw clay clean clear cleat
+    cleft clerk click cling clink clip cloak clock clone cloth
+    cloud clump coach coast coat cod coil coke cola cold
+    colt coma come comic comma cone cope copy coral cork
+    cost cot couch cough cover cozy craft cramp crane crank
+    crate crave crawl crazy creme crepe crept crib cried crisp
+    crook crop cross crowd crown crumb crush crust cub cult
+    cupid cure curl curry curse curve curvy cushy cut cycle
+    dab dad daily dairy daisy dance dandy darn dart dash
+    data date dawn deaf deal dean debit debt debug decaf
+    decal decay deck decor decoy deed delay denim dense dent
+    depth derby desk dial diary dice dig dill dime dimly
+    diner dingy disco dish disk ditch ditzy dizzy dock dodge
+    doing doll dome donor donut dose dot dove down dowry
+    doze drab drama drank draw dress dried drift drill drive
+    drone droop drove drown drum dry duck duct dude dug
+    duke duo dusk dust duty dwarf dwell eagle early earth
+    easel east eaten eats ebay ebony ebook echo edge eel
+    eject elbow elder elf elk elm elope elude elves email
+    emit empty emu enter entry envoy equal erase error erupt
+    essay etch evade even evict evil evoke exact exit fable
+    faced fact fade fall false fancy fang fax feast feed
+    femur fence fend ferry fetal fetch fever fiber fifth fifty
+    film filth final finch fit five flag flaky flame flap
+    flask fled flick fling flint flip flirt float flock flop
+    floss flyer foam foe fog foil folic folk food fool
+    found fox foyer frail frame fray fresh fried frill frisk
+    from front frost froth frown froze fruit gag gains gala
+    game gap gas gave gear gecko geek gem genre gift
+    gig gills given giver glad glass glide gloss glove glow
+    glue goal going golf gong good gooey goofy gore gown
+    grab grain grant grape graph grasp grass grave gravy gray
+    green greet grew grid grief grill grip grit groom grope
+    growl grub grunt guide gulf gulp gummy guru gush gut
+    guy habit half halo halt happy harm hash hasty hatch
+    hate haven hazel hazy heap heat heave hedge hefty help
+    herbs hers hub hug hula hull human humid hump hung
+    hunk hunt hurry hurt hush hut ice icing icon icy
+    igloo image ion iron islam issue item ivory ivy jab
+    jam jaws jazz jeep jelly jet jiffy job jog jolly
+    jolt jot joy judge juice juicy july jumbo jump junky
+    juror jury keep keg kept kick kilt king kite kitty
+    kiwi knee knelt koala kung ladle lady lair lake lance
+    land lapel large lash lasso last latch late lazy left
+    legal lemon lend lens lent level lever lid life lift
+    lilac lily limb limes line lint lion lip list lived
+    liver lunar lunch lung lurch lure lurk lying lyric mace
+    maker malt mama mango manor many map march mardi marry
+    mash match mate math moan mocha moist mold mom moody
+    mop morse most motor motto mount mouse mousy mouth move
+    movie mower mud mug mulch mule mull mumbo mummy mural
+    muse music musky mute nacho nag nail name nanny nap
+    navy near neat neon nerd nest net next niece ninth
+    nutty oak oasis oat ocean oil old olive omen onion
+    only ooze opal open opera opt otter ouch ounce outer
+    oval oven owl ozone pace pagan pager palm panda panic
+    pants panty paper park party pasta patch path patio payer
+    pecan penny pep perch perky perm pest petal petri petty
+    photo plank plant plaza plead plot plow pluck plug plus
+    poach pod poem poet pogo point poise poker polar polio
+    polka polo pond pony poppy pork poser pouch pound pout
+    power prank press print prior prism prize probe prong proof
+    props prude prune pry pug pull pulp pulse puma punch
+    punk pupil puppy purr purse push putt quack quake query
+    quiet quill quilt quit quota quote rabid race rack radar
+    radio raft rage raid rail rake rally ramp ranch range
+    rank rant rash raven reach react ream rebel recap relax
+    relay relic remix repay repel reply rerun reset rhyme rice
+    rich ride rigid rigor rinse riot ripen rise risk ritzy
+    rival river roast robe robin rock rogue roman romp rope
+    rover royal ruby rug ruin rule runny rush rust rut
+    sadly sage said saint salad salon salsa salt same sandy
+    santa satin sauna saved savor sax say scale scam scan
+    scare scarf scary scoff scold scoop scoot scope score scorn
+    scout scowl scrap scrub scuba scuff sect sedan self send
+    sepia serve set seven shack shade shady shaft shaky sham
+    shape share sharp shed sheep sheet shelf shell shine shiny
+    ship shirt shock shop shore shout shove shown showy shred
+    shrug shun shush shut shy sift silk silly silo sip
+    siren sixth size skate skew skid skier skies skip skirt
+    skit sky slab slack slain slam slang slash slate slaw
+    sled sleek sleep sleet slept slice slick slimy sling slip
+    slit slob slot slug slum slurp slush small smash smell
+    smile smirk smog snack snap snare snarl sneak sneer sniff
+    snore snort snout snowy snub snuff speak speed spend spent
+    spew spied spill spiny spoil spoke spoof spool spoon sport
+    spot spout spray spree spur squad squat squid stack staff
+    stage stain stall stamp stand stank stark start stash state
+    stays steam steep stem step stew stick sting stir stock
+    stole stomp stony stood stool stoop stop storm stout stove
+    straw stray strut stuck stud stuff stump stung stunt suds
+    sugar sulk surf sushi swab swan swarm sway swear sweat
+    sweep swell swept swim swing swipe swirl swoop swore syrup
+    tacky taco tag take tall talon tamer tank taper taps
+    tarot tart task taste tasty taunt thank thaw theft theme
+    thigh thing think thong thorn those throb thud thumb thump
+    thus tiara tidal tidy tiger tile tilt tint tiny trace
+    track trade train trait trap trash tray treat tree trek
+    trend trial tribe trick trio trout truce truck trump trunk
+    try tug tulip tummy turf tusk tutor tutu tux tweak
+    tweet twice twine twins twirl twist uncle uncut undo unify
+    union unit untie upon upper urban used user usher utter
+    value vapor vegan venue verse vest veto vice video view
+    viral virus visa visor vixen vocal voice void volt voter
+    vowel wad wafer wager wages wagon wake walk wand wasp
+    watch water wavy wheat whiff whole whoop wick widen widow
+    width wife wifi wilt wimp wind wing wink wipe wired
+    wiry wise wish wispy wok wolf womb wool woozy word
+    work worry wound woven wrath wreck wrist xerox yahoo yam
+    yard year yeast yelp yield yodel yoga yoyo yummy zebra
+    zero zesty zippy zone zoom
+  `).split(/\s+/).filter(Boolean);
+
+  const RU_WORDS = (`
+    menya tebya esli prosto kogda zdes znayu tolko bylo mojet
+    budet mogu spasibo nujno etogo byla ladno etom potomu teper
+    dumayu nado vremya poka daje privet skazal sebya doljen toje
+    davai nikogda togda nego byli pravda toboi skazat segodnya odin
+    syuda mnoi sdelat vsegda delo mojno doljny poryadke delat hotel
+    mnogo posle etim vsego tvoi boje mister jizn potom takoi
+    kotoryi vseh vozmojno nemnogo takoe doljna moei lyudi znaete etoi
+    svoyu tvoya skazala nazad mojem vmeste sdelal kajetsya drug kuda
+    nikto poetomu kotorye skolko ponimayu snova jizni nravitsya lyudei videl
+    lyublyu mesto znat prosti pohoje paren domoi vsem dengi vremeni
+    doma imenno doktor dumal govoril budem pryamo stoit naiti razve
+    svoei mojete prostite hotela hotite govorit davaite sovsem znal znaet
+    kakoi moego skaji dela vami svoi doljno tuda zavtra odna
+    pered uveren otsyuda nujna samom nujen verno rabotu kajdyi tvoei
+    budut hvatit ponyal protiv govoryu bolee nadeyus itak nelzya navernoe
+    nami mogli radi rebyata hotya etih otkuda takaya yasno drugoi
+    izvinite viju videt mogut ravno skoro budto zovut vidu dumala
+    mejdu svoego vopros etomu goda kotoraya podojdi ruki takie vozmi
+    minut izvini mogla smotri rabota paru pora gospodi bystro tvoyu
+    soboi skaju gotov posmotri pervyi samoe videla pust meste skazali
+    ploho smogu detei znaem prav nikakih imeyu inogda svoih poidu
+    brat vrode ryadom kotoruyu sdelala govorila znala odnogo takim takogo
+    uvidet govoryat ubil poiti druga dolgo rabotat dver delaet vajno
+    krome nujny zdorovo nomer problema problemy deneg tvoego odnu davno
+    uznat uverena prava pyat moih takje tomu deti opyat serezno
+    rabotaet svoim odnoi jena dumaete glaza vzyat srazu utrom pridetsya
+    ideya dorogaya slova sdelali videli pomnyu parnya moment utro stal
+    skoree druzya silno govori smysle kotoroi kotorogo kapitan raboty lyubov
+    novyi boyus imeet stoi dnei golovu stolko ponyatno dovolno dome
+    poidem uvidimsya prejde sdelayu kakogo bystree ponyat zatem nikogo parni
+    samyi tvoe poverit slovo budete milaya stranno kakie odnajdy polagayu
+    telo hoteli svoe drugie vyglyadit podumal priyatno govorite obratno telefon
+    mire gospodin dobroe plan drugom djon puti delal tipa pytalsya
+    pravdu pozdno rabote hotyat komu sestra mesta drugih kstati govorili
+    gorod vnimanie kofe kotoroe semya pozje dumat spat vernulsya ostatsya
+    huje dorogoi smojem kotoryh ujasno jdat sposob delayu gotovy smotret
+    vernus vpered idet takih rebenka storony smog syna igrat sami
+    veryu ugodno perevod kakoe vzyal stanet pytayus vnutri znali novosti
+    dobryi skajite rebenok ostalos delaete godu ponyala daleko vokrug hotim
+    dvuh priyatel nikomu nedelyu vernut smojet daite dvoe vidite dollarov
+    sleduet neujeli gotova semi idem smotrite kruto istoriya vdrug sprosit
+    tvoih vtoroi vina djek zatknis minutu tvoim bolno trudno pomojet
+    problem naprimer znayut dobro spasti rojdeniya ostavit zabyl milo komnate
+    nemu materi milyi ledi ubili nikakogo sdelaem govorya neploho uznal
+    prekrati derji gospoda svet obrazom imet drugoe drugogo lyudyam pogodi
+    imeni detka nedeli legko krainei malo nenaviju dumaet druzei agent
+    vmesto samogo otvet detektiv ponyatiya roditeli pokazat poehali stalo svoimi
+    vsei pomogite libo zabrat osobenno istorii voprosy minutku svidaniya gorode
+    sdelai lyubvi idite vyiti delayut delai byvaet ujin kupit stala
+    lyuboi klyanus vsemu zabud sekundu vybor poteryal maikl volnuisya nogi
+    takom izvestno rabotayu lyubom ostav svyazi vypit vody okei povodu
+    uvidel povezlo mujik kotorym desyat iskat tiho ostavil slojno goroda
+    nedele hotelos prinyat istoriyu derjat podumala film rano slovno kompanii
+    spokoino rabotal podumat vesti brata blin pravo vvidu boga podarok
+    komnatu mira moemu samaya kurse namnogo mistera tyajelo odnim drugim
+    uhodi maik sredi pomogi genri golos storone veroyatno uvereny muja
+    piter provesti lyudmi nevajno doktora igra djordj vozmu korabl pozvol
+    storonu igry soglasen pismo vniz utra nikakoi svyaz spisok takuyu
+    veselo sidet gorazdo vpervye semyu svidanie priiti rukah kotorom synok
+    naidu frenk stali pervym pover rasskaji imel kakim parnem mnogie
+    ehat nikuda golove staryi ottuda voprosov proiti drugu nikak svoem
+    nedavno priehal glaz moglo pytalas bros bogu volosy odnom djein
+    tela nedel vsemi pervaya pozvonyu navsegda pomnite zemle delu vpolne
+    pytaetsya svoemu slava stoilo udalos delaem komanda glavnoe denni zamuj
+    sily druzyami aleks novaya pridet novye zvonil kupil blizko samoi
+    smysl lyubil delali maks meri damy jenu garri stoyat plevat
+    verit vzyali delala dveri zemlyu pervoi razgovor vidimo zvonok djeims
+    novogo smojete pohoj advokat kasaetsya sekund stop dali sdelaet hodit
+    hvataet izmenit korol narod novuyu jivet dumali popast kajdogo druguyu
+    prosil voiny igru derjis zabyla minuty odnako mysli vyhod plate
+    vovse jenoi sojaleyu tvoem smogla etimi stanu parnei pokoe poehat
+    sadis dorogi pervoe vyyasnit ofis zapisi gody zabyt pravila slov
+    djimmi jiznyu sovet zanyat poprobui podruga rasskaju krasivaya poprosil udar
+    adres devid ostavte serjant vinovat otkryt napisal jdet novoe vybora
+    pokaju doveryat oboih budte naverno momenta obed video stoite vzyala
+    pokaji knigu mnogoe zemli kakuyu uznala silnee jeny vesma ponyali
+    glupo uznaet dumayut sezon snaruji golova mamoi zanyatsya kino svete
+    vyidet vosem naidem pomogu magazin toni zametil biznes primerno uehat
+    pozvonil vyhodit popal otpusti smotryu smogli pravy idut gotovo plohoi
+    uznali skajet syurpriz vnimaniya dorogu voda delom kakom polnyi dokazat
+    knigi voina plany mysl vidno skajem rebyat ranee jertvy blije
+    napisano golovy doroge vremena podumai zabavno glavnyi vnizu kajduyu ostalsya
+    vstavai mnenie tvoemu vryad postoi otdai priehali brosil vernetsya lyubyat
+    podhodit begi pole otkroi vodu seksom muzyka poberi nesmotrya gospoja
+    strane otdat trubku drugaya komnata detmi jivu imeete komandy pojalui
+    poryadok gruppa samye pozvoni vverh djim zakon igraet novoi uhoju
+    taksi seriya ubila molodoi emili odnomu uhodit snyat kakih keit
+    odni yazyk direktor endi sprosil dnem pervogo djei naverhu govorim
+    pomog signal pomogaet gruppy edva otvetit spustya prinesti sekret prikaz
+    opasno pozvolyu brosit telefonu samyh gospod vnutr kompaniya tommi takimi
+    poidet volnuet pamyat starik kvartiru mozg stol djonni ublyudok poteryala
+    pisat uvidela peredat voiti vezde ustal sdelku poteryali klass smotrel
+    derjite mark djerri skajete fakt strany polno bejat sukin ukral
+    dannye dvoih sveta zapah pridurok naidi ubiraisya kostyum kazalos obsudit
+    more ostavila sudya sledy general platit pytalis zabral erik samym
+    pesnyu pomogat novost silu jertva baksov drugimi obojayu dostat vovremya
+    klark odejdu prihodit zato zavisit soglasno uroven lyubila sobaka znak
+    klub iskal super jdal nepravda dostup tualet znakomy ofise slegka
+    jdut pesnya naverh krasivo zapis rabotala belyi zaiti dvajdy dumai
+    djeik jelanie kniga mnogih raznye okazalsya vozmite materyu suda kakovo
+    sila uhodite ruka povsyudu sdelano beri plohaya sistema vyhodnye sude
+    uznayu napisat glazah brak poedu poteryat starye zvuk priehala dast
+    spit uviju spal vkus
+  `).split(/\s+/).filter(Boolean);
+
   /* ------------------------------------------------------------------ */
   /* переводы                                                            */
   /* ------------------------------------------------------------------ */
@@ -75,6 +317,9 @@
       'simple.label': 'Простой пароль',
       'simple.hint': 'слоги — легко продиктовать и запомнить',
       'syl.cv': 'Согласная + гласная',
+      'syl.words': 'Фраза из слов',
+      'words.label': 'Слов',
+      'minBits.label': 'Мин. бит',
       'syl.ru': 'Русские слоги',
       'syl.zh': 'Китайские слоги',
       'hint.cv': 'Пары согласная+гласная, один спецсимвол и три цифры. Заглавные — первый символ и 1–2 буквы на нечётных местах.',
@@ -100,12 +345,17 @@
       'tips.1': 'Важные аккаунты — обычный режим, 16+ символов, буквы обоих регистров, цифры и спецсимволы.',
       'tips.2': 'Надо запомнить и набрать вручную — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость.',
       'tips.3': 'Не используйте один пароль дважды. Храните пароли в менеджере и включайте двухфакторную аутентификацию.',
+      'tips.4': 'Не хотите считать символы — задайте «мин. бит»: длина или число слов подберутся под результат.',
       foot: 'Консольные версии — ветки <a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a> (Python) и <a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a> (Rust, готовые сборки). Лицензия MIT.',
       copied: 'скопировано',
       'meta.alphabet': 'алфавит {n} символов',
       'meta.cv': 'слоги: согласная+гласная',
+      'meta.words': 'фраза: {n} слов',
+      'meta.fitted': 'подобрано под {bits} бит',
       'meta.ru': 'слоги: русская фонетика',
       'meta.zh': 'слоги: пиньинь',
+      'meta.words': 'фраза: {n} слов',
+      'meta.fitted': 'подобрано под {bits} бит',
       'meta.bits': '≈ {bits} бит',
       'strength.weak': 'слабая',
       'strength.medium': 'средняя',
@@ -114,6 +364,8 @@
       'err.emptySet': 'набор символов пуст — отметьте группу или впишите свой набор',
       'err.noRepeatTooLong': '«без повторов»: длина {len} больше набора ({n} символов)',
       'err.minLength': 'минимальная длина в этом режиме — {n} символов',
+      'err.minWords': 'в режиме фразы нужно хотя бы {n} слова',
+      'err.noWords': 'нет списка слов для этого языка',
       'err.noConsonants': 'простому паролю нужны согласные — включите буквы',
       'err.noVowels': 'простому паролю нужны гласные (в наборе их нет)',
       'err.noDigits': 'простому паролю нужны цифры — три цифры в конце',
@@ -130,6 +382,9 @@
       'simple.label': 'Easy-to-remember password',
       'simple.hint': 'syllables — easy to dictate and remember',
       'syl.cv': 'Consonant + vowel',
+      'syl.words': 'Word passphrase',
+      'words.label': 'Words',
+      'minBits.label': 'Min bits',
       'syl.ru': 'Russian syllables',
       'syl.zh': 'Chinese syllables',
       'hint.cv': 'Consonant+vowel pairs, one symbol and three digits. Capitals: the first character and 1–2 letters on odd positions.',
@@ -155,12 +410,17 @@
       'tips.1': 'Important accounts — use the regular mode, 16+ characters, both letter cases, digits and symbols.',
       'tips.2': 'If you must memorize and type it — use the “easy password”: syllables read like a word, while digits and a symbol keep it strong.',
       'tips.3': 'Never reuse a password. Keep passwords in a manager and turn on two-factor authentication.',
+      'tips.4': 'Skip counting characters — set “min bits” and the length or word count is fitted for you.',
       foot: 'Command-line versions — branches <a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a> (Python) and <a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a> (Rust, prebuilt binaries). MIT license.',
       copied: 'copied',
       'meta.alphabet': 'alphabet of {n} characters',
       'meta.cv': 'syllables: consonant+vowel',
+      'meta.words': 'phrase: {n} words',
+      'meta.fitted': 'fitted to {bits} bits',
       'meta.ru': 'syllables: Russian phonetics',
       'meta.zh': 'syllables: pinyin',
+      'meta.words': 'phrase: {n} words',
+      'meta.fitted': 'fitted to {bits} bits',
       'meta.bits': '≈ {bits} bits',
       'strength.weak': 'weak',
       'strength.medium': 'fair',
@@ -169,6 +429,8 @@
       'err.emptySet': 'the character set is empty — tick a group or enter your own set',
       'err.noRepeatTooLong': '“no repeats”: length {len} exceeds the set ({n} characters)',
       'err.minLength': 'minimum length in this mode is {n} characters',
+      'err.minWords': 'word mode needs at least {n} words',
+      'err.noWords': 'no word list for this language',
       'err.noConsonants': 'the easy mode needs consonants — enable letters',
       'err.noVowels': 'the easy mode needs vowels (none in the set)',
       'err.noDigits': 'the easy mode needs digits — three at the end',
@@ -185,6 +447,9 @@
       'simple.label': '易记密码',
       'simple.hint': '音节——便于口述和记忆',
       'syl.cv': '辅音 + 元音',
+      'syl.words': '单词短语',
+      'words.label': '单词数',
+      'minBits.label': '最低位数',
       'syl.ru': '俄语音节',
       'syl.zh': '中文音节',
       'hint.cv': '辅音+元音成对，加一个符号和三个数字。大写：第 1 个字符和 1–2 个奇数位置上的字母。',
@@ -210,12 +475,15 @@
       'tips.1': '重要账号——使用普通模式，16 位以上，大小写字母、数字和符号。',
       'tips.2': '需要记住并手动输入时——用「易记密码」：音节读起来像单词，末尾数字和符号保证强度。',
       'tips.3': '不要重复使用同一个密码。请使用密码管理器并开启双因素认证。',
+      'tips.4': '不想数位数时填「最低位数」：长度或单词数会自动匹配。',
       foot: '命令行版本：<a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a>（Python）和 <a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a>（Rust，含预编译版本）。MIT 许可。',
       copied: '已复制',
       'meta.alphabet': '字符集 {n} 个字符',
       'meta.cv': '音节：辅音+元音',
       'meta.ru': '音节：俄语发音',
       'meta.zh': '音节：拼音',
+      'meta.words': '短语：{n} 个单词',
+      'meta.fitted': '已匹配 {bits} 位',
       'meta.bits': '≈ {bits} 比特',
       'strength.weak': '弱',
       'strength.medium': '中',
@@ -224,6 +492,8 @@
       'err.emptySet': '字符集为空——请勾选分组或输入自定义字符',
       'err.noRepeatTooLong': '「不重复」：长度 {len} 超过字符集（{n} 个字符）',
       'err.minLength': '该模式的最小长度为 {n} 个字符',
+      'err.minWords': '单词模式至少需要 {n} 个单词',
+      'err.noWords': '该语言没有单词列表',
       'err.noConsonants': '易记模式需要辅音——请启用字母',
       'err.noVowels': '易记模式需要元音（字符集中没有）',
       'err.noDigits': '易记模式需要数字——末尾三个数字',
@@ -247,6 +517,8 @@
     simple: false,
     syl: 'cv',
     length: 16,
+    words: 6,
+    minBits: 0,
     count: 5,
     lower: true,
     upper: true,
@@ -372,8 +644,9 @@
 
   /**
    * Расставляет заглавные: 1-й символ и 1–2 случайных на нечётных позициях
-   * (считая с 1, начиная с 3-й), плюс по одной на каждые 4 символа длины
-   * сверх 16. Заглавными становятся только буквы.
+   * (считая с 1, начиная с 3-й). Сверх 16 символов добавляется случайно от 0
+   * до N заглавных, где N = (длина − 16) / 4, — не больше одной на каждые
+   * четыре лишних символа. Заглавными становятся только буквы.
    */
   function applyCase(password) {
     const chars = password.toLowerCase().split('');
@@ -382,7 +655,7 @@
       if (/[a-z]/.test(chars[i])) candidates.push(i);
     }
     const bonus = Math.floor(Math.max(chars.length - 16, 0) / 4);
-    const extra = 1 + randomInt(2) + bonus;
+    const extra = 1 + randomInt(2) + (bonus > 0 ? randomInt(bonus + 1) : 0);
     const pool = shuffle(candidates);
     for (const index of pool.slice(0, extra)) {
       chars[index] = chars[index].toUpperCase();
@@ -435,6 +708,44 @@
     return applyCase(chunks.join('') + tail.join(''));
   }
 
+  /**
+   * Регистр для фразы: первое слово с заглавной, остальные — случайно, как и в
+   * символьных режимах (1 + 1–2 и ещё до одной на каждые 4 символа сверх 16).
+   * Заглавные только в начале слова: середину не трогаем, фразу должно быть
+   * легко прочитать и набрать.
+   */
+  function applyCaseWords(phrase) {
+    const chars = phrase.toLowerCase().split('');
+    const starts = [0];
+    for (let i = 0; i < chars.length; i++) {
+      if (chars[i] === '-') starts.push(i + 1);
+    }
+    const room = Math.floor(Math.max(chars.length - 16, 0) / 4);
+    const total = 1 + 1 + randomInt(2) + (room > 0 ? randomInt(room + 1) : 0);
+    for (const index of shuffle(starts).slice(0, total)) {
+      if (/[a-z]/.test(chars[index] || '')) chars[index] = chars[index].toUpperCase();
+    }
+    return chars.join('');
+  }
+
+  /** Фраза: слова через дефис, в конце спецсимвол и три цифры. */
+  function passwordWords(count, groups, lang) {
+    const pool = lang === 'ru' ? RU_WORDS : EN_WORDS;
+    if (!pool.length) throw new Error(t('err.noWords'));
+    if (count < 2) throw new Error(t('err.minWords', { n: 2 }));
+
+    const tail = [];
+    if (groups.others.length) tail.push(pick(groups.others));
+    if (groups.digits.length) {
+      for (let i = 0; i < 3; i++) tail.push(pick(groups.digits));
+    }
+
+    const picked = count <= pool.length
+      ? shuffle(pool).slice(0, count)
+      : Array.from({ length: count }, () => pick(pool));
+    return applyCaseWords(picked.join('-') + tail.join(''));
+  }
+
   /* ------------------------------------------------------------------ */
   /* состояние и DOM                                                     */
   /* ------------------------------------------------------------------ */
@@ -448,6 +759,11 @@
     sylBtns: Array.from(document.querySelectorAll('.seg-btn')),
     length: $('length'),
     lenVal: $('lenVal'),
+    lenField: $('lenField'),
+    wordsField: $('wordsField'),
+    words: $('words'),
+    minBits: $('minBits'),
+    presetRow: $('presetRow'),
     count: $('count'),
     presets: Array.from(document.querySelectorAll('.chip')),
     lower: $('lower'),
@@ -567,6 +883,15 @@
     ui.length.value = String(settings.length);
     ui.lenVal.textContent = String(settings.length);
     ui.count.value = String(settings.count);
+    ui.words.value = String(settings.words);
+    ui.minBits.value = String(settings.minBits);
+
+    const wordsMode = settings.simple && settings.syl === 'words';
+    ui.lenField.classList.toggle('hidden', wordsMode);
+    ui.presetRow.classList.toggle('hidden', wordsMode);
+    ui.wordsField.classList.toggle('hidden', !wordsMode);
+    ui.length.disabled = settings.minBits > 0;
+    ui.words.disabled = settings.minBits > 0;
 
     ui.simple.checked = settings.simple;
     ui.sylWrap.classList.toggle('hidden', !settings.simple);
@@ -638,27 +963,98 @@
     return { text: t('strength.weak'), level: 'bad' };
   }
 
+  function modeOf() {
+    if (!settings.simple) return 'random';
+    return settings.syl;
+  }
+
+  function wordPool() {
+    return (settings.lang || 'ru') === 'ru' ? RU_WORDS : EN_WORDS;
+  }
+
+  function syllablePool(kind) {
+    if (kind === 'zh') return settings.noSimilar ? ZH_SYLLABLES.filter((s) => !s.includes('l')) : ZH_SYLLABLES;
+    return RU_SYLLABLES;
+  }
+
+  /** Оценка стойкости по режиму: биты на токен, а не на букву. */
+  function bitsFor(mode, length, words, charset, groups) {
+    const lg = (n) => (n > 0 ? Math.log2(n) : 0);
+    const tailBits = (groups.others.length ? lg(groups.others.length) : 0)
+      + (groups.digits.length ? 3 * lg(groups.digits.length) : 0);
+
+    if (mode === 'words') {
+      return words * lg(wordPool().length) + tailBits;
+    }
+    if (mode === 'random') {
+      if (!charset.length) return 0;
+      if (settings.noRepeat) {
+        let space = 1;
+        for (let i = 0; i < length; i++) space *= Math.max(charset.length - i, 1);
+        return Math.log2(space);
+      }
+      return length * lg(charset.length);
+    }
+    if (mode === 'cv') {
+      const pairs = Math.floor((length - 4) / 2);
+      return pairs * lg(groups.consonants.length * groups.vowels.length)
+        + ((length - 4) % 2 ? lg(groups.consonants.length) : 0)
+        + lg(groups.others.length || groups.consonants.length)
+        + 3 * lg(groups.digits.length);
+    }
+    const tail = (groups.others.length ? 1 : 0) + (groups.digits.length ? 3 : 0);
+    const perSyllable = mode === 'zh' ? 3.4 : 2.5;
+    const count = Math.ceil((length - tail) / perSyllable);
+    return count * lg(syllablePool(mode).length) + tailBits;
+  }
+
+  /** Минимальные длина или число слов, при которых оценка достигает target. */
+  function fitBits(target, mode, charset, groups) {
+    if (mode === 'words') {
+      for (let count = 2; count <= 64; count++) {
+        if (bitsFor('words', 0, count, charset, groups) >= target) return { words: count };
+      }
+      return { words: 64 };
+    }
+    for (let len = Math.max(minLength(), MIN_LEN); len <= MAX_LEN; len++) {
+      if (bitsFor(mode, len, 0, charset, groups) >= target) return { length: len };
+    }
+    return { length: MAX_LEN };
+  }
+
   function generate() {
     const charset = buildCharset(settings);
     const groups = classify(charset);
+    const mode = modeOf();
     const result = [];
 
+    let length = settings.length;
+    let words = settings.words;
+    let fitted = false;
+
     try {
-      if (settings.length < minLength()) {
+      if (settings.minBits > 0) {
+        const fit = fitBits(settings.minBits, mode, charset, groups);
+        if (fit.words) words = fit.words;
+        if (fit.length) length = fit.length;
+        fitted = true;
+      }
+
+      if (mode === 'words') {
+        if (words < 2) throw new Error(t('err.minWords', { n: 2 }));
+      } else if (length < minLength()) {
         throw new Error(t('err.minLength', { n: minLength() }));
       }
+
       for (let i = 0; i < settings.count; i++) {
-        if (!settings.simple) {
-          result.push(passwordRandom(settings.length, charset, settings, groups));
-        } else if (settings.syl === 'cv') {
-          result.push(passwordCv(settings.length, groups));
-        } else if (settings.syl === 'ru') {
-          result.push(passwordSyllables(settings.length, groups, RU_SYLLABLES));
+        if (mode === 'random') {
+          result.push(passwordRandom(length, charset, settings, groups));
+        } else if (mode === 'cv') {
+          result.push(passwordCv(length, groups));
+        } else if (mode === 'words') {
+          result.push(passwordWords(words, groups, settings.lang || 'ru'));
         } else {
-          const pool = settings.noSimilar
-            ? ZH_SYLLABLES.filter((s) => !s.includes('l'))
-            : ZH_SYLLABLES;
-          result.push(passwordSyllables(settings.length, groups, pool));
+          result.push(passwordSyllables(length, groups, syllablePool(mode)));
         }
       }
     } catch (err) {
@@ -670,46 +1066,22 @@
     ui.out.replaceChildren(...result.map(makeRow));
     lastGenerated = result;
 
-    const lg = (n) => (n > 0 ? Math.log2(n) : 0);
-    let bits;
-    let detail;
-
-    if (!settings.simple) {
-      if (settings.noRepeat) {
-        let space = 1;
-        for (let i = 0; i < settings.length; i++) space *= Math.max(charset.length - i, 1);
-        bits = Math.log2(space);
-      } else {
-        bits = settings.length * lg(charset.length);
-      }
-      detail = t('meta.alphabet', { n: charset.length });
-    } else if (settings.syl === 'cv') {
-      const pairs = Math.floor((settings.length - 4) / 2);
-      bits = pairs * lg(groups.consonants.length * groups.vowels.length)
-        + ((settings.length - 4) % 2 ? lg(groups.consonants.length) : 0)
-        + lg(groups.others.length || groups.consonants.length)
-        + 3 * lg(groups.digits.length);
-      detail = t('meta.cv');
-    } else {
-      const pool = settings.syl === 'zh'
-        ? (settings.noSimilar ? ZH_SYLLABLES.filter((s) => !s.includes('l')) : ZH_SYLLABLES)
-        : RU_SYLLABLES;
-      const tail = (groups.others.length ? 1 : 0) + (groups.digits.length ? 3 : 0);
-      const perSyllable = settings.syl === 'zh' ? 3.4 : 2.5;
-      const count = Math.ceil((settings.length - tail) / perSyllable);
-      bits = count * lg(pool.length)
-        + (groups.others.length ? lg(groups.others.length) : 0)
-        + (groups.digits.length ? 3 * lg(groups.digits.length) : 0);
-      detail = t(settings.syl === 'zh' ? 'meta.zh' : 'meta.ru');
-    }
-
-    bits = Math.round(bits);
+    const bits = Math.round(bitsFor(mode, length, words, charset, groups));
     const strength = strengthInfo(bits);
+    const detail = {
+      random: t('meta.alphabet', { n: charset.length }),
+      cv: t('meta.cv'),
+      ru: t('meta.ru'),
+      zh: t('meta.zh'),
+      words: t('meta.words', { n: words })
+    }[mode] || '';
+
     ui.meta.replaceChildren();
     const badge = document.createElement('span');
     badge.className = 'strength ' + strength.level;
     badge.textContent = strength.text;
-    ui.meta.append(badge, document.createTextNode(` ${t('meta.bits', { bits })} · ${detail}`));
+    const suffix = fitted ? ` · ${t('meta.fitted', { bits: settings.minBits })}` : '';
+    ui.meta.append(badge, document.createTextNode(` ${t('meta.bits', { bits })} · ${detail}${suffix}`));
   }
 
   /* ------------------------------------------------------------------ */
@@ -786,6 +1158,21 @@
       generate();
     });
   }
+
+  ui.words.addEventListener('input', () => {
+    settings.words = clamp(parseInt(ui.words.value, 10) || 6, 2, 12);
+    ui.words.value = String(settings.words);
+    saveSettings();
+    generate();
+  });
+
+  ui.minBits.addEventListener('input', () => {
+    settings.minBits = clamp(parseInt(ui.minBits.value, 10) || 0, 0, 200);
+    ui.minBits.value = String(settings.minBits);
+    saveSettings();
+    syncControls();
+    generate();
+  });
 
   ui.length.addEventListener('input', () => {
     settings.length = clamp(parseInt(ui.length.value, 10) || MIN_LEN, minLength(), MAX_LEN);

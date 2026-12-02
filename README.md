@@ -21,9 +21,15 @@ all randomness comes from `crypto.getRandomValues`.
     are uppercase;
   - *Russian syllables in Latin letters* — «ка-ро-ве» → `karove`, «ча-ша» →
     `cawa` (one Latin letter per consonant: ч→c, ш→w, щ→x, ж→j, х→h, ц→q);
-  - *pinyin syllables* — «чжун-го» → `zhongguo`.
+  - *pinyin syllables* — «чжун-го» → `zhongguo`;
+  - *word passphrase* — six dictionary words joined with `-`, a symbol and
+    three digits at the end: `Slate-Dude-Clock-Bask-Tray-Wheat?928`
+    (EFF short list for `en`, the 1024 most frequent Russian words in the same
+    Latin spelling for `ru`).
 - No look-alikes (`0 O 1 l I`), no repeats, custom character set.
-- Strength estimate in bits, length presets, one-click copy.
+- Strength estimate in bits — counted per mode, by tokens rather than letters —
+  and a **min bits** field: give the target and the length or word count is
+  fitted to reach it. Length presets, one-click copy.
 - Install to the home screen, offline via service worker, settings kept in
   `localStorage`.
 - Three interface languages (ru / en / zh) and light / dark themes.
@@ -52,7 +58,11 @@ Same generation logic outside the browser:
 3. A symbol and three digits are appended — they carry the strength while the
    body still reads like a word.
 4. Capitals: the first character, one or two random letters on odd positions
-   from the third, plus one more per four characters of length beyond 16.
+   from the third, plus a random number of extra capitals beyond 16 characters —
+   never more than one per four extra characters (16 chars → 2–3 capitals,
+   24 chars → 2–5).
+5. The word mode picks words instead of syllables and capitalises word starts
+   only, so the phrase stays easy to read and type.
 
 ## Links
 
