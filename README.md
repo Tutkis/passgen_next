@@ -27,7 +27,8 @@ python -m http.server 8080
 
 ## Консольная версия
 
-Та же логика на Python — ветка [`cli`](https://github.com/tutkis/passgen_next/tree/cli):
+Та же логика на Python — ветка [`clip`](https://github.com/tutkis/passgen_next/tree/clip),
+на Rust — ветка [`clir`](https://github.com/tutkis/passgen_next/tree/clir):
 
 ```bash
 python passgen_cli.py -m ru -l 16 -n 5
