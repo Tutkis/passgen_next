@@ -1,0 +1,7 @@
+# Единые переводы строк: в репозитории всегда LF (скрипты должны запускаться в bash).
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.bat text eol=crlf
+*.exe binary
