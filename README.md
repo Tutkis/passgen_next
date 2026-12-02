@@ -28,16 +28,16 @@ python passgen_cli.py -s 42 --bits             # reproducible + strength in bits
 
 ```
 $ python passgen_cli.py -m ru -n 3
-Tylyuwecopa!293
-Fahyuhuzyle}791
-Zinafedohud|292
+DeMuhyavyaS&835
+XesyZoqulod_127
+SefityDijyU@207
 ```
 
 ## Modes
 
 | Mode | Output | Use for |
 |---|---|---|
-| `cv` (default) | consonant+vowel pairs, one symbol, three digits; characters 1 and 7 uppercase: `WobaraZafel+709` | parity with the original passgen.exe |
+| `cv` (default) | consonant+vowel pairs, one symbol, three digits; character 1 uppercase plus 1–2 random letters on odd positions from the 3rd: `QyfuKahuvoh~624` | parity with the original passgen.exe |
 | `ru` | Russian speech syllables in Latin letters: «ка-ро-ве» → `karove`, «ча-ша» → `cawa`; symbol and three digits at the end | typing by hand |
 | `zh` | pinyin syllables: «чжун-го» → `zhongguo`; symbol and three digits at the end | typing by hand |
 | `random` | N independent random characters, at least one from every enabled group | password managers, keys |
@@ -71,8 +71,10 @@ to a deterministic `random.Random`, so the same seed gives the same passwords.
    digits, everything else.
 2. `cv` builds consonant+vowel pairs, then one symbol and three digits; `ru`
    and `zh` draw syllables from the language tables instead.
-3. The whole password is lowercased, then the first character (and the seventh,
-   in `cv`) is uppercased.
+3. The whole password is lowercased, then capital letters are placed: the first
+   character, one or two random letters on odd positions starting from the third,
+   and one more for every four characters of length beyond 16 (at 16 characters
+   that is 2–3 capitals, at 24 it is 4–5).
 
 Transliteration uses exactly one Latin letter per consonant, so no digraphs
 ever appear: б b, в v, г g, д d, ж j, з z, к k, л l, м m, н n, п p, р r, с s,

@@ -18,8 +18,9 @@
   Упрощённый режим (sub_617A74): набор делится масками на гласные
   (AEIOUYaeiouy), согласные, цифры и «прочее»; собираются pairs=(N-4)//2 пар
   «согласная+гласная», при нечётном остатке — одна согласная, затем один символ
-  из «прочего» (или согласная) и три цифры. Всё в нижний регистр, 1-й и 7-й
-  символы — заглавные (если 7-й вообще буква).
+  из «прочего» (или согласная) и три цифры. Всё в нижний регистр, затем
+  заглавными становятся 1-й символ и 1–2 случайных на нечётных позициях
+  начиная с 3-й, плюс по одной на каждые 4 символа длины сверх 16.
 
 Сверх оригинала: галочки групп символов, фильтр похожих (0 O 1 l I), запрет
 повторов, свой набор, seed, слоги ru/zh и оценка стойкости в битах.
@@ -270,7 +271,7 @@ STR = {
     },
 }
 
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 
 
 def msg(lang: str, key: str, **kwargs) -> str:
@@ -395,6 +396,22 @@ def generate_random(length: int, charset: str, rng, *, groups: tuple[str, ...] =
     return "".join(result[:length])
 
 
+def apply_case(password: str, rng) -> str:
+    """Расставляет заглавные: 1-й символ и 1–2 случайных на нечётных позициях
+    (считая с 1, начиная с 3-й), плюс по одной на каждые 4 символа длины сверх 16.
+
+    Позиции нумеруются с нуля: подходящие индексы — чётные, начиная с 2
+    (1-based 3, 5, 7, …). Заглавными становятся только буквы.
+    """
+    chars = list(password.lower())
+    candidates = [i for i in range(2, len(chars), 2) if chars[i].isalpha()]
+    extra = rng.randint(1, 2) + max(0, (len(chars) - 16) // 4)
+    for index in rng.sample(candidates, min(extra, len(candidates))):
+        chars[index] = chars[index].upper()
+    chars[0] = chars[0].upper()
+    return "".join(chars)
+
+
 def generate_cv(length: int, charset: str, rng, *, lang: str = "ru") -> str:
     """Упрощённый режим оригинала: пары, спецсимвол, три цифры."""
     if length < 4:
@@ -420,11 +437,7 @@ def generate_cv(length: int, charset: str, rng, *, lang: str = "ru") -> str:
     parts.append(rng.choice(others) if others else rng.choice(consonants))
     parts.extend(rng.choice(digits) for _ in range(3))
 
-    password = "".join(parts).lower()
-    password = password[0].upper() + password[1:]
-    if len(password) >= 7 and password[6].isalpha():
-        password = password[:6] + password[6].upper() + password[7:]
-    return password
+    return apply_case("".join(parts), rng)
 
 
 def generate_syllables(length: int, charset: str, rng, *, kind: str = "ru",
@@ -457,8 +470,7 @@ def generate_syllables(length: int, charset: str, rng, *, kind: str = "ru",
         chunks.append(piece)
         filled += len(piece)
 
-    password = ("".join(chunks) + "".join(tail)).lower()
-    return password[0].upper() + password[1:]
+    return apply_case("".join(chunks) + "".join(tail), rng)
 
 
 # ---------------------------------------------------------------------------
