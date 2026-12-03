@@ -103,5 +103,55 @@ class EntropyTest(unittest.TestCase):
         self.assertEqual(length, 1024)
 
 
+class ChunkTest(unittest.TestCase):
+    """Простой пароль: чанки 3–7 букв, число чанков растёт с длиной."""
+
+    def setUp(self):
+        import random
+        self.rng = random.Random(11)
+        self.charset = cli.build_charset(no_similar=True)
+        self.classes = cli.classify(self.charset)
+
+    def chunks_of(self, password: str) -> list[str]:
+        import re
+        return re.findall(r"[A-Z][a-z]*", password)
+
+    def test_shape_at_default_length(self):
+        for _ in range(20):
+            pw = cli.generate_cv(18, self.charset, self.rng)
+            self.assertEqual(len(pw), 18, pw)
+            self.assertEqual([len(c) for c in self.chunks_of(pw)], [6, 7], pw)
+            seps = sum(1 for ch in pw if ch in cli.CHUNK_SEPS)
+            self.assertEqual(seps, 1, pw)
+            self.assertEqual(sum(1 for ch in pw if ch.isupper()), 2, pw)
+
+    def test_chunk_count_grows_with_length(self):
+        expected = {12: 2, 19: 2, 20: 3, 24: 3, 28: 4, 32: 4, 40: 5, 64: 8}
+        for length, count in expected.items():
+            sizes = cli.cv_layout(length, self.classes)
+            self.assertEqual(len(sizes), count, f"{length}: {sizes}")
+            for size in sizes:
+                self.assertGreaterEqual(size, 3, f"{length}: {sizes}")
+                self.assertLessEqual(size, 7, f"{length}: {sizes}")
+            # буквы + разделители + хвост (символ и три цифры) = длина
+            self.assertEqual(sum(sizes) + len(sizes) - 1 + 4, length, f"{length}: {sizes}")
+
+    def test_bits_match_the_pwa(self):
+        wide = cli.build_charset(no_similar=True)
+        self.assertAlmostEqual(cli.entropy_bits("cv", 18, wide), 61.0, places=1)
+        self.assertAlmostEqual(cli.entropy_bits("cv", 20, wide), 66.9, places=1)
+        self.assertGreaterEqual(cli.entropy_bits("cv", 18, wide), 60)
+        self.assertLess(cli.entropy_bits("cv", 16, wide), 60)
+
+    def test_variant_adds_a_chunk(self):
+        plain = cli.cv_layout(19, self.classes)
+        variant = cli.cv_layout(19, self.classes, variant=True)
+        self.assertEqual(len(plain), 2)
+        self.assertEqual(len(variant), 3)
+        pw = cli.generate_cv(19, self.charset, self.rng, variant=True)
+        self.assertEqual(len(pw), 19, pw)
+        self.assertEqual(len(self.chunks_of(pw)), 3, pw)
+
+
 if __name__ == "__main__":
     unittest.main()

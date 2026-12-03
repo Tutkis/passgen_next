@@ -52,6 +52,13 @@ VOWELS = frozenset("AEIOUYaeiouy")
 # Одиночные гласные — ими закрывается остаток в один символ.
 SINGLE_VOWELS = ("a", "e", "i", "o", "u", "y")
 
+# Чанки простого пароля: 3–7 букв, число чанков растёт с длиной.
+CHUNK_SEPS = "-._"
+CHUNK_MIN = 3
+CHUNK_MAX = 7
+MAX_CHUNKS = 32
+VARIANT_SHARE = 0.25
+
 PRESET_LENGTHS = (6, 8, 10, 15, 30, 48, 64, 128, 256, 512, 1024)
 
 # Русские слоги: одна латинская буква на согласную.
@@ -626,6 +633,46 @@ def classify(charset: str) -> dict[str, list[str]]:
     return classes
 
 
+def cv_pools(classes: dict[str, list[str]]) -> tuple[list[str], list[str]]:
+    """Согласные и гласные в одном регистре: заглавную ставит схема, не пул.
+
+    classify() раскладывает буквы по регистрам, и 20 согласных превращаются в
+    39 — модель завысила бы каждую пару почти на два бита.
+    """
+    lower = bool(classes["lower"])
+    cons = [c.lower() for c in classes["consonants"]] if lower else [c.upper() for c in classes["consonants"]]
+    vows = [c.lower() for c in classes["vowels"]] if lower else [c.upper() for c in classes["vowels"]]
+    return list(dict.fromkeys(cons)), list(dict.fromkeys(vows))
+
+
+def cv_layout(length: int, classes: dict[str, list[str]], variant: bool = False) -> list[int]:
+    """Размеры чанков: делим почти поровну, чанк не короче 3 и не длиннее 7.
+
+    Длинный пароль получает больше чанков, а не длиннее чанки: два держатся до
+    19 символов, три начинаются с 20. variant — на один чанк больше (строка на
+    символ длиннее, потому что лишний разделитель занимает место).
+    """
+    tail = (1 if classes["others"] else 0) + (3 if classes["digits"] else 0)
+    count = 0
+    for candidate in range(1, MAX_CHUNKS + 1):
+        letters = length - tail - (candidate - 1)
+        if letters < CHUNK_MIN * candidate:
+            break
+        if letters > CHUNK_MAX * candidate:
+            continue
+        count = candidate
+        break
+    if not count:
+        return [max(length - tail, 2)]
+    if variant:
+        letters = length - tail - count
+        if letters >= CHUNK_MIN * (count + 1) and count + 1 <= MAX_CHUNKS:
+            count += 1
+    letters = length - tail - (count - 1)
+    base, extra = divmod(letters, count)
+    return [base + (1 if i >= count - extra else 0) for i in range(count)]
+
+
 def syllable_pool(kind: str, no_similar: bool) -> tuple[str, ...]:
     """Слоги выбранного языка; с no_similar убираем «l» (похожа на 1)."""
     pool = ZH_SYLLABLES if kind == "zh" else RU_SYLLABLES
@@ -722,13 +769,15 @@ def apply_case_words(phrase: str, rng) -> str:
     return "".join(chars)
 
 
-def generate_cv(length: int, charset: str, rng, *, lang: str = "ru") -> str:
-    """Упрощённый режим оригинала: пары, спецсимвол, три цифры."""
+def generate_cv(length: int, charset: str, rng, *, lang: str = "ru",
+                variant: bool = False) -> str:
+    """Простой пароль: чанки по 3–7 букв через разделитель, заглавная в начале
+    каждого чанка, в хвосте спецсимвол и три цифры."""
     if length < 4:
         raise ValueError(msg(lang, "min_simple", n=6))
 
     classes = classify(charset)
-    vowels, consonants = classes["vowels"], classes["consonants"]
+    consonants, vowels = cv_pools(classes)
     digits, others = classes["digits"], classes["others"]
 
     if not consonants:
@@ -738,16 +787,22 @@ def generate_cv(length: int, charset: str, rng, *, lang: str = "ru") -> str:
     if not digits:
         raise ValueError(msg(lang, "no_digits"))
 
-    parts: list[str] = []
-    for _ in range((length - 4) // 2):
-        parts.append(rng.choice(consonants))
-        parts.append(rng.choice(vowels))
-    if (length - 4) % 2:
-        parts.append(rng.choice(consonants))
-    parts.append(rng.choice(others) if others else rng.choice(consonants))
-    parts.extend(rng.choice(digits) for _ in range(3))
+    chunks: list[str] = []
+    for size in cv_layout(length, classes, variant):
+        text = "".join(
+            rng.choice(consonants) if i % 2 == 0 else rng.choice(vowels)
+            for i in range(size)
+        )
+        # Заглавная — в начале чанка: она показывает границу и не выглядит опечаткой.
+        chunks.append(text[0].upper() + text[1:])
 
-    return apply_case("".join(parts), rng)
+    # Разделитель чанков в хвосте читался бы как ещё одна граница.
+    tail_pool = [ch for ch in others if ch not in CHUNK_SEPS] or others
+    tail = "".join(rng.choice(digits) for _ in range(3))
+    if others:
+        tail = rng.choice(tail_pool) + tail
+
+    return CHUNK_SEPS[rng.randrange(len(CHUNK_SEPS))].join(chunks) + tail
 
 
 def generate_syllables(length: int, charset: str, rng, *, kind: str = "ru",
@@ -832,7 +887,8 @@ def _guaranteed_bits(unique: int, pools: list[list[str]], length: int) -> float:
 
 def entropy_bits(mode: str, length: int, charset: str, *, no_repeat: bool = False,
                  no_similar: bool = False, words_count: int = 6,
-                 lang_hint: str = "ru", groups: tuple[str, ...] = ()) -> float:
+                 lang_hint: str = "ru", groups: tuple[str, ...] = (),
+                 variant: bool = False) -> float:
     """Стойкость по фактическому алфавиту и схеме выбора генератора."""
     classes = classify(charset)
     lg = lambda n: math.log2(n) if n > 0 else 0.0  # noqa: E731
@@ -848,11 +904,18 @@ def entropy_bits(mode: str, length: int, charset: str, *, no_repeat: bool = Fals
         return _guaranteed_bits(unique, pools, length)
 
     if mode == "cv":
-        pairs = max((length - 4) // 2, 0)
-        bits = pairs * lg(len(classes["consonants"]) * len(classes["vowels"]))
-        if (length - 4) % 2:
-            bits += lg(len(classes["consonants"]))
-        bits += lg(len(classes["others"]) or len(classes["consonants"]))
+        consonants, vowels = cv_pools(classes)
+        if not consonants or not vowels:
+            return 0.0
+        sizes = cv_layout(length, classes, variant)
+        bits = (len(sizes) - 1) * lg(len(CHUNK_SEPS))
+        for size in sizes:
+            bits += (size // 2) * lg(len(consonants) * len(vowels))
+            if size % 2:
+                bits += lg(len(consonants))
+        if classes["others"]:
+            tail_pool = [ch for ch in classes["others"] if ch not in CHUNK_SEPS]
+            bits += lg(len(tail_pool) or len(classes["others"]))
         bits += 3 * lg(len(classes["digits"]))
         return bits
 
@@ -1017,7 +1080,15 @@ def main(argv: list[str] | None = None) -> int:
                     no_repeat=args.no_repeat, lang=lang,
                 )
             elif args.mode == "cv":
-                password = generate_cv(args.length, charset, rng, lang=lang)
+                # Четверть строк — с раскладкой на чанк больше: вывод пестрее.
+                # Длину из -l не трогаем: если вариант не дотягивает до -b,
+                # берём обычную раскладку (в CLI длина важнее разнообразия).
+                variant = args.count > 1 and rng.random() < VARIANT_SHARE
+                if variant and args.min_bits > 0 and entropy_bits(
+                        "cv", args.length, charset, groups=groups,
+                        variant=True) < args.min_bits:
+                    variant = False
+                password = generate_cv(args.length, charset, rng, lang=lang, variant=variant)
             elif args.mode == "words":
                 password = generate_words(args.words, charset, rng, lang=lang)
             else:

@@ -7,9 +7,11 @@ One run, one or a few passwords. Five modes: a regular random password, three
 “easy” syllable modes you can dictate over the phone and still remember, and a
 dictionary passphrase that is easiest of all to memorise.
 
-The `cv` algorithm reproduces the original
-[passgen.exe](https://github.com/realstealer/passgen); addresses, masks and the
-whole reconstruction are documented in the `passgen_cli.py` docstring.
+The `cv` mode grew out of the original
+[passgen.exe](https://github.com/realstealer/passgen): chunks instead of one long
+run of pairs, and the number of chunks grows with the length. Addresses, masks
+and the whole reconstruction of the original are documented in the
+`passgen_cli.py` docstring.
 
 Requirements: Python 3.10+ and the standard library — nothing else.
 
@@ -40,7 +42,7 @@ SefityDijyU@207
 
 | Mode | Output | Use for |
 |---|---|---|
-| `cv` (default) | consonant+vowel pairs, one symbol, three digits; character 1 uppercase plus 1–2 random letters on odd positions from the 3rd: `QyfuKahuvoh~624` | parity with the original passgen.exe |
+| `cv` (default) | chunks of 3–7 consonant+vowel letters joined by `-`, `.` or `_`, each chunk capitalised, then one symbol and three digits: `Cyjeco_Munodoc^997`; at 18 characters that is 6+7, and past that more chunks appear instead of longer ones | a long password you can still pronounce |
 | `ru` | Russian speech syllables in Latin letters: «ка-ро-ве» → `karove`, «ча-ша» → `cawa`; symbol and three digits at the end | typing by hand |
 | `zh` | pinyin syllables: «чжун-го» → `zhongguo`; symbol and three digits at the end | typing by hand |
 | `words` | six dictionary words by default (`-w`), hyphen-separated, first word and a random part of the rest capitalised, symbol and three digits at the end: `Slate-Dude-Clock-Bask-Tray-Wheat?928` | passphrases you type yourself |
@@ -75,13 +77,18 @@ to a deterministic `random.Random`, so the same seed gives the same passwords.
 
 1. The character set is split into classes: vowels `AEIOUYaeiouy`, consonants,
    digits, everything else.
-2. `cv` builds consonant+vowel pairs, then one symbol and three digits; `ru`
-   and `zh` draw syllables from the language tables instead.
-3. The whole password is lowercased, then capital letters are placed: the first
-   character, one or two random letters on odd positions starting from the third,
-   plus a random 0…N more beyond 16 characters, where N = (length − 16) / 4 — at
-   16 characters that gives 2–3 capitals, at 24 anywhere from 2 to 5. The word
-   mode applies the same rule on word boundaries and never inside a word.
+2. `cv` splits the letters into chunks of 3–7 (6+7 at 18 characters, 6+6+6 at
+   24, five chunks at 40), alternates consonant and vowel inside a chunk, joins
+   the chunks with one of `-._`, capitalises each chunk, then appends one symbol
+   and three digits. `ru` and `zh` draw syllables from the language tables
+   instead.
+3. In `cv` the layout itself places the capitals — one per chunk, no random
+   ones. In `ru`, `zh` and `words` the password is lowercased, then capital
+   letters are placed: the first character, one or two random letters on odd
+   positions starting from the third, plus a random 0…N more beyond 16
+   characters, where N = (length − 16) / 4 — at 16 characters that gives 2–3
+   capitals, at 24 anywhere from 2 to 5. The word mode applies the same rule on
+   word boundaries and never inside a word.
 4. `-b/--min-bits` inverts the strength estimate: the smallest length (or word
    count) that reaches the target is found and used, and an explicit `-l` is
    ignored on that path.
