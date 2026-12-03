@@ -27,7 +27,13 @@
         <path d="M26 30 44 48M36 40l5-5M43 47l5-5" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
       </svg>
     </div>
-    <h1 class="brand"><span class="brand-pass">pass</span><button id="gen" class="brand-gen" type="button" data-title-i18n="generate" aria-label="Сгенерировать">gen</button></h1>
+    <h1 class="brand">PassGen</h1>
+    <button id="gen" class="icon-btn refresh-btn" type="button" data-title-i18n="generate" aria-label="Сгенерировать">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M20.2 12a8.2 8.2 0 1 1-2.6-6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M20.6 3.4v6h-6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
     <div class="head-tools">
       <button id="copyAll" class="icon-btn" type="button" data-title-i18n="copyAll" aria-label="Копировать все">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -118,7 +124,7 @@
       </label>
       <label class="mini count-field">
         <span data-i18n="count">Паролей</span>
-        <input id="count" type="number" min="1" max="50" step="1" value="5" inputmode="numeric">
+        <input id="count" type="number" min="1" max="50" step="1" value="7" inputmode="numeric">
       </label>
     </div>
     <p class="mode-line" id="modeStatus" aria-live="polite"></p>
@@ -158,7 +164,7 @@
     <p class="hint" data-i18n="bits.sub">Задайте порог в битах — длина пароля или число слов подберутся под него.</p>
     <label class="bits-custom">
       <span data-i18n="bits.custom">Своё значение</span>
-      <input id="minBits" type="number" min="0" max="200" step="5" value="0" inputmode="numeric">
+      <input id="minBits" type="number" min="0" max="200" step="5" value="60" inputmode="numeric">
       <span class="bits-unit" data-i18n="bits.unit">бит</span>
     </label>
     <p class="hint" data-i18n="bits.help">60 — вход с ограничением попыток, 75 — почта и банк, 90 — на случай перебора украденного хеша. «—» значит «длина как задана».</p>

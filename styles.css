@@ -1471,3 +1471,16 @@ input[type="range"].slider::-moz-range-progress { background: transparent; }
 /* «символы» — не значение, а режим: пунктир, пока не выбран */
 .bits-card--ref { border-style: dashed; }
 .bits-card--ref.is-active { border-style: solid; }
+
+/* название целиком + кнопка перегенерации рядом */
+.brand { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; flex: none; }
+
+.refresh-btn {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+}
+
+.refresh-btn:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
+.refresh-btn:active svg { transform: rotate(-25deg); }
+.refresh-btn svg { transition: transform .18s ease; }

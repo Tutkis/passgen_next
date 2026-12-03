@@ -699,7 +699,7 @@
 
   /** Версия PWA — держим в одном месте: справка, кэш service worker. */
   const VERSION = '0.4.3';
-  const STORE_KEY = 'passgen.settings.v4';
+  const STORE_KEY = 'passgen.settings.v5';
   const MIN_LEN = 4;
   const MIN_SIMPLE_LEN = 6;
   const MAX_LEN = 128;
@@ -713,8 +713,8 @@
     syl: 'cv',
     length: 15,
     words: 6,
-    minBits: 0,
-    count: 5,
+    minBits: 60,
+    count: 7,
     lower: true,
     upper: true,
     digits: true,
