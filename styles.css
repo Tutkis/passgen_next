@@ -1484,3 +1484,38 @@ input[type="range"].slider::-moz-range-progress { background: transparent; }
 .refresh-btn:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
 .refresh-btn:active svg { transform: rotate(-25deg); }
 .refresh-btn svg { transition: transform .18s ease; }
+
+/* рефрешер — отдельно от названия, по центру свободного места, с заливкой */
+.head { gap: 8px; }
+
+.refresh-btn {
+  margin-left: auto;
+  margin-right: auto;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #4338ca);
+  border-color: #4338ca;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, .32);
+}
+
+.refresh-btn:hover { color: #fff; background: linear-gradient(135deg, #5b52f0, #4f46e5); border-color: #4f46e5; }
+
+/* шапка: освобождаем место, чтобы рефрешер стоял отдельно от названия */
+@media (max-width: 420px) {
+  .head .logo { width: 34px; height: 34px; border-radius: 11px; }
+  .head .logo svg { width: 26px; height: 26px; }
+  .brand { font-size: 18px; }
+  .head-tools { gap: 2px; }
+  .head-tools .icon-btn { width: 30px; height: 30px; border-radius: 8px; }
+  .head .lang { font-size: 11px; padding-right: 10px; }
+  .head .lang-wrap { padding: 0 1px; gap: 3px; }
+}
+
+/* список длиной 11 держим в своей прокрутке, чтобы настройки остались на экране */
+@media (max-width: 600px) {
+  .results .out {
+    max-height: 46vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 600px) { .results .out { max-height: 42vh; } }

@@ -714,7 +714,7 @@
     length: 15,
     words: 6,
     minBits: 60,
-    count: 7,
+    count: 11,
     lower: true,
     upper: true,
     digits: true,
