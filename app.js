@@ -1619,17 +1619,57 @@
         throw new Error(t('err.minLength', { n: minLength() }));
       }
 
+      const draw = () => {
+        if (mode === 'random') return passwordRandom(length, charset, settings, groups);
+        if (mode === 'cv') return passwordCv(length, groups);
+        if (mode === 'words') return passwordWords(words, groups, settings.lang || 'ru');
+        return passwordSyllables(length, groups, syllablePool(mode));
+      };
+      // та же модель, что считает плашку у строки и «Проверить пароль»
+      const scoreOf = (pw) => { const c = checkPassword(pw); return c ? c.bits : 0; };
+
+      const baseLength = length;
+      const baseWords = words;
+      let allMet = true;
       for (let i = 0; i < settings.count; i++) {
-        if (mode === 'random') {
-          result.push(passwordRandom(length, charset, settings, groups));
-        } else if (mode === 'cv') {
-          result.push(passwordCv(length, groups));
-        } else if (mode === 'words') {
-          result.push(passwordWords(words, groups, settings.lang || 'ru'));
-        } else {
-          result.push(passwordSyllables(length, groups, syllablePool(mode)));
+        let pw = draw();
+        if (settings.minBits > 0) {
+          // строка не имеет права быть ниже цели: перерисовываем, а если
+          // не помогает — растим длину (или число слов) и рисуем заново с неё
+          let tries = 0, best = pw, bestBits = scoreOf(pw);
+          while (bestBits < settings.minBits) {
+            if (tries < 50) {
+              tries += 1;
+            } else if (mode === 'words' && words < MAX_WORDS) {
+              words += 1; tries = 0;
+            } else if (mode !== 'words' && length < MAX_LEN) {
+              length += 1; tries = 0;
+            } else {
+              break; // упёрлись в потолок длины/слов — честный максимум
+            }
+            pw = draw();
+            const b = scoreOf(pw);
+            if (b >= bestBits) { best = pw; bestBits = b; }
+          }
+          pw = best;
+          if (bestBits < settings.minBits) allMet = false;
         }
+        result.push(pw);
       }
+      if (length !== baseLength || words !== baseWords) {
+        fitted = true;
+        settings.length = length;
+        settings.words = words;
+        ui.words.value = String(words);
+        if (mode !== 'words') {
+          ui.length.value = String(length);
+          updateSliderFill();
+          refreshSliderLabel();
+          for (const chip of ui.presets) chip.classList.remove('is-active');
+        }
+        saveSettings();
+      }
+      if (settings.minBits > 0) reached = allMet;
     } catch (err) {
       showError(err.message);
       return;
