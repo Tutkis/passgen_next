@@ -1352,3 +1352,39 @@ input[type="range"].slider::-moz-range-progress { background: transparent; }
   .app { gap: 7px; }
   .results .out { gap: 3px; }
 }
+
+/* набор символов — свёрнутый раздел */
+.fold .checks { margin-top: 4px; }
+.fold .field.custom { margin-top: 6px; }
+
+/* бренд: pass + gen как кнопка перегенерации */
+.brand {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  flex: none;
+}
+
+.brand-gen {
+  font: inherit;
+  color: var(--accent, #4f46e5);
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: opacity .15s ease;
+}
+
+.brand-gen:hover { opacity: .7; }
+.brand-gen:active { transform: translateY(1px); }
+.brand-gen:focus-visible { outline: 2px solid var(--accent, #4f46e5); outline-offset: 2px; }
+
+/* результатов больше не 6 — даём строкам воздух */
+.results .out { gap: 7px; }
+.results .row { padding: 4px 2px 4px 12px; }

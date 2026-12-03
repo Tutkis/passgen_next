@@ -1271,6 +1271,8 @@
     if (ui.modeStatus) ui.modeStatus.textContent = t(`mode.${modeOf()}`);
     if (ui.length) syncControls();
 
+    if (ui.gen) ui.gen.setAttribute('aria-label', t('generate'));
+    if (ui.copyAll) ui.copyAll.setAttribute('aria-label', t('copyAll'));
     ui.install.setAttribute('aria-label', t('install'));
     ui.install.title = t('install');
 
