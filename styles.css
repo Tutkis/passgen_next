@@ -709,6 +709,32 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   gap: 8px;
 }
 
+/* Две колонки, когда строка с запасом влезает в половину списка: включается из
+   JS по замеру, а не по ширине окна — длина пароля меняется. */
+.out.is-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+
+/* Список в две колонки расширяет страницу, но настройки остаются узкой
+   колонкой — широкие поля с ползунком читаются хуже. */
+.app.is-wide {
+  max-width: var(--wide, 720px);
+}
+
+.app.is-wide > :not(.results) {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.out.is-two-col .row code {
+  word-break: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .row {
   display: flex;
   align-items: center;

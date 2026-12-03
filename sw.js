@@ -1,5 +1,5 @@
 /* passgen service worker: офлайн-кеш оболочки приложения. */
-const CACHE = 'passgen-v20';
+const CACHE = 'passgen-v21';
 const ASSETS = [
   './',
   './index.html',

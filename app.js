@@ -701,7 +701,7 @@
   };
 
   /** Версия PWA — держим в одном месте: справка, кэш service worker. */
-  const VERSION = '0.6.0';
+  const VERSION = '0.6.1';
   const STORE_KEY = 'passgen.settings.v5';
   const MIN_LEN = 4;
   const MIN_SIMPLE_LEN = 6;
@@ -1500,6 +1500,48 @@
     ui.error.classList.remove('hidden');
   }
 
+  /**
+   * Две колонки включаем по замеру, а не по ширине окна: длина пароля меняется
+   * вместе с настройками. Строка должна влезать в половину списка с запасом,
+   * иначе лучше один столбец, чем переносы.
+   */
+  function syncOutColumns() {
+    const rows = [...ui.out.children];
+    const code = rows[0] && rows[0].querySelector('code');
+    if (!code) {
+      ui.out.classList.remove('is-two-col');
+      return;
+    }
+    // В тестовом DOM нет ни стилей, ни геометрии — замер невозможен.
+    if (typeof getComputedStyle !== 'function' || !ui.out.clientWidth) {
+      ui.out.classList.remove('is-two-col');
+      return;
+    }
+    const cs = getComputedStyle(code);
+    const ctx = syncOutColumns.ctx || (syncOutColumns.ctx = document.createElement('canvas').getContext('2d'));
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    let textWidth = 0;
+    for (const row of rows) {
+      const text = row.querySelector('code');
+      if (text) textWidth = Math.max(textWidth, ctx.measureText(text.textContent).width);
+    }
+    const tag = rows[0].querySelector('.bit-tag');
+    const button = rows[0].querySelector('button');
+    // рамка, отступы строки и зазоры между паролем, битами и кнопкой
+    const chrome = 34 + (tag ? tag.offsetWidth + 8 : 0) + (button ? button.offsetWidth + 8 : 0);
+    const needed = textWidth + chrome;
+    // 8% запаса, чтобы строка не упиралась в край колонки
+    const target = Math.ceil(needed * 2 * 1.08 + 8) + 36;
+    const room = Math.min(1180, innerWidth - 20);
+    const wide = target <= room;
+    const app = document.querySelector('.app');
+    if (app) {
+      app.classList.toggle('is-wide', wide);
+      if (wide) app.style.setProperty('--wide', `${target}px`);
+    }
+    ui.out.classList.toggle('is-two-col', wide);
+  }
+
   function makeRow(password, modelBits) {
     const row = document.createElement('div');
     row.className = 'row';
@@ -1827,6 +1869,7 @@
     ui.error.classList.add('hidden');
     const bits = Math.round(bitsFor(mode, length, words, charset, groups));
     ui.out.replaceChildren(...result.map((pw, i) => makeRow(pw, rowBits[i] ? Math.round(rowBits[i]) : bits)));
+    syncOutColumns();
     lastGenerated = result;
 
     lastBits = bits;
@@ -2111,6 +2154,14 @@
   applyTheme();
   syncControls();
   generate();
+  // Смена ширины окна меняет, сколько колонок влезает в список.
+  let columnsTimer = 0;
+  if (typeof addEventListener === 'function') {
+    addEventListener('resize', () => {
+      clearTimeout(columnsTimer);
+      columnsTimer = setTimeout(syncOutColumns, 120);
+    });
+  }
   /* Для тестов и отладки из консоли; на работу приложения не влияет. */
   globalThis.__passgen = {
     settings, generate, buildCharset, classify, bitsFor, fitBits, checkPassword,
