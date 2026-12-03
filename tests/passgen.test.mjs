@@ -141,7 +141,8 @@ test('generate: честная подпись, поля синхронизиру
   const meta = byId('meta').children.map((c) => c.textContent).join('');
   assert.ok(meta.length >= 0);
 
-  const narrow = fresh({ minBits: 200, custom: 'ab' });
+  // недостижимый порог проверяем в случайном режиме: в простом есть нижняя граница
+  const narrow = fresh({ minBits: 200, custom: 'ab', simple: false });
   narrow.api.generate();
   const text = narrow.byId('meta').children.map((c) => c.textContent).join('');
   assert.match(text, /максимум/);

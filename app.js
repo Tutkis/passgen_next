@@ -353,7 +353,7 @@
       'tips.2': 'Надо запомнить и набрать вручную — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость.',
       'tips.3': 'Не используйте один пароль дважды. Храните пароли в менеджере и включайте двухфакторную аутентификацию.',
       'tips.4': 'Не хотите считать символы — задайте «мин. бит»: длина или число слов подберутся под результат.',
-      foot: 'Консольные версии — ветки <a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a> (Python) и <a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a> (Rust, готовые сборки). Лицензия MIT.',
+      foot: 'Консольные версии: <a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a> (Python), <a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a> (Rust). MIT.',
       copied: 'скопировано',
       'meta.alphabet': 'алфавит {n} символов',
       'meta.cv': 'слоги: согласная+гласная',
@@ -414,6 +414,34 @@
       'err.noCrypto': 'браузер не предоставляет криптостойкий генератор случайных чисел',
       themeLight: 'Включить светлую тему',
       themeDark: 'Включить тёмную тему',
+      'slider.sets': 'ползунок:',
+      'slider.len': 'длина {n} симв.',
+      'slider.bits': 'стойкость {n} бит',
+      'slider.out': '≈ {n} бит',
+      'slider.fit': '→ {n} симв.',
+      'pane.pass': 'Пароль',
+      'length.short': 'Длина, символов',
+      'bits.short': 'Стойкость, бит',
+      'bits.60.plain': '60',
+      'bits.75.plain': '75',
+      'bits.90.plain': '90',
+      'bits.off.plain': '—',
+      'bits.help': '60 — вход с ограничением попыток, 75 — почта и банк, 90 — на случай перебора украденного хеша. «—» значит «длина как задана».',
+      'fold.mode': 'Режим и словарь',
+      'fold.bits': 'Криптостойкость',
+      'fold.check': 'Проверить пароль',
+      'dict.hint': 'Словарь берётся по языку интерфейса: русский или английский.',
+      'mode.random': 'сейчас: случайные символы',
+      'mode.cv': 'сейчас: пары согласная + гласная',
+      'mode.ru': 'сейчас: русские слоги',
+      'mode.zh': 'сейчас: китайские слоги',
+      'mode.words': 'сейчас: фраза из слов',
+      'help.title': 'Справка',
+      'help.close': 'Закрыть',
+      'help.win.title': 'Пароль и Windows',
+      'help.win.text': '15 символов и больше — исторический порог Windows, и он про другое: для пароля длиннее 14 символов система не создаёт устаревший LM-хеш, который ломается за секунды. Кэш доменных учётных данных (вход в домен без контроллера) создаётся для пароля любой длины и защищён иначе, так что правило про 15 символов — про LM-хеш, а не про кэш паролей.',
+      'help.check.title': 'Проверка пароля',
+      'help.check.text': 'Оценка приблизительная: база утечек не используется, учитываются словари, повторы, последовательности и частые пароли. Число бит — ориентир, а не гарантия.',
       langLabel: 'Язык'
     },
     en: {
@@ -456,7 +484,7 @@
       'tips.2': 'If you must memorize and type it — use the “easy password”: syllables read like a word, while digits and a symbol keep it strong.',
       'tips.3': 'Never reuse a password. Keep passwords in a manager and turn on two-factor authentication.',
       'tips.4': 'Skip counting characters — set “min bits” and the length or word count is fitted for you.',
-      foot: 'Command-line versions — branches <a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a> (Python) and <a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a> (Rust, prebuilt binaries). MIT license.',
+      foot: 'CLI versions: <a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a> (Python), <a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a> (Rust). MIT.',
       copied: 'copied',
       'meta.alphabet': 'alphabet of {n} characters',
       'meta.cv': 'syllables: consonant+vowel',
@@ -517,6 +545,34 @@
       'err.noCrypto': 'this browser provides no cryptographically secure random generator',
       themeLight: 'Switch to light theme',
       themeDark: 'Switch to dark theme',
+      'slider.sets': 'slider:',
+      'slider.len': 'length {n}',
+      'slider.bits': 'strength {n} bits',
+      'slider.out': '≈ {n} bits',
+      'slider.fit': '→ {n} chars',
+      'pane.pass': 'Password',
+      'length.short': 'Characters',
+      'bits.short': 'Strength, bits',
+      'bits.60.plain': '60',
+      'bits.75.plain': '75',
+      'bits.90.plain': '90',
+      'bits.off.plain': '—',
+      'bits.help': '60 — logins with rate limiting, 75 — mail and banking, 90 — in case a stolen hash gets brute-forced. “—” means “length as set”.',
+      'fold.mode': 'Mode and dictionary',
+      'fold.bits': 'Strength',
+      'fold.check': 'Check a password',
+      'dict.hint': 'The word list follows the interface language: Russian or English.',
+      'mode.random': 'now: random characters',
+      'mode.cv': 'now: consonant + vowel pairs',
+      'mode.ru': 'now: Russian syllables',
+      'mode.zh': 'now: Chinese syllables',
+      'mode.words': 'now: phrase of words',
+      'help.title': 'Help',
+      'help.close': 'Close',
+      'help.win.title': 'Password and Windows',
+      'help.win.text': '15 characters and more is a Windows threshold about something else: for passwords longer than 14 characters Windows does not create the legacy LM hash, which falls in seconds. Cached domain credentials (signing in to a domain member without a reachable domain controller) are still created for a password of any length, so the rule is about the LM hash, not about password caching.',
+      'help.check.title': 'Password check',
+      'help.check.text': 'The estimate is approximate: no breach database is used; dictionaries, repeats, sequences and common passwords are taken into account. The bit figure is a guide, not a guarantee.',
       langLabel: 'Language'
     },
     zh: {
@@ -559,7 +615,7 @@
       'tips.2': '需要记住并手动输入时——用「易记密码」：音节读起来像单词，末尾数字和符号保证强度。',
       'tips.3': '不要重复使用同一个密码。请使用密码管理器并开启双因素认证。',
       'tips.4': '不想数位数时填「最低位数」：长度或单词数会自动匹配。',
-      foot: '命令行版本：<a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a>（Python）和 <a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a>（Rust，含预编译版本）。MIT 许可。',
+      foot: '命令行版本：<a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a>（Python）、<a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a>（Rust）。MIT。',
       copied: '已复制',
       'meta.alphabet': '字符集 {n} 个字符',
       'meta.cv': '音节：辅音+元音',
@@ -618,11 +674,41 @@
       'err.noCrypto': '浏览器未提供加密安全的随机数生成器',
       themeLight: '切换到浅色主题',
       themeDark: '切换到深色主题',
+      'slider.sets': '滑块：',
+      'slider.len': '长度 {n} 字符',
+      'slider.bits': '强度 {n} 位',
+      'slider.out': '≈ {n} 位',
+      'slider.fit': '→ {n} 个字符',
+      'pane.pass': '密码',
+      'length.short': '长度（字符）',
+      'bits.short': '强度（位）',
+      'bits.60.plain': '60',
+      'bits.75.plain': '75',
+      'bits.90.plain': '90',
+      'bits.off.plain': '—',
+      'bits.help': '60——有次数限制的登录，75——邮箱和银行，90——以防哈希被盗后离线破解。「—」表示按设定长度。',
+      'fold.mode': '模式与词典',
+      'fold.bits': '强度',
+      'fold.check': '检查密码',
+      'dict.hint': '词表随界面语言：俄语或英语。',
+      'mode.random': '当前：随机字符',
+      'mode.cv': '当前：辅音 + 元音',
+      'mode.ru': '当前：俄语音节',
+      'mode.zh': '当前：拼音音节',
+      'mode.words': '当前：单词短语',
+      'help.title': '帮助',
+      'help.close': '关闭',
+      'help.win.title': '密码与 Windows',
+      'help.win.text': '15 个字符及以上是 Windows 的一条历史规则，说的是另一件事：密码长于 14 个字符时，系统不再生成旧的 LM 哈希（几秒即可破解）。域缓存的登录凭据（连不上域控时登录域成员）对任意长度的密码仍会生成，所以这条规则针对的是 LM 哈希，而不是密码缓存。',
+      'help.check.title': '密码检查',
+      'help.check.text': '这是近似评估：不使用泄露库，只考虑词典、重复、序列和常见密码。位数只是参考，不是保证。',
       langLabel: '语言'
     }
   };
 
-  const STORE_KEY = 'passgen.settings.v3';
+  /** Версия PWA — держим в одном месте: справка, кэш service worker. */
+  const VERSION = '0.4.3';
+  const STORE_KEY = 'passgen.settings.v4';
   const MIN_LEN = 4;
   const MIN_SIMPLE_LEN = 6;
   const MAX_LEN = 128;
@@ -632,9 +718,9 @@
   const DEFAULTS = {
     lang: null,
     theme: null,
-    simple: false,
+    simple: true,
     syl: 'cv',
-    length: 16,
+    length: 15,
     words: 6,
     minBits: 0,
     count: 5,
@@ -1077,7 +1163,6 @@
     checkInput: $('checkInput'),
     checkResult: $('checkResult'),
     length: $('length'),
-    lenVal: $('lenVal'),
     lenField: $('lenField'),
     wordsField: $('wordsField'),
     words: $('words'),
@@ -1102,7 +1187,14 @@
     lang: $('lang'),
     theme: $('theme'),
     foot: $('footText'),
-    toast: $('toast')
+    toast: $('toast'),
+    modeStatus: $('modeStatus'),
+    sliderCap: $('sliderCap'),
+    bitsOut: $('bitsOut'),
+    help: $('help'),
+    helpOpen: $('helpOpen'),
+    helpClose: $('helpClose'),
+    helpVersion: $('helpVersion')
   };
 
   function loadSettings() {
@@ -1172,6 +1264,13 @@
     ui.checkInput.placeholder = t('check.placeholder');
     if (ui.checkInput.value) runCheck();
 
+    for (const node of document.querySelectorAll('[data-title-i18n]')) {
+      node.title = t(node.dataset.titleI18n);
+    }
+    if (ui.helpVersion) ui.helpVersion.textContent = `passgen PWA ${VERSION}`;
+    if (ui.modeStatus) ui.modeStatus.textContent = t(`mode.${modeOf()}`);
+    if (ui.length) syncControls();
+
     ui.install.setAttribute('aria-label', t('install'));
     ui.install.title = t('install');
 
@@ -1204,23 +1303,76 @@
     return settings.simple ? MIN_SIMPLE_LEN : MIN_LEN;
   }
 
+  /** Ползунок — единый орган: подпись говорит, что он задаёт прямо сейчас. */
+  function updateSliderFill() {
+    if (!ui.length) return;
+    const min = Number(ui.length.min) || 0;
+    const max = Number(ui.length.max) || 100;
+    const value = Number(ui.length.value) || min;
+    const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
+    if (ui.length.style && typeof ui.length.style.setProperty === 'function') {
+      ui.length.style.setProperty('--pct', `${Math.round(pct)}%`);
+    }
+  }
+
+  function refreshSliderLabel() {
+    if (!ui.sliderCap) return;
+    ui.sliderCap.textContent = settings.minBits > 0
+      ? t('slider.bits', { n: settings.minBits })
+      : t('slider.len', { n: settings.length });
+  }
+
+  /** Под ползунком — то, что он даёт: биты при длине, длина при цели в битах. */
+  function renderSliderSub() {
+    if (!ui.bitsOut) return;
+    ui.bitsOut.textContent = settings.minBits > 0
+      ? t('slider.fit', { n: lastLength || settings.length })
+      : t('slider.out', { n: lastBits });
+  }
+
+  function refreshBitsCards() {
+    for (const card of ui.bitsCards) {
+      const active = !bitsFromField && Number(card.dataset.bits) === settings.minBits;
+      card.classList.toggle('is-active', active);
+      card.setAttribute('aria-checked', String(active));
+    }
+    if (ui.bitsCustom) ui.bitsCustom.classList.toggle('is-active', bitsFromField && settings.minBits > 0);
+  }
+
   function syncControls() {
-    ui.length.min = String(minLength());
-    ui.length.value = String(settings.length);
-    ui.lenVal.textContent = String(settings.length);
     ui.count.value = String(settings.count);
     ui.words.value = String(settings.words);
     ui.minBits.value = String(settings.minBits);
 
     const wordsMode = settings.simple && settings.syl === 'words';
+    const bitsMode = settings.minBits > 0;
+
+    // Один ползунок: пока цель не задана в битах, он задаёт длину,
+    // а после плашки 60/75/90 — целевую стойкость.
+    if (bitsMode) {
+      ui.length.min = '0';
+      ui.length.max = '200';
+      ui.length.step = '5';
+      ui.length.value = String(settings.minBits);
+    } else {
+      ui.length.min = String(minLength());
+      ui.length.max = String(Math.max(64, settings.length));
+      ui.length.step = '1';
+      ui.length.value = String(settings.length);
+    }
+    ui.length.disabled = false;
+    ui.words.disabled = bitsMode;
+    updateSliderFill();
+
     ui.lenField.classList.toggle('hidden', wordsMode);
-    ui.presetRow.classList.toggle('hidden', wordsMode);
+    ui.presetRow.classList.toggle('hidden', wordsMode || bitsMode);
     ui.wordsField.classList.toggle('hidden', !wordsMode);
-    ui.length.disabled = settings.minBits > 0;
-    ui.words.disabled = settings.minBits > 0;
+    refreshSliderLabel();
 
     ui.simple.checked = settings.simple;
-    ui.sylWrap.classList.toggle('hidden', !settings.simple);
+    if (ui.sylWrap) ui.sylWrap.classList.toggle('hidden', !settings.simple);
+    // Выключенный «простой» — это режим случайных символов, и он это сообщает.
+    if (ui.modeStatus) ui.modeStatus.textContent = t(`mode.${modeOf()}`);
 
     for (const btn of ui.sylBtns) {
       const active = btn.dataset.syl === settings.syl;
@@ -1237,12 +1389,7 @@
     for (const chip of ui.presets) {
       chip.classList.toggle('is-active', Number(chip.dataset.len) === settings.length);
     }
-    for (const card of ui.bitsCards) {
-      const active = !bitsFromField && Number(card.dataset.bits) === settings.minBits;
-      card.classList.toggle('is-active', active);
-      card.setAttribute('aria-checked', String(active));
-    }
-    ui.bitsCustom.classList.toggle('is-active', bitsFromField && settings.minBits > 0);
+    refreshBitsCards();
     updateSylHint();
   }
 
@@ -1319,6 +1466,7 @@
 
   /** Последняя посчитанная стойкость — подсказка в поле «Своё значение». */
   let lastBits = 0;
+  let lastLength = 0;
   /** Что сейчас определяет стойкость: карточка-плашка или поле «Своё значение». */
   let bitsFromField = false;
 
@@ -1455,7 +1603,8 @@
         if (fit.length) {
           length = fit.length;
           settings.length = length;
-          ui.length.value = String(length);
+          // в режиме цели по битам ползунок показывает биты, длину не трогаем
+          if (settings.minBits === 0) ui.length.value = String(length);
         }
         // Подбор упёрся в потолок длины или числа слов — цель не достигнута.
         fitted = fit.achieved;
@@ -1491,6 +1640,8 @@
 
     const bits = Math.round(bitsFor(mode, length, words, charset, groups));
     lastBits = bits;
+    lastLength = length;
+    renderSliderSub();
     ui.minBits.placeholder = String(bits);
     const strength = strengthInfo(bits);
     const detail = {
@@ -1627,9 +1778,17 @@
   });
 
   ui.length.addEventListener('input', () => {
-    settings.length = clamp(parseInt(ui.length.value, 10) || MIN_LEN, minLength(), MAX_LEN);
-    ui.lenVal.textContent = String(settings.length);
-    for (const chip of ui.presets) chip.classList.toggle('is-active', Number(chip.dataset.len) === settings.length);
+    if (settings.minBits > 0) {
+      bitsFromField = true;
+      settings.minBits = clamp(parseInt(ui.length.value, 10) || 0, 0, 200);
+      ui.minBits.value = String(settings.minBits);
+    } else {
+      settings.length = clamp(parseInt(ui.length.value, 10) || MIN_LEN, minLength(), MAX_LEN);
+      for (const chip of ui.presets) chip.classList.toggle('is-active', Number(chip.dataset.len) === settings.length);
+    }
+    refreshSliderLabel();
+    refreshBitsCards();
+    updateSliderFill();
     saveSettings();
     generate();
   });
@@ -1693,6 +1852,33 @@
     settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
     saveSettings();
     applyTheme();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* справка: всё, что не нужно при первом открытии                      */
+  /* ------------------------------------------------------------------ */
+
+  function openHelp() {
+    if (!ui.help) return;
+    if (typeof ui.help.showModal === 'function' && !ui.help.open) ui.help.showModal();
+    else ui.help.classList.add('open');
+  }
+
+  function closeHelp() {
+    if (!ui.help) return;
+    if (typeof ui.help.close === 'function' && ui.help.open) ui.help.close();
+    ui.help.classList.remove('open');
+  }
+
+  if (ui.helpOpen) ui.helpOpen.addEventListener('click', openHelp);
+  if (ui.helpClose) ui.helpClose.addEventListener('click', closeHelp);
+  if (ui.help) {
+    ui.help.addEventListener('click', (event) => {
+      if (event.target === ui.help) closeHelp();   // клик по затемнению
+    });
+  }
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeHelp();
   });
 
   if (window.matchMedia) {

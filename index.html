@@ -22,16 +22,20 @@
 
   <header class="head">
     <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 64 64" width="40" height="40" fill="none">
+      <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
         <circle cx="21" cy="24" r="8" stroke="currentColor" stroke-width="5"/>
         <path d="M26 30 44 48M36 40l5-5M43 47l5-5" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
       </svg>
     </div>
-    <div class="titles">
-      <h1>passgen</h1>
-      <p class="sub" data-i18n="app.subtitle">генератор паролей · офлайн · PWA</p>
-    </div>
+    <h1>passgen</h1>
     <div class="head-tools">
+      <button id="helpOpen" class="icon-btn" type="button" aria-label="Справка" title="Справка">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="17" r="1" fill="currentColor"/>
+        </svg>
+      </button>
       <label class="lang-wrap" title="Язык / Language">
         <span class="sr-only">Language</span>
         <span class="flag" id="langFlag" aria-hidden="true"></span>
@@ -58,131 +62,126 @@
     </div>
   </header>
 
-  <section class="card">
-
-    <label class="switch">
-      <input id="simple" type="checkbox">
-      <span class="switch-track" aria-hidden="true"></span>
-      <span class="switch-text">
-        <span data-i18n="simple.label">Простой пароль</span>
-        <em data-i18n="simple.hint">слоги — легко продиктовать и запомнить</em>
-      </span>
-    </label>
-
-    <div id="sylWrap" class="subpanel hidden">
-      <div class="seg" role="radiogroup" aria-label="Syllables">
-        <button type="button" class="seg-btn is-active" data-syl="cv" role="radio" aria-checked="true" data-i18n="syl.cv">Согласная + гласная</button>
-        <button type="button" class="seg-btn" data-syl="ru" role="radio" aria-checked="false" data-i18n="syl.ru">Русские слоги</button>
-        <button type="button" class="seg-btn" data-syl="zh" role="radio" aria-checked="false" data-i18n="syl.zh">Китайские слоги</button>
-        <button type="button" class="seg-btn" data-syl="words" role="radio" aria-checked="false" data-i18n="syl.words">Фраза из слов</button>
-      </div>
-      <p class="hint" id="sylHint"></p>
-    </div>
-
-    <div class="grid">
-      <label class="field grow" id="lenField">
-        <span><span data-i18n="length">Длина пароля</span> <b id="lenVal">16</b></span>
-        <input id="length" type="range" min="4" max="128" step="1" value="16">
-      </label>
-      <label class="field narrow hidden" id="wordsField">
-        <span data-i18n="words.label">Слов</span>
-        <input id="words" type="number" min="2" max="12" step="1" value="6" inputmode="numeric">
-      </label>
-      <label class="field narrow">
-        <span data-i18n="count">Паролей</span>
-        <input id="count" type="number" min="1" max="50" step="1" value="5" inputmode="numeric">
-      </label>
-    </div>
-
-    <div class="presets" role="group" aria-label="Length presets" id="presetRow">
-      <button type="button" class="chip" data-len="8">8</button>
-      <button type="button" class="chip" data-len="12">12</button>
-      <button type="button" class="chip" data-len="16">16</button>
-      <button type="button" class="chip" data-len="20">20</button>
-      <button type="button" class="chip" data-len="24">24</button>
-      <button type="button" class="chip" data-len="32">32</button>
-    </div>
-
-    <section class="bits" aria-labelledby="bitsTitle">
-      <div class="bits-head">
-        <h2 class="bits-heading" id="bitsTitle" data-i18n="bits.title">Минимальная криптостойкость</h2>
-        <p class="bits-sub" data-i18n="bits.sub">Задайте порог в битах — длина пароля или число слов подберутся под него.</p>
-      </div>
-
-      <div class="bits-cards" role="radiogroup" aria-labelledby="bitsTitle">
-        <button type="button" class="bits-card" data-bits="60" role="radio" aria-checked="false">
-          <span class="bits-num">60</span>
-          <span class="bits-card-title" data-i18n="bits.60.title">Онлайн-аккаунт</span>
-          <span class="bits-desc" data-i18n="bits.60.desc">вход с ограничением попыток</span>
-        </button>
-        <button type="button" class="bits-card" data-bits="75" role="radio" aria-checked="false">
-          <span class="bits-num">75</span>
-          <span class="bits-card-title" data-i18n="bits.75.title">Почта, банк</span>
-          <span class="bits-desc" data-i18n="bits.75.desc">важные аккаунты</span>
-        </button>
-        <button type="button" class="bits-card" data-bits="90" role="radio" aria-checked="false">
-          <span class="bits-num">90</span>
-          <span class="bits-card-title" data-i18n="bits.90.title">Если хеш утечёт</span>
-          <span class="bits-desc" data-i18n="bits.90.desc">перебор по украденной базе</span>
-        </button>
-        <button type="button" class="bits-card" data-bits="0" role="radio" aria-checked="false">
-          <span class="bits-num">—</span>
-          <span class="bits-card-title" data-i18n="bits.off.title">Без порога</span>
-          <span class="bits-desc" data-i18n="bits.off.desc">длина как задана</span>
-        </button>
-      </div>
-
-      <label class="bits-custom">
-        <span data-i18n="bits.custom">Своё значение</span>
-        <input id="minBits" type="number" min="0" max="200" step="5" value="0" inputmode="numeric">
-        <span class="bits-unit" data-i18n="bits.unit">бит</span>
-      </label>
-    </section>
-
-    <fieldset class="checks">
-      <legend data-i18n="charset">Набор символов</legend>
-      <label class="check"><input id="lower" type="checkbox" checked><span><span data-i18n="charset.lower">Строчные</span> <em>a–z</em></span></label>
-      <label class="check"><input id="upper" type="checkbox" checked><span><span data-i18n="charset.upper">Заглавные</span> <em>A–Z</em></span></label>
-      <label class="check"><input id="digits" type="checkbox" checked><span><span data-i18n="charset.digits">Цифры</span> <em>0–9</em></span></label>
-      <label class="check"><input id="symbols" type="checkbox" checked><span><span data-i18n="charset.symbols">Спецсимволы</span> <em>!@#$</em></span></label>
-    </fieldset>
-
-    <div class="row-checks">
-      <label class="check"><input id="noSimilar" type="checkbox" checked><span><span data-i18n="noSimilar">Без похожих</span> <em>0 O 1 l I</em></span></label>
-      <label class="check"><input id="noRepeat" type="checkbox"><span><span data-i18n="noRepeat">Без повторов</span> <em data-i18n="noRepeat.hint">каждый знак один раз</em></span></label>
-    </div>
-
-    <label class="field custom">
-      <span><span data-i18n="custom">Свой набор</span> <small data-i18n="custom.hint">перекрывает галочки выше</small></span>
-      <input id="custom" type="text" placeholder="abcdef0123456789_-" autocomplete="off" spellcheck="false">
-    </label>
-
-    <div class="actions">
-      <button id="gen" class="primary" type="button" data-i18n="generate">Сгенерировать</button>
-      <button id="copyAll" class="ghost" type="button" data-i18n="copyAll">Копировать все</button>
-    </div>
-
-  </section>
-
   <section class="results">
     <p id="error" class="error hidden" role="alert"></p>
     <div id="out" class="out" aria-live="polite"></div>
     <p class="meta" id="meta"></p>
   </section>
 
-  <section class="checker" aria-labelledby="checkTitle">
-    <div class="bits-head">
-      <h2 class="bits-heading" id="checkTitle" data-i18n="check.title">Проверить пароль</h2>
-      <p class="bits-sub" data-i18n="check.sub">Вставьте свой пароль — оценка считается в браузере, никуда не отправляется.</p>
+  <fieldset class="pane">
+    <legend data-i18n="pane.pass">Пароль</legend>
+
+    <div class="slider-block" id="lenField">
+      <div class="slider-top">
+        <span class="cap"><span data-i18n="slider.sets">Ползунок задаёт</span> <b id="sliderCap">длину: 15 символов</b></span>
+        <div class="bits-cards" role="radiogroup" aria-label="Strength target">
+          <button type="button" class="bits-card" data-bits="60" role="radio" aria-checked="false"
+                  data-title-i18n="bits.60.desc" data-i18n="bits.60.plain">60</button>
+          <button type="button" class="bits-card" data-bits="75" role="radio" aria-checked="false"
+                  data-title-i18n="bits.75.desc" data-i18n="bits.75.plain">75</button>
+          <button type="button" class="bits-card" data-bits="90" role="radio" aria-checked="false"
+                  data-title-i18n="bits.90.desc" data-i18n="bits.90.plain">90</button>
+          <button type="button" class="bits-card" data-bits="0" role="radio" aria-checked="false"
+                  data-title-i18n="bits.off.desc" data-i18n="bits.off.plain">—</button>
+        </div>
+      </div>
+      <input id="length" class="slider" type="range" min="4" max="64" step="1" value="15" aria-labelledby="sliderCap">
+      <p class="slider-sub"><span id="bitsOut">≈ 62 бит</span></p>
     </div>
+
+    <label class="mini-field hidden" id="wordsField">
+      <span class="cap" data-i18n="words.label">Слов</span>
+      <input id="words" type="number" min="2" max="12" step="1" value="6" inputmode="numeric">
+    </label>
+
+    <div class="presets" role="group" aria-label="Length presets" id="presetRow">
+      <button type="button" class="chip" data-len="8">8</button>
+      <button type="button" class="chip" data-len="12">12</button>
+      <button type="button" class="chip" data-len="15">15</button>
+      <button type="button" class="chip" data-len="20">20</button>
+      <button type="button" class="chip" data-len="24">24</button>
+      <button type="button" class="chip" data-len="32">32</button>
+    </div>
+
+    <div class="row-switch">
+      <label class="switch">
+        <input id="simple" type="checkbox" checked>
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-text" data-i18n="simple.label">Простой пароль</span>
+      </label>
+      <label class="mini count-field">
+        <span data-i18n="count">Паролей</span>
+        <input id="count" type="number" min="1" max="50" step="1" value="5" inputmode="numeric">
+      </label>
+    </div>
+    <p class="mode-line" id="modeStatus" aria-live="polite"></p>
+
+    <div class="actions">
+      <button id="gen" class="primary" type="button" data-i18n="generate">Сгенерировать</button>
+      <button id="copyAll" class="ghost" type="button" data-i18n="copyAll">Копировать все</button>
+    </div>
+  </fieldset>
+
+  <fieldset class="pane">
+    <legend data-i18n="charset">Набор символов</legend>
+    <div class="checks">
+      <label class="check"><input id="lower" type="checkbox" checked><span><span data-i18n="charset.lower">Строчные</span> <em>a–z</em></span></label>
+      <label class="check"><input id="upper" type="checkbox" checked><span><span data-i18n="charset.upper">Заглавные</span> <em>A–Z</em></span></label>
+      <label class="check"><input id="digits" type="checkbox" checked><span><span data-i18n="charset.digits">Цифры</span> <em>0–9</em></span></label>
+      <label class="check"><input id="symbols" type="checkbox" checked><span><span data-i18n="charset.symbols">Спецсимволы</span> <em>!@#$</em></span></label>
+      <label class="check"><input id="noSimilar" type="checkbox" checked><span><span data-i18n="noSimilar">Без похожих</span> <em>0 O 1 l I</em></span></label>
+      <label class="check"><input id="noRepeat" type="checkbox"><span><span data-i18n="noRepeat">Без повторов</span></span></label>
+    </div>
+    <label class="field custom">
+      <span><span data-i18n="custom">Свой набор</span> <small data-i18n="custom.hint">перекрывает галочки выше</small></span>
+      <input id="custom" type="text" placeholder="abcdef0123456789_-" autocomplete="off" spellcheck="false">
+    </label>
+  </fieldset>
+
+  <details class="fold">
+    <summary data-i18n="fold.mode">Режим и словарь</summary>
+    <div class="seg" role="radiogroup" aria-label="Syllables">
+      <button type="button" class="seg-btn is-active" data-syl="cv" role="radio" aria-checked="true" data-i18n="syl.cv">Согласная + гласная</button>
+      <button type="button" class="seg-btn" data-syl="ru" role="radio" aria-checked="false" data-i18n="syl.ru">Русские слоги</button>
+      <button type="button" class="seg-btn" data-syl="zh" role="radio" aria-checked="false" data-i18n="syl.zh">Китайские слоги</button>
+      <button type="button" class="seg-btn" data-syl="words" role="radio" aria-checked="false" data-i18n="syl.words">Фраза из слов</button>
+    </div>
+    <p class="hint" id="sylHint"></p>
+    <p class="hint" data-i18n="dict.hint">Словарь берётся по языку интерфейса: русский или английский.</p>
+  </details>
+
+  <details class="fold">
+    <summary data-i18n="fold.bits">Криптостойкость</summary>
+    <p class="hint" data-i18n="bits.sub">Задайте порог в битах — длина пароля или число слов подберутся под него.</p>
+    <label class="bits-custom">
+      <span data-i18n="bits.custom">Своё значение</span>
+      <input id="minBits" type="number" min="0" max="200" step="5" value="0" inputmode="numeric">
+      <span class="bits-unit" data-i18n="bits.unit">бит</span>
+    </label>
+    <p class="hint" data-i18n="bits.help">60 — вход с ограничением попыток, 75 — почта и банк, 90 — на случай перебора украденного хеша. «—» значит «длина как задана».</p>
+  </details>
+
+  <details class="fold">
+    <summary data-i18n="fold.check">Проверить пароль</summary>
     <input id="checkInput" class="check-input" type="text" autocomplete="off" autocapitalize="off"
            spellcheck="false" placeholder="Вставьте пароль">
     <p class="check-result" id="checkResult" aria-live="polite"></p>
     <p class="check-note" data-i18n="check.note">Оценка приблизительная: база утечек не используется, словари и шаблоны учитываются.</p>
-  </section>
+  </details>
 
-  <section class="tips">
-    <h2 data-i18n="tips.title">Что выбрать</h2>
+  <footer class="foot">
+    <p id="footText"></p>
+  </footer>
+
+</main>
+
+<dialog id="help" class="help">
+  <div class="help-head">
+    <h2 data-i18n="help.title">Справка</h2>
+    <button id="helpClose" class="icon-btn" type="button" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="help-body">
+    <h3 data-i18n="tips.title">Что выбрать</h3>
     <ul>
       <li data-i18n="tips.1">Важные аккаунты — обычный режим, 16+ символов, буквы обоих регистров, цифры и спецсимволы.</li>
       <li data-i18n="tips.2">Надо запомнить и набрать вручную — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость; фраза из слов запоминается легче всего.</li>
@@ -190,22 +189,22 @@
       <li data-i18n="tips.3">Не используйте один пароль дважды. Храните пароли в менеджере и включайте двухфакторную аутентификацию.</li>
     </ul>
 
-    <details class="install-help">
-      <summary data-i18n="help.install">Как поставить приложение на устройство</summary>
-      <ul class="install-help-list">
-        <li data-i18n="help.win">Windows, macOS, Linux — Chrome, Edge или Brave: иконка установки справа в адресной строке (она же и в шапке этой страницы), либо меню → «Установить страницу как приложение». В Safari на macOS — «Файл» → «Добавить в Dock».</li>
-        <li data-i18n="help.android">Android — Chrome: меню ⋮ → «Добавить на главный экран» → «Установить».</li>
-        <li data-i18n="help.ios">iPhone и iPad — только Safari: «Поделиться» → «На экран „Домой“».</li>
-        <li data-i18n="help.offline">После первого открытия всё работает без сети, настройки остаются на устройстве.</li>
-      </ul>
-    </details>
-  </section>
+    <h3 data-i18n="help.win.title">Пароль и Windows</h3>
+    <p data-i18n="help.win.text">15 символов и больше — исторический порог Windows: для пароля длиннее 14 символов система не создаёт старый LM-хеш, который ломается за секунды. Кэш доменных учётных данных (вход в домен без контроллера) при этом создаётся для пароля любой длины, так что правило про 15 символов — про LM-хеш, а не про кэш.</p>
 
-  <footer class="foot">
-    <p id="footText"></p>
-  </footer>
+    <h3 data-i18n="help.install">Как поставить приложение на устройство</h3>
+    <ul class="install-help-list">
+      <li data-i18n="help.win">Windows, macOS, Linux — Chrome, Edge или Brave: иконка установки справа в адресной строке (она же и в шапке этой страницы), либо меню → «Установить страницу как приложение». В Safari на macOS — «Файл» → «Добавить в Dock».</li>
+      <li data-i18n="help.android">Android — Chrome: меню ⋮ → «Добавить на главный экран» → «Установить».</li>
+      <li data-i18n="help.ios">iPhone и iPad — только Safari: «Поделиться» → «На экран „Домой“».</li>
+      <li data-i18n="help.offline">После первого открытия всё работает без сети, настройки остаются на устройстве.</li>
+    </ul>
 
-</main>
+    <h3 data-i18n="help.check.title">Проверка пароля</h3>
+    <p data-i18n="help.check.text">Оценка приблизительная: база утечек не используется, учитываются словари, повторы, последовательности и частые пароли. Число бит — ориентир, а не гарантия.</p>
+    <p class="help-foot"><span id="helpVersion"></span></p>
+  </div>
+</dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="./app.js"></script>
