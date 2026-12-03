@@ -1298,7 +1298,7 @@
     return settings.simple ? MIN_SIMPLE_LEN : MIN_LEN;
   }
 
-  /** Ползунок — единый орган: подпись говорит, что он задаёт прямо сейчас. */
+  /** Ползунок всегда задаёт длину; цель по битам подбирает её (см. generate). */
   function updateSliderFill() {
     if (!ui.length) return;
     const min = Number(ui.length.min) || 0;
@@ -1312,17 +1312,16 @@
 
   function refreshSliderLabel() {
     if (!ui.sliderCap) return;
-    const byBits = settings.minBits > 0;
-    if (ui.capLbl) ui.capLbl.textContent = t(byBits ? 'lbl.bits' : 'lbl.chars');
-    ui.sliderCap.textContent = String(byBits ? settings.minBits : settings.length);
+    if (ui.capLbl) ui.capLbl.textContent = t('lbl.chars');
+    ui.sliderCap.textContent = String(settings.length);
   }
 
-  /** Под ползунком — то, что он даёт: биты при длине, длина при цели в битах. */
+  /** Под ползунком — стойкость: оценка ≈ и активная цель, если она задана. */
   function renderSliderSub() {
     if (!ui.bitsOut) return;
-    const byBits = settings.minBits > 0;
-    if (ui.subLbl) ui.subLbl.textContent = t(byBits ? 'lbl.chars' : 'lbl.bits');
-    ui.bitsOut.textContent = `≈ ${byBits ? lastLength || settings.length : lastBits}`;
+    if (ui.subLbl) ui.subLbl.textContent = t('lbl.bits');
+    const target = settings.minBits > 0 ? ` ≥ ${settings.minBits}` : '';
+    ui.bitsOut.textContent = `≈ ${lastBits}${target}`;
   }
 
   function refreshBitsCards() {
@@ -1342,25 +1341,18 @@
     const wordsMode = settings.simple && settings.syl === 'words';
     const bitsMode = settings.minBits > 0;
 
-    // Один ползунок: пока цель не задана в битах, он задаёт длину,
-    // а после плашки 60/75/90 — целевую стойкость.
-    if (bitsMode) {
-      ui.length.min = '0';
-      ui.length.max = '200';
-      ui.length.step = '5';
-      ui.length.value = String(settings.minBits);
-    } else {
-      ui.length.min = String(minLength());
-      ui.length.max = String(Math.max(64, settings.length));
-      ui.length.step = '1';
-      ui.length.value = String(settings.length);
-    }
+    // Ползунок всегда задаёт длину; плашки 60/75/90 ставят цель и
+    // подбирают длину при генерации (подобранное пишется обратно сюда).
+    ui.length.min = String(minLength());
+    ui.length.max = String(Math.max(64, settings.length));
+    ui.length.step = '1';
+    ui.length.value = String(settings.length);
     ui.length.disabled = false;
     ui.words.disabled = bitsMode;
     updateSliderFill();
 
     ui.lenField.classList.toggle('hidden', wordsMode);
-    ui.presetRow.classList.toggle('hidden', wordsMode || bitsMode);
+    ui.presetRow.classList.toggle('hidden', wordsMode);
     ui.wordsField.classList.toggle('hidden', !wordsMode);
     refreshSliderLabel();
 
@@ -1382,7 +1374,7 @@
     ui.custom.value = settings.custom;
 
     for (const chip of ui.presets) {
-      chip.classList.toggle('is-active', Number(chip.dataset.len) === settings.length);
+      chip.classList.toggle('is-active', settings.minBits === 0 && Number(chip.dataset.len) === settings.length);
     }
     refreshBitsCards();
     updateSylHint();
@@ -1609,8 +1601,11 @@
         if (fit.length) {
           length = fit.length;
           settings.length = length;
-          // в режиме цели по битам ползунок показывает биты, длину не трогаем
-          if (settings.minBits === 0) ui.length.value = String(length);
+          // подобранную длину видно в ползунке и в подписи «символы»
+          ui.length.value = String(length);
+          updateSliderFill();
+          refreshSliderLabel();
+          for (const chip of ui.presets) chip.classList.remove('is-active');
         }
         // Подбор упёрся в потолок длины или числа слов — цель не достигнута.
         fitted = fit.achieved;
@@ -1784,14 +1779,13 @@
   });
 
   ui.length.addEventListener('input', () => {
-    if (settings.minBits > 0) {
-      bitsFromField = true;
-      settings.minBits = clamp(parseInt(ui.length.value, 10) || 0, 0, 200);
-      ui.minBits.value = String(settings.minBits);
-    } else {
-      settings.length = clamp(parseInt(ui.length.value, 10) || MIN_LEN, minLength(), MAX_LEN);
-      for (const chip of ui.presets) chip.classList.toggle('is-active', Number(chip.dataset.len) === settings.length);
-    }
+    // Перетаскивание — это выбор длины: цель в битах снимается («что последним
+    // тронуто, то и задаёт»), плашки гаснут.
+    settings.length = clamp(parseInt(ui.length.value, 10) || MIN_LEN, minLength(), MAX_LEN);
+    settings.minBits = 0;
+    bitsFromField = false;
+    ui.minBits.value = String(settings.minBits);
+    for (const chip of ui.presets) chip.classList.toggle('is-active', Number(chip.dataset.len) === settings.length);
     refreshSliderLabel();
     refreshBitsCards();
     updateSliderFill();
@@ -1813,6 +1807,9 @@
   for (const chip of ui.presets) {
     chip.addEventListener('click', () => {
       settings.length = clamp(Number(chip.dataset.len), minLength(), MAX_LEN);
+      settings.minBits = 0;
+      bitsFromField = false;
+      ui.minBits.value = String(settings.minBits);
       saveSettings();
       syncControls();
       generate();

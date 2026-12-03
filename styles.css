@@ -1288,7 +1288,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .mode-line { margin-top: 3px; }
 }
 
-/* ---------- один ползунок: длина сверху, биты под ним ---------- */
+/* ---------- один ползунок: сверху длина и её плашки, снизу стойкость и её ---------- */
 
 .slider-block { display: flex; flex-direction: column; gap: 4px; }
 
@@ -1302,9 +1302,18 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .slider-top .cap { white-space: normal; }
 .slider-top .cap b { color: var(--text); font-size: 12px; font-weight: 700; }
 
-.slider-top .bits-cards { display: flex; flex: none; gap: 4px; grid-template-columns: none; }
+.slider-top .presets { justify-content: flex-end; gap: 4px; }
 
-.slider-top .bits-card {
+.slider-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.slider-foot .bits-cards { display: flex; flex: none; gap: 4px; grid-template-columns: none; }
+
+.slider-foot .bits-card {
   min-width: 34px;
   height: 26px;
   padding: 0 7px;
@@ -1327,8 +1336,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* подписи ползунка в одну строку */
 .slider-top .cap { white-space: nowrap; font-size: 10px; letter-spacing: .03em; }
 .slider-top .cap b { font-size: 11.5px; }
-.slider-top .bits-card { min-width: 32px; height: 24px; padding: 0 6px; font-size: 11.5px; }
-.slider-sub { font-size: 11px; margin-top: -2px; }
+.slider-foot .bits-card { min-width: 32px; height: 24px; padding: 0 6px; font-size: 11.5px; }
+.slider-sub { font-size: 11px; }
 .fold > summary { padding: 5px 10px; }
 
 /* заливка трека до бегунка */
