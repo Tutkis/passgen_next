@@ -1346,3 +1346,9 @@ input[type="range"].slider::-moz-range-track {
 
 input[type="range"].slider::-moz-range-progress { background: transparent; }
 .slider { height: 18px; }
+.pane { padding: 7px 10px 8px; }
+
+@media (max-width: 400px) {
+  .app { gap: 7px; }
+  .results .out { gap: 3px; }
+}
