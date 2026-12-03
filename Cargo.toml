@@ -1,6 +1,6 @@
 [package]
 name = "passgen-cli"
-version = "0.4.2"
+version = "0.5.0"
 edition = "2021"
 description = "Генератор паролей: случайные и «простые» слоговые, которые легко запомнить"
 license = "MIT"

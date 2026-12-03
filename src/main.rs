@@ -803,7 +803,10 @@ fn generate_random(
         if length > charset.len() {
             return Err(fill(
                 t.no_repeat_long,
-                &[("{len}", &length.to_string()), ("{n}", &charset.len().to_string())],
+                &[
+                    ("{len}", &length.to_string()),
+                    ("{n}", &charset.len().to_string()),
+                ],
             ));
         }
         let mut used: Vec<char> = Vec::new();
@@ -852,7 +855,6 @@ fn generate_random(
     Ok(result.into_iter().collect())
 }
 
-
 /// Заглавные: 1-й символ и 1–2 случайных на нечётных позициях (1-based, с 3-й),
 /// сверх 16 символов — ещё 0..N, где N = (длина − 16) / 4, то есть не больше
 /// одной дополнительной на каждые четыре символа. Заглавными становятся только
@@ -882,11 +884,79 @@ fn apply_case(password: &str, rng: &mut Rng) -> String {
     chars.into_iter().collect()
 }
 
+/// Чанки простого пароля: 3–7 букв, число чанков растёт с длиной.
+const CHUNK_SEPS: [char; 3] = ['-', '.', '_'];
+const CHUNK_MIN: usize = 3;
+const CHUNK_MAX: usize = 7;
+const MAX_CHUNKS: usize = 32;
+const VARIANT_SHARE: u64 = 4; // каждая четвёртая строка — на чанк больше
+
+/// Согласные и гласные в одном регистре: заглавную ставит раскладка, не пул.
+///
+/// classify() раскладывает буквы по регистрам, и 20 согласных превращаются в 39 —
+/// модель завысила бы каждую пару почти на два бита.
+fn cv_pools(classes: &Classes) -> (Vec<char>, Vec<char>) {
+    let lower = !classes.lower.is_empty();
+    let one_case = |source: &[char]| {
+        let mut out: Vec<char> = Vec::with_capacity(source.len());
+        for &ch in source {
+            let ch = if lower {
+                ch.to_ascii_lowercase()
+            } else {
+                ch.to_ascii_uppercase()
+            };
+            if !out.contains(&ch) {
+                out.push(ch);
+            }
+        }
+        out
+    };
+    (one_case(&classes.consonants), one_case(&classes.vowels))
+}
+
+/// Размеры чанков: делим почти поровну, чанк не короче 3 и не длиннее 7.
+///
+/// Длинный пароль получает больше чанков, а не длиннее чанки: два держатся до 19
+/// символов, три начинаются с 20. variant — на один чанк больше (лишний
+/// разделитель занимает место, поэтому буквы те же).
+fn cv_layout(length: usize, classes: &Classes, variant: bool) -> Vec<usize> {
+    let tail = (if classes.others.is_empty() { 0 } else { 1 })
+        + (if classes.digits.is_empty() { 0 } else { 3 });
+    let mut count = 0usize;
+    for candidate in 1..=MAX_CHUNKS {
+        let letters = length as i64 - tail as i64 - (candidate as i64 - 1);
+        if letters < (CHUNK_MIN * candidate) as i64 {
+            break;
+        }
+        if letters > (CHUNK_MAX * candidate) as i64 {
+            continue;
+        }
+        count = candidate;
+        break;
+    }
+    if count == 0 {
+        return vec![length.saturating_sub(tail).max(2)];
+    }
+    if variant {
+        let letters = length as i64 - tail as i64 - count as i64;
+        if letters >= (CHUNK_MIN * (count + 1)) as i64 && count + 1 <= MAX_CHUNKS {
+            count += 1;
+        }
+    }
+    let letters = length - tail - (count - 1);
+    let base = letters / count;
+    let extra = letters % count;
+    (0..count)
+        .map(|index| base + usize::from(index >= count - extra))
+        .collect()
+}
+
 fn generate_cv(
     length: usize,
     charset: &[char],
     rng: &mut Rng,
     lang: Lang,
+    variant: bool,
 ) -> Result<String, String> {
     let t = lang.texts();
     if length < 4 {
@@ -902,25 +972,48 @@ fn generate_cv(
     if classes.digits.is_empty() {
         return Err(t.no_digits.to_string());
     }
+    let (consonants, vowels) = cv_pools(&classes);
 
-    let mut parts: Vec<char> = Vec::with_capacity(length);
-    for _ in 0..(length - 4) / 2 {
-        parts.push(*rng.choice(&classes.consonants));
-        parts.push(*rng.choice(&classes.vowels));
+    let mut chunks: Vec<String> = Vec::new();
+    for size in cv_layout(length, &classes, variant) {
+        let mut text = String::with_capacity(size);
+        for index in 0..size {
+            let mut ch = if index % 2 == 0 {
+                *rng.choice(&consonants)
+            } else {
+                *rng.choice(&vowels)
+            };
+            // Заглавная в начале чанка: показывает границу, а не опечатку.
+            if index == 0 {
+                ch = ch.to_ascii_uppercase();
+            }
+            text.push(ch);
+        }
+        chunks.push(text);
     }
-    if (length - 4) % 2 == 1 {
-        parts.push(*rng.choice(&classes.consonants));
-    }
-    if classes.others.is_empty() {
-        parts.push(*rng.choice(&classes.consonants));
-    } else {
-        parts.push(*rng.choice(&classes.others));
+
+    // Разделитель чанков в хвосте читался бы как ещё одна граница.
+    let tail_pool: Vec<char> = classes
+        .others
+        .iter()
+        .copied()
+        .filter(|ch| !CHUNK_SEPS.contains(ch))
+        .collect();
+    let mut tail = String::new();
+    if !classes.others.is_empty() {
+        let pool = if tail_pool.is_empty() {
+            &classes.others
+        } else {
+            &tail_pool
+        };
+        tail.push(*rng.choice(pool));
     }
     for _ in 0..3 {
-        parts.push(*rng.choice(&classes.digits));
+        tail.push(*rng.choice(&classes.digits));
     }
 
-    Ok(apply_case(&parts.iter().collect::<String>(), rng))
+    let separator = CHUNK_SEPS[rng.below(CHUNK_SEPS.len() as u64) as usize].to_string();
+    Ok(format!("{}{}", chunks.join(&separator), tail))
 }
 
 fn generate_syllables(
@@ -1090,6 +1183,33 @@ fn guaranteed_bits(unique: usize, pools: &[&Vec<char>], length: usize) -> f64 {
     log2(total)
 }
 
+/// Стойкость простого пароля: буквы по раскладке, разделители и хвост отдельно.
+fn cv_bits(length: usize, classes: &Classes, variant: bool) -> f64 {
+    let (consonants, vowels) = cv_pools(classes);
+    if consonants.is_empty() || vowels.is_empty() {
+        return 0.0;
+    }
+    let sizes = cv_layout(length, classes, variant);
+    let mut bits = (sizes.len().saturating_sub(1)) as f64 * log2(CHUNK_SEPS.len() as f64);
+    for &size in &sizes {
+        bits += (size / 2) as f64 * log2((consonants.len() * vowels.len()) as f64);
+        if size % 2 == 1 {
+            bits += log2(consonants.len() as f64);
+        }
+    }
+    if !classes.others.is_empty() {
+        let pool = classes
+            .others
+            .iter()
+            .filter(|ch| !CHUNK_SEPS.contains(ch))
+            .count()
+            .max(1);
+        bits += log2(pool as f64);
+    }
+    bits += 3.0 * log2(classes.digits.len() as f64);
+    bits
+}
+
 fn entropy_bits(
     mode: &str,
     length: usize,
@@ -1147,22 +1267,7 @@ fn entropy_bits(
             }
             guaranteed_bits(unique.len(), &pools, length)
         }
-        "cv" => {
-            let pairs = (length.saturating_sub(4)) / 2;
-            let mut bits =
-                pairs as f64 * log2(classes.consonants.len() as f64 * classes.vowels.len() as f64);
-            if (length.saturating_sub(4)) % 2 == 1 {
-                bits += log2(classes.consonants.len() as f64);
-            }
-            let specials = if classes.others.is_empty() {
-                classes.consonants.len()
-            } else {
-                classes.others.len()
-            };
-            bits += log2(specials as f64);
-            bits += 3.0 * log2(classes.digits.len() as f64);
-            bits
-        }
+        "cv" => cv_bits(length, &classes, false),
         _ => {
             let pool = syllable_pool(mode, no_similar);
             if pool.is_empty() {
@@ -1171,13 +1276,9 @@ fn entropy_bits(
             let tail = (if classes.others.is_empty() { 0 } else { 1 })
                 + (if classes.digits.is_empty() { 0 } else { 3 });
             let budget = length.saturating_sub(tail);
-            let avg: f64 = pool.iter().map(|s| s.chars().count() as f64).sum::<f64>()
-                / pool.len() as f64;
-            let min_len = pool
-                .iter()
-                .map(|s| s.chars().count())
-                .min()
-                .unwrap_or(2);
+            let avg: f64 =
+                pool.iter().map(|s| s.chars().count() as f64).sum::<f64>() / pool.len() as f64;
+            let min_len = pool.iter().map(|s| s.chars().count()).min().unwrap_or(2);
             let mut bits = (budget as f64 / avg) * log2(pool.len() as f64);
             if budget % 2 == 1 && min_len >= 2 {
                 bits += log2(SINGLE_VOWELS.len() as f64);
@@ -1203,8 +1304,7 @@ fn fit_bits(
 ) -> (usize, usize, bool) {
     if mode == "words" {
         for count in 2..=MAX_FIT_WORDS {
-            if entropy_bits("words", 0, charset, false, false, count, lang, groups)
-                >= target as f64
+            if entropy_bits("words", 0, charset, false, false, count, lang, groups) >= target as f64
             {
                 return (0, count, true);
             }
@@ -1212,8 +1312,9 @@ fn fit_bits(
         return (0, MAX_FIT_WORDS, false);
     }
     for length in 4..=1024 {
-        if entropy_bits(mode, length, charset, no_repeat, no_similar, 6, lang, groups)
-            >= target as f64
+        if entropy_bits(
+            mode, length, charset, no_repeat, no_similar, 6, lang, groups,
+        ) >= target as f64
         {
             return (length, 0, true);
         }
@@ -1299,7 +1400,7 @@ fn parse_args(argv: &[String], lang: Lang) -> Result<Parsed, String> {
     let t = lang.texts();
     let mut options = Options {
         mode: "cv".to_string(),
-        length: 15,
+        length: 18,
         count: 1,
         words: 6,
         min_bits: 0,
@@ -1330,9 +1431,7 @@ fn parse_args(argv: &[String], lang: Lang) -> Result<Parsed, String> {
                 let value = take_value(argv, &mut index, inline, flag, lang)?;
                 match value.as_str() {
                     "cv" | "ru" | "zh" | "random" | "words" => options.mode = value,
-                    _ => {
-                        return Err(fill(t.unknown_mode, &[("{value}", value.as_str())]))
-                    }
+                    _ => return Err(fill(t.unknown_mode, &[("{value}", value.as_str())])),
                 }
             }
             "-l" | "--length" => {
@@ -1385,9 +1484,7 @@ fn parse_args(argv: &[String], lang: Lang) -> Result<Parsed, String> {
                 let value = take_value(argv, &mut index, inline, flag, lang)?;
                 match Lang::from_code(&value) {
                     Some(parsed) => options.lang = parsed,
-                    None => {
-                        return Err(fill(t.unknown_param, &[("{value}", value.as_str())]))
-                    }
+                    None => return Err(fill(t.unknown_param, &[("{value}", value.as_str())])),
                 }
             }
             other => return Err(fill(t.unknown_param, &[("{value}", other)])),
@@ -1479,7 +1576,10 @@ fn run() -> Result<(), (String, i32)> {
             eprintln!(
                 "{}{}",
                 t.warn_prefix,
-                fill(t.warn_unreachable, &[("{bits}", &options.min_bits.to_string())])
+                fill(
+                    t.warn_unreachable,
+                    &[("{bits}", &options.min_bits.to_string())]
+                )
             );
         }
     }
@@ -1509,7 +1609,18 @@ fn run() -> Result<(), (String, i32)> {
                 options.no_repeat,
                 lang,
             ),
-            "cv" => generate_cv(options.length, &charset, &mut rng, lang),
+            "cv" => {
+                // Четверть строк — с раскладкой на чанк больше. Длину из -l не
+                // трогаем: если вариант не дотягивает до -b, берём обычную.
+                let mut variant = options.count > 1 && rng.below(VARIANT_SHARE) == 0;
+                if variant && options.min_bits > 0 {
+                    let classes = classify(&charset);
+                    if cv_bits(options.length, &classes, true) < options.min_bits as f64 {
+                        variant = false;
+                    }
+                }
+                generate_cv(options.length, &charset, &mut rng, lang, variant)
+            }
             "words" => generate_words(options.words, &charset, &mut rng, lang),
             kind => generate_syllables(
                 options.length,
@@ -1574,23 +1685,92 @@ mod tests {
     }
 
     #[test]
-    fn cv_has_exact_length_and_case_positions() {
+    fn cv_has_exact_length_and_one_capital_per_chunk() {
         let charset = charset_default();
-        for length in [6usize, 7, 8, 15, 30, 128] {
+        for length in [6usize, 7, 8, 15, 18, 30, 128] {
             let mut rng = Rng::seeded(42);
+            let classes = classify(&charset);
+            let expected = cv_layout(length, &classes, false).len();
             for _ in 0..50 {
-                let password = generate_cv(length, &charset, &mut rng, Lang::Ru).unwrap();
+                let password = generate_cv(length, &charset, &mut rng, Lang::Ru, false).unwrap();
                 assert_eq!(password.chars().count(), length, "длина {}", length);
                 let chars: Vec<char> = password.chars().collect();
                 assert!(chars[0].is_ascii_uppercase(), "1-й символ заглавный");
-                for (index, ch) in chars.iter().enumerate() {
-                    if ch.is_ascii_uppercase() {
-                        assert_eq!(index % 2, 0, "заглавная на чётной позиции: {}", password);
-
-                    }
-                }
+                let body: String = password.chars().take(length - 4).collect();
+                assert_eq!(
+                    body.chars().filter(|ch| ch.is_ascii_uppercase()).count(),
+                    expected,
+                    "по заглавной на чанк: {}",
+                    password
+                );
+                assert_eq!(
+                    password
+                        .chars()
+                        .filter(|ch| CHUNK_SEPS.contains(ch))
+                        .count(),
+                    expected - 1,
+                    "разделителей на один меньше чанков: {}",
+                    password
+                );
             }
         }
+    }
+
+    #[test]
+    fn cv_chunks_stay_three_to_seven() {
+        let classes = classify(&charset_default());
+        for (length, count) in [
+            (12usize, 2usize),
+            (19, 2),
+            (20, 3),
+            (24, 3),
+            (28, 4),
+            (32, 4),
+            (40, 5),
+            (64, 8),
+        ] {
+            let sizes = cv_layout(length, &classes, false);
+            assert_eq!(sizes.len(), count, "{}: {:?}", length, sizes);
+            for size in &sizes {
+                assert!(
+                    (CHUNK_MIN..=CHUNK_MAX).contains(size),
+                    "{}: {:?}",
+                    length,
+                    sizes
+                );
+            }
+            // буквы + разделители + хвост (символ и три цифры) = длина
+            assert_eq!(sizes.iter().sum::<usize>() + sizes.len() - 1 + 4, length);
+        }
+    }
+
+    #[test]
+    fn cv_bits_match_the_pwa() {
+        let charset = build_charset(true, true, true, true, true, None);
+        let classes = classify(&charset);
+        // те же числа, что в PWA: 6 пар + согласная, разделитель и хвост
+        assert!((60.9..61.1).contains(&cv_bits(18, &classes, false)));
+        assert!((66.8..67.0).contains(&cv_bits(20, &classes, false)));
+        assert!(cv_bits(18, &classes, false) >= 60.0);
+        assert!(cv_bits(16, &classes, false) < 60.0);
+    }
+
+    #[test]
+    fn cv_variant_adds_a_chunk() {
+        let classes = classify(&charset_default());
+        assert_eq!(cv_layout(19, &classes, false).len(), 2);
+        assert_eq!(cv_layout(19, &classes, true).len(), 3);
+        let charset = charset_default();
+        let mut rng = Rng::seeded(3);
+        let password = generate_cv(19, &charset, &mut rng, Lang::Ru, true).unwrap();
+        assert_eq!(password.chars().count(), 19);
+        assert_eq!(
+            password
+                .chars()
+                .filter(|ch| CHUNK_SEPS.contains(ch))
+                .count(),
+            2
+        );
     }
 
     #[test]
@@ -1625,7 +1805,7 @@ mod tests {
     fn cv_tail_is_special_plus_digits() {
         let charset = charset_default();
         let mut rng = Rng::seeded(7);
-        let password = generate_cv(15, &charset, &mut rng, Lang::En).unwrap();
+        let password = generate_cv(15, &charset, &mut rng, Lang::En, false).unwrap();
         let chars: Vec<char> = password.chars().collect();
         assert!(ASCII_DIGITS.contains(chars[14]) && ASCII_DIGITS.contains(chars[13]));
         assert!(ASCII_DIGITS.contains(chars[12]));
@@ -1651,8 +1831,7 @@ mod tests {
     fn zh_syllables_look_like_pinyin() {
         let charset = charset_default();
         let mut rng = Rng::seeded(11);
-        let password =
-            generate_syllables(16, &charset, &mut rng, "zh", false, Lang::Zh).unwrap();
+        let password = generate_syllables(16, &charset, &mut rng, "zh", false, Lang::Zh).unwrap();
         assert_eq!(password.chars().count(), 16);
         let lower = password.to_lowercase();
         assert!(lower.chars().any(|c| c.is_ascii_alphabetic()));
@@ -1695,8 +1874,7 @@ mod tests {
     #[test]
     fn no_repeat_rejects_too_long() {
         let mut rng = Rng::seeded(1);
-        let err = generate_random(10, &['a', 'b', 'c'], &mut rng, &[], true, Lang::Ru)
-            .unwrap_err();
+        let err = generate_random(10, &['a', 'b', 'c'], &mut rng, &[], true, Lang::Ru).unwrap_err();
         assert!(err.contains("больше набора"));
     }
 
@@ -1707,7 +1885,10 @@ mod tests {
         for _ in 0..200 {
             let password =
                 generate_syllables(16, &charset, &mut rng, "zh", false, Lang::Zh).unwrap();
-            let body: String = password.chars().take(password.chars().count() - 4).collect();
+            let body: String = password
+                .chars()
+                .take(password.chars().count() - 4)
+                .collect();
             assert!(!body.ends_with('h'), "обрубок слога: {}", password);
         }
     }
@@ -1737,9 +1918,17 @@ mod tests {
                     .iter()
                     .filter(|word| word.chars().next().unwrap().is_ascii_uppercase())
                     .count();
-                assert!((1..=words.len()).contains(&caps), "заглавных слов: {}", caps);
+                assert!(
+                    (1..=words.len()).contains(&caps),
+                    "заглавных слов: {}",
+                    caps
+                );
                 for ch in words.iter().skip(1).flat_map(|word| word.chars().skip(1)) {
-                    assert!(!ch.is_ascii_uppercase(), "заглавная в середине слова: {}", phrase);
+                    assert!(
+                        !ch.is_ascii_uppercase(),
+                        "заглавная в середине слова: {}",
+                        phrase
+                    );
                 }
             }
         }
@@ -1749,12 +1938,14 @@ mod tests {
     fn fit_bits_reaches_the_target() {
         let charset = charset_default();
         for target in [60usize, 75, 90] {
-            let (length, _, reached) = fit_bits("ru", target, &charset, false, false, Lang::Ru, &[]);
+            let (length, _, reached) =
+                fit_bits("ru", target, &charset, false, false, Lang::Ru, &[]);
             assert!(reached);
             let bits = entropy_bits("ru", length, &charset, false, false, 6, Lang::Ru, &[]);
             assert!(bits >= target as f64, "ru: {} < {}", bits, target);
 
-            let (_, words, reached) = fit_bits("words", target, &charset, false, false, Lang::Ru, &[]);
+            let (_, words, reached) =
+                fit_bits("words", target, &charset, false, false, Lang::Ru, &[]);
             assert!(reached);
             let bits = entropy_bits("words", 0, &charset, false, false, words, Lang::Ru, &[]);
             assert!(bits >= target as f64, "words: {} < {}", bits, target);
@@ -1771,8 +1962,8 @@ mod tests {
 
         // шести символов из {a, b} без повторов не набрать — честная ошибка
         let mut rng = Rng::seeded(5);
-        let error = generate_random(6, &charset, &mut rng, &[], true, Lang::Ru)
-            .expect_err("должно упасть");
+        let error =
+            generate_random(6, &charset, &mut rng, &[], true, Lang::Ru).expect_err("должно упасть");
         assert!(error.contains('2'), "{}", error);
     }
 
