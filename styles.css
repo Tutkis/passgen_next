@@ -1371,20 +1371,49 @@ input[type="range"].slider::-moz-range-progress { background: transparent; }
 
 .brand-gen {
   font: inherit;
-  color: var(--accent, #4f46e5);
-  background: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #4338ca);
+  border: 1px solid rgba(79, 70, 229, .55);
+  border-radius: 9px;
+  padding: 1px 7px 2px;
+  margin: 0 0 0 3px;
+  line-height: 1.25;
   cursor: pointer;
-  border-radius: 6px;
-  transition: opacity .15s ease;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, .28);
+  transition: filter .15s ease, transform .12s ease;
 }
 
-.brand-gen:hover { opacity: .7; }
+.brand-gen:hover { filter: brightness(1.12); }
 .brand-gen:active { transform: translateY(1px); }
 .brand-gen:focus-visible { outline: 2px solid var(--accent, #4f46e5); outline-offset: 2px; }
 
 /* результатов больше не 6 — даём строкам воздух */
 .results .out { gap: 7px; }
 .results .row { padding: 4px 2px 4px 12px; }
+
+/* подписи «символы» / «стойкость, бит» */
+.slider-sub .cap-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.slider-sub #bitsOut { color: var(--text); font-weight: 700; font-size: 11.5px; }
+
+/* стойкость каждой строки — тем же оценщиком, что «Проверить пароль» */
+.bit-tag {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 4px;
+  border-radius: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.bit-tag.good { color: var(--ok); }
+.bit-tag.medium { color: var(--warn); }
+.bit-tag.bad { color: var(--bad); }

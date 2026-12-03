@@ -414,11 +414,8 @@
       'err.noCrypto': 'браузер не предоставляет криптостойкий генератор случайных чисел',
       themeLight: 'Включить светлую тему',
       themeDark: 'Включить тёмную тему',
-      'slider.sets': 'ползунок:',
-      'slider.len': 'длина {n} симв.',
-      'slider.bits': 'стойкость {n} бит',
-      'slider.out': '≈ {n} бит',
-      'slider.fit': '→ {n} симв.',
+      'lbl.chars': 'символы',
+      'lbl.bits': 'стойкость, бит',
       'pane.pass': 'Пароль',
       'length.short': 'Длина, символов',
       'bits.short': 'Стойкость, бит',
@@ -545,11 +542,8 @@
       'err.noCrypto': 'this browser provides no cryptographically secure random generator',
       themeLight: 'Switch to light theme',
       themeDark: 'Switch to dark theme',
-      'slider.sets': 'slider:',
-      'slider.len': 'length {n}',
-      'slider.bits': 'strength {n} bits',
-      'slider.out': '≈ {n} bits',
-      'slider.fit': '→ {n} chars',
+      'lbl.chars': 'characters',
+      'lbl.bits': 'strength, bits',
       'pane.pass': 'Password',
       'length.short': 'Characters',
       'bits.short': 'Strength, bits',
@@ -674,11 +668,8 @@
       'err.noCrypto': '浏览器未提供加密安全的随机数生成器',
       themeLight: '切换到浅色主题',
       themeDark: '切换到深色主题',
-      'slider.sets': '滑块：',
-      'slider.len': '长度 {n} 字符',
-      'slider.bits': '强度 {n} 位',
-      'slider.out': '≈ {n} 位',
-      'slider.fit': '→ {n} 个字符',
+      'lbl.chars': '字符数',
+      'lbl.bits': '强度（位）',
       'pane.pass': '密码',
       'length.short': '长度（字符）',
       'bits.short': '强度（位）',
@@ -1190,6 +1181,8 @@
     toast: $('toast'),
     modeStatus: $('modeStatus'),
     sliderCap: $('sliderCap'),
+    capLbl: $('capLbl'),
+    subLbl: $('subLbl'),
     bitsOut: $('bitsOut'),
     help: $('help'),
     helpOpen: $('helpOpen'),
@@ -1319,17 +1312,17 @@
 
   function refreshSliderLabel() {
     if (!ui.sliderCap) return;
-    ui.sliderCap.textContent = settings.minBits > 0
-      ? t('slider.bits', { n: settings.minBits })
-      : t('slider.len', { n: settings.length });
+    const byBits = settings.minBits > 0;
+    if (ui.capLbl) ui.capLbl.textContent = t(byBits ? 'lbl.bits' : 'lbl.chars');
+    ui.sliderCap.textContent = String(byBits ? settings.minBits : settings.length);
   }
 
   /** Под ползунком — то, что он даёт: биты при длине, длина при цели в битах. */
   function renderSliderSub() {
     if (!ui.bitsOut) return;
-    ui.bitsOut.textContent = settings.minBits > 0
-      ? t('slider.fit', { n: lastLength || settings.length })
-      : t('slider.out', { n: lastBits });
+    const byBits = settings.minBits > 0;
+    if (ui.subLbl) ui.subLbl.textContent = t(byBits ? 'lbl.chars' : 'lbl.bits');
+    ui.bitsOut.textContent = `≈ ${byBits ? lastLength || settings.length : lastBits}`;
   }
 
   function refreshBitsCards() {
@@ -1433,7 +1426,18 @@
     });
     button.addEventListener('click', copy);
 
-    row.append(code, button);
+    // расчётная стойкость этой строки — тем же оценщиком, что и «Проверить пароль»
+    const checked = checkPassword(password);
+    if (checked) {
+      const info = strengthInfo(checked.bits);
+      const tag = document.createElement('span');
+      tag.className = `bit-tag ${info.level}`;
+      tag.textContent = `≈${checked.bits}`;
+      tag.title = `${info.text} · ${t('check.bits', { bits: checked.bits })}`;
+      row.append(code, tag, button);
+    } else {
+      row.append(code, button);
+    }
     return row;
   }
 
