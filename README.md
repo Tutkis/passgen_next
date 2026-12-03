@@ -86,10 +86,14 @@ push.
 
 1. The character set is split into classes: vowels `AEIOUYaeiouy`, consonants,
    digits, everything else.
-2. In the default `cv` mode the body is cut into two chunks of five to seven
+2. In the default `cv` mode the body is cut into chunks of three to seven
    letters that alternate consonant and vowel. The chunks are joined by one of
    `-`, `.`, `_`: the separator shows the boundary, so the password is read and
    typed chunk by chunk.
+   A longer password gets **more chunks, not longer ones**: two chunks hold up to
+   19 characters, three start at 20, five at 40. One chunk never grows past seven
+   letters, and about a quarter of the rows take one extra chunk — they are a
+   character longer, since the extra separator costs a character.
 3. A symbol and three digits are appended — they carry the strength while the
    body still reads like a word. The default length is 18 characters, which
    lands just above 60 bits; the field length fits itself to the bit target.

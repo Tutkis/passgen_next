@@ -148,21 +148,63 @@ test('generate: честная подпись, поля синхронизиру
   assert.match(text, /максимум/);
 });
 
-test('слоговый пароль — чанки 5+6 через разделитель, заглавная в начале чанка', () => {
+test('слоговый пароль — чанки 3–7 через разделитель, заглавная в начале чанка', () => {
   const { api } = fresh({ simple: true, syl: 'cv', length: 18, noSimilar: true });
   const groups = api.classify(api.buildCharset(api.settings));
   for (let i = 0; i < 20; i++) {
     const pw = api.passwordCv(18, groups);
     assert.equal(pw.length, 18, pw);
-    // два чанка по 5–8 букв, между ними один разделитель из набора
-    assert.match(pw, /^[A-Z][a-z]{4,7}[-._][A-Z][a-z]{4,7}\D\d{3}$/, pw);
+    // два чанка по 6–7 букв, между ними один разделитель из набора, хвост 4
+    assert.match(pw, /^[A-Z][a-z]{5,6}[-._][A-Z][a-z]{5,6}\D\d{3}$/, pw);
     const caps = [...pw].filter((ch) => ch >= 'A' && ch <= 'Z').length;
     assert.equal(caps, 2, `${pw}: заглавных ${caps}`);
-    const [head, tail] = [...pw.matchAll(/[A-Z][a-z]+/g)].map((m) => m[0]);
-    assert.ok(head && tail, pw);
-    assert.ok(head[0] === head[0].toUpperCase(), pw);
-    assert.ok(tail[0] === tail[0].toUpperCase(), pw);
   }
+});
+
+test('с ростом длины добавляются чанки, а не буквы в двух', () => {
+  const { api } = fresh({ simple: true, syl: 'cv', noSimilar: true });
+  const charset = api.buildCharset(api.settings);
+  const groups = api.classify(charset);
+  const seen = new Map();
+  for (let len = 12; len <= 64; len++) {
+    const pw = api.passwordCv(len, groups);
+    const chunks = pw.match(/[A-Z][a-z]*/g) || [];
+    assert.equal(pw.length, len, `${len}: ${pw}`);
+    assert.ok(chunks.length >= 2, `${len}: чанков ${chunks.length}`);
+    for (const chunk of chunks) {
+      assert.ok(chunk.length >= 3 && chunk.length <= 7, `${len}: чанк ${chunk}`);
+    }
+    // буквы + разделители + хвост = длина
+    const letters = chunks.reduce((sum, c) => sum + c.length, 0);
+    assert.equal(letters + (chunks.length - 1) + 4, len, `${len}: ${pw}`);
+    assert.equal((pw.match(/[-._]/g) || []).length, chunks.length - 1, `${len}: ${pw}`);
+    seen.set(len, chunks.length);
+  }
+  assert.equal(seen.get(12), 2);
+  assert.equal(seen.get(19), 2, 'два чанка держатся до 19 символов');
+  assert.equal(seen.get(20), 3, 'на 20 символах появляется третий чанк');
+  assert.equal(seen.get(40), 5);
+  assert.equal(seen.get(64), 8);
+});
+
+test('вариантная раскладка добавляет чанк и держит цель по битам', () => {
+  const { api } = fresh({ simple: true, syl: 'cv', noSimilar: true });
+  const charset = api.buildCharset(api.settings);
+  const groups = api.classify(charset);
+  // 18 символов: канон 6+7 на 61 бите, а трём чанкам там тесно — вариант идёт
+  // на символ длиннее, где 62.6 бита
+  assert.ok(api.bitsFor('cv', 18, 0, charset, groups, true) < 60);
+  assert.ok(api.bitsFor('cv', 19, 0, charset, groups, true) >= 60);
+  for (let i = 0; i < 10; i++) {
+    const pw = api.passwordCv(19, groups, true);
+    const chunks = pw.match(/[A-Z][a-z]*/g) || [];
+    assert.equal(pw.length, 19, pw);
+    assert.equal(chunks.length, 3, pw);
+    for (const chunk of chunks) assert.ok(chunk.length >= 3 && chunk.length <= 7, `${pw}: ${chunk}`);
+  }
+  // на длинных паролях вариант тоже на чанк больше канона
+  assert.equal((api.passwordCv(40, groups, false).match(/[A-Z][a-z]*/g) || []).length, 5);
+  assert.equal((api.passwordCv(40, groups, true).match(/[A-Z][a-z]*/g) || []).length, 6);
 });
 
 test('стойкость слогового режима считается по одному регистру букв', () => {
