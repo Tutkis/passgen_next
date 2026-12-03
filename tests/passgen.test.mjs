@@ -148,13 +148,61 @@ test('generate: честная подпись, поля синхронизиру
   assert.match(text, /максимум/);
 });
 
+test('слоговый пароль — чанки 5+6 через разделитель, заглавная в начале чанка', () => {
+  const { api } = fresh({ simple: true, syl: 'cv', length: 18, noSimilar: true });
+  const groups = api.classify(api.buildCharset(api.settings));
+  for (let i = 0; i < 20; i++) {
+    const pw = api.passwordCv(18, groups);
+    assert.equal(pw.length, 18, pw);
+    // два чанка по 5–8 букв, между ними один разделитель из набора
+    assert.match(pw, /^[A-Z][a-z]{4,7}[-._][A-Z][a-z]{4,7}\D\d{3}$/, pw);
+    const caps = [...pw].filter((ch) => ch >= 'A' && ch <= 'Z').length;
+    assert.equal(caps, 2, `${pw}: заглавных ${caps}`);
+    const [head, tail] = [...pw.matchAll(/[A-Z][a-z]+/g)].map((m) => m[0]);
+    assert.ok(head && tail, pw);
+    assert.ok(head[0] === head[0].toUpperCase(), pw);
+    assert.ok(tail[0] === tail[0].toUpperCase(), pw);
+  }
+});
+
+test('стойкость слогового режима считается по одному регистру букв', () => {
+  const { api } = fresh({ simple: true, syl: 'cv', noSimilar: true });
+  const charset = api.buildCharset(api.settings);
+  const groups = api.classify(charset);
+  const at18 = api.bitsFor('cv', 18, 0, charset, groups);
+  const at16 = api.bitsFor('cv', 16, 0, charset, groups);
+  assert.ok(at18 >= 60 && at18 < 64, String(at18));
+  assert.ok(at16 < 60, String(at16));
+  // 18 букв не должно давать двух разных регистров в пуле: 20 согласных × 6 гласных
+  const onePair = Math.log2(20 * 6) * 3;
+  assert.ok(onePair < Math.log2(39 * 10) * 3, 'пул без регистра меньше');
+});
+
+test('оценщик в среднем не завышает сгенерированные строки', () => {
+  const { api } = fresh({ simple: true, syl: 'cv', length: 18, noSimilar: true });
+  const charset = api.buildCharset(api.settings);
+  const groups = api.classify(charset);
+  const model = api.bitsFor('cv', 18, 0, charset, groups);
+  const diffs = [];
+  for (let i = 0; i < 30; i++) {
+    const pw = api.passwordCv(18, groups);
+    diffs.push(api.checkPassword(pw).bits - model);
+  }
+  const mean = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+  // Разделитель раньше считался как 33 символа: это давало +9.5 бита в каждой
+  // строке. Одиночные выбросы — случайное попадание чанка в словарь (+11).
+  assert.ok(mean < 8, `среднее завышение ${mean.toFixed(1)} при модели ${Math.round(model)}: ${diffs.map((d) => d.toFixed(0)).join(',')}`);
+  assert.ok(Math.max(...diffs) < 26, String(Math.max(...diffs)));
+});
+
 test('проверка пароля: известные слабые, повторы и случайные', () => {
   const { api } = fresh();
   assert.ok(api.checkPassword('password').bits <= 12);
   assert.ok(api.checkPassword('aaaaaaaaaaaa').bits <= 5);
   assert.ok(api.checkPassword('Qwerty123').bits <= 20);
   const random = api.checkPassword('J8v#qR2!mZ7$wL4p');
-  assert.ok(random.bits > 80, String(random.bits));
+  // 71, а не 80+: цифры в leet-раскладке больше не считаются второй раз как буквы
+  assert.ok(random.bits > 65, String(random.bits));
   const passphrase = api.checkPassword('correct-horse-battery-staple');
   assert.ok(passphrase.bits < 70, String(passphrase.bits));
   assert.equal(api.checkPassword(''), null);

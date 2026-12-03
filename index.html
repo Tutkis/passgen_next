@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>passgen — генератор паролей</title>
-<meta name="description" content="Генератор паролей: надёжные случайные и простые пароли из слогов (в том числе русских и китайских), которые легко запомнить. Работает офлайн.">
+<meta name="description" content="Генератор паролей: надёжные случайные и простые пароли из читаемых чанков (в том числе русских и китайских слогов), которые легко запомнить. Работает офлайн.">
 <meta name="theme-color" content="#0d1117">
 <meta name="color-scheme" content="dark light">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -89,19 +89,19 @@
 
     <div class="slider-block" id="lenField">
       <div class="slider-top">
-        <span class="cap"><span class="cap-lbl" id="capLbl" data-i18n="lbl.chars">символы</span> <b id="sliderCap">15</b></span>
+        <span class="cap"><span class="cap-lbl" id="capLbl" data-i18n="lbl.chars">символы</span> <b id="sliderCap">18</b></span>
         <div class="presets" role="group" aria-label="Length presets" id="presetRow">
           <button type="button" class="chip" data-len="8">8</button>
           <button type="button" class="chip" data-len="12">12</button>
-          <button type="button" class="chip" data-len="15">15</button>
+          <button type="button" class="chip" data-len="18">18</button>
           <button type="button" class="chip" data-len="20">20</button>
           <button type="button" class="chip" data-len="24">24</button>
           <button type="button" class="chip" data-len="32">32</button>
         </div>
       </div>
-      <input id="length" class="slider" type="range" min="4" max="64" step="1" value="15" aria-labelledby="capLbl sliderCap">
+      <input id="length" class="slider" type="range" min="4" max="64" step="1" value="18" aria-labelledby="capLbl sliderCap">
       <div class="slider-foot">
-        <p class="slider-sub"><span class="cap-lbl" id="subLbl" data-i18n="lbl.bits">стойкость, бит</span> <span id="bitsOut">≈ 62</span></p>
+        <p class="slider-sub"><span class="cap-lbl" id="subLbl" data-i18n="lbl.bits">стойкость, бит</span> <span id="bitsOut">≈ 61</span></p>
         <div class="bits-cards" role="radiogroup" aria-label="Strength target">
           <button type="button" class="bits-card" data-bits="60" role="radio" aria-checked="false"
                   data-title-i18n="bits.60.desc" data-i18n="bits.60.plain">60</button>
@@ -162,8 +162,8 @@
 
   <details class="fold">
     <summary data-i18n="fold.mode">Режим и словарь</summary>
-    <div class="seg" role="radiogroup" aria-label="Syllables">
-      <button type="button" class="seg-btn is-active" data-syl="cv" role="radio" aria-checked="true" data-i18n="syl.cv">Согласная + гласная</button>
+    <div class="seg" role="radiogroup" aria-label="Режим">
+      <button type="button" class="seg-btn is-active" data-syl="cv" role="radio" aria-checked="true" data-i18n="syl.cv">Чанки 5+6</button>
       <button type="button" class="seg-btn" data-syl="ru" role="radio" aria-checked="false" data-i18n="syl.ru">Русские слоги</button>
       <button type="button" class="seg-btn" data-syl="zh" role="radio" aria-checked="false" data-i18n="syl.zh">Китайские слоги</button>
       <button type="button" class="seg-btn" data-syl="words" role="radio" aria-checked="false" data-i18n="syl.words">Фраза из слов</button>
@@ -216,7 +216,7 @@
     <h3 data-i18n="tips.title">Что выбрать</h3>
     <ul>
       <li data-i18n="tips.1">Важные аккаунты — обычный режим, 16+ символов, буквы обоих регистров, цифры и спецсимволы.</li>
-      <li data-i18n="tips.2">Надо запомнить и набрать вручную — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость; фраза из слов запоминается легче всего.</li>
+      <li data-i18n="tips.2">Надо запомнить и набрать вручную — «простой пароль»: два чанка по 5–7 букв через разделитель, заглавная в начале каждого чанка, а цифры и символ в конце держат стойкость; фраза из слов запоминается легче всего.</li>
       <li data-i18n="tips.4">Не хотите считать символы — задайте «мин. бит»: длина или число слов подберутся под результат.</li>
       <li data-i18n="tips.3">Не используйте один пароль дважды. Храните пароли в менеджере и включайте двухфакторную аутентификацию.</li>
     </ul>

@@ -9,7 +9,7 @@ all follow; when a rule changes, it changes here first and then in every branch.
 | Mode | Body | Tail | CLI flag |
 |---|---|---|---|
 | `random` | `length` independent draws from the character set | — | `-m random` |
-| `cv` | consonant+vowel pairs | one symbol + three digits | `-m cv` |
+| `cv` | two chunks of 5–7 consonant+vowel letters joined by one of `-` `.` `_` | one symbol + three digits | `-m cv` |
 | `ru` | Russian syllables in Latin letters (`ka-ro-ve` → `karove`) | one symbol + three digits | `-m ru` |
 | `zh` | pinyin syllables without tones | one symbol + three digits | `-m zh` |
 | `words` | dictionary words joined with `-` | one symbol + three digits | `-m words -w N` |
@@ -29,10 +29,13 @@ phrase needs at least two words.
 
 ## Capitals
 
-- Syllable and `cv` modes: lowercase body, then the first character and one or
-  two random letters on odd positions starting from the third are uppercased;
-  beyond 16 characters a random number of extra capitals is added — never more
-  than one per four extra characters (16 chars → 2–3 capitals, 24 → 2–5).
+- `cv` mode: only the first letter of each chunk is capitalised. The capital
+  marks the boundary the same way the separator does and never turns into a
+  random typo; the chunk letters stay lowercase.
+- `ru` and `zh` modes: lowercase body, then the first character and one or two
+  random letters on odd positions starting from the third are uppercased; beyond
+  16 characters a random number of extra capitals is added — never more than one
+  per four extra characters (16 chars → 2–3 capitals, 24 → 2–5).
 - Word mode: only word starts are capitalised, the first word always, the rest
   at random, so the phrase stays readable.
 
@@ -51,7 +54,7 @@ generator draws from:
 | Mode | Entropy |
 |---|---|
 | `random` | `log2` of the number of strings of that length where each enabled group appears at least once (inclusion–exclusion); with `noRepeat` — falling factorial over the unique alphabet |
-| `cv` | `pairs × log2(consonants × vowels)` + one consonant if the budget is odd + symbol + `3 × log2(digits)` |
+| `cv` | per chunk `floor(size / 2) × log2(consonants × vowels)` + one consonant for an odd size, plus `log2(3)` for the separator, the symbol and `3 × log2(digits)`; letter pools are counted in one case only — capitals are fixed by position and add no entropy |
 | `ru`, `zh` | `(budget / average syllable length) × log2(pool)` + one vowel if the remainder is one character + tail |
 | `words` | arrangements of `N` words out of the pool (repeats allowed only when `N` exceeds the pool) + tail |
 

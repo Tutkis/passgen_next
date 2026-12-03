@@ -86,13 +86,18 @@ push.
 
 1. The character set is split into classes: vowels `AEIOUYaeiouy`, consonants,
    digits, everything else.
-2. Pairs of consonant+vowel (`cv`) or language syllables (`ru`, `zh`) are drawn.
+2. In the default `cv` mode the body is cut into two chunks of five to seven
+   letters that alternate consonant and vowel. The chunks are joined by one of
+   `-`, `.`, `_`: the separator shows the boundary, so the password is read and
+   typed chunk by chunk.
 3. A symbol and three digits are appended — they carry the strength while the
-   body still reads like a word.
-4. Capitals: the first character, one or two random letters on odd positions
-   from the third, plus a random number of extra capitals beyond 16 characters —
-   never more than one per four extra characters (16 chars → 2–3 capitals,
-   24 chars → 2–5).
+   body still reads like a word. The default length is 18 characters, which
+   lands just above 60 bits; the field length fits itself to the bit target.
+4. Capitals: every chunk starts with a capital and there are no other capitals —
+   the capital marks the boundary and never turns into a random typo. The `ru`
+   and `zh` modes keep the older rule: first character, one or two random letters
+   on odd positions from the third, plus extras beyond 16 characters (16 chars →
+   2–3 capitals, 24 chars → 2–5).
 5. The word mode picks words instead of syllables and capitalises word starts
    only, so the phrase stays easy to read and type.
 

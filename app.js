@@ -318,7 +318,7 @@
       'app.subtitle': 'генератор паролей · офлайн · PWA',
       'simple.label': 'Простой пароль',
       'simple.hint': 'слоги — легко продиктовать и запомнить',
-      'syl.cv': 'Согласная + гласная',
+      'syl.cv': 'Чанки 5+6',
       'syl.words': 'Фраза из слов',
       'words.label': 'Слов',
       'minBits.label': 'Мин. бит',
@@ -350,13 +350,14 @@
       'help.offline': 'После первого открытия всё работает без сети, настройки остаются на устройстве.',
       'tips.title': 'Что выбрать',
       'tips.1': 'Важные аккаунты — обычный режим, 16+ символов, буквы обоих регистров, цифры и спецсимволы.',
-      'tips.2': 'Надо запомнить и набрать вручную — «простой пароль»: слоги читаются как слово, а цифры и символ в конце держат стойкость.',
+      'tips.2': 'Надо запомнить и набрать вручную — «простой пароль»: два чанка по 5–7 букв через разделитель, заглавная в начале каждого чанка, а цифры и символ в конце держат стойкость.',
       'tips.3': 'Не используйте один пароль дважды. Храните пароли в менеджере и включайте двухфакторную аутентификацию.',
       'tips.4': 'Не хотите считать символы — задайте «мин. бит»: длина или число слов подберутся под результат.',
       foot: 'Консольные версии: <a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a> (Python), <a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a> (Rust). MIT.',
       copied: 'скопировано',
       'meta.alphabet': 'алфавит {n} символов',
-      'meta.cv': 'слоги: согласная+гласная',
+      'meta.cv': 'чанки {a}+{b} через разделитель',
+      'meta.cvOne': 'один блок без разделителя',
       'meta.words': 'фраза: {n} слов',
       'meta.fitted': 'подобрано под {bits} бит',
       'meta.unreachable': 'максимум при этих настройках',
@@ -429,7 +430,7 @@
       'fold.check': 'Проверить пароль',
       'dict.hint': 'Словарь берётся по языку интерфейса: русский или английский.',
       'mode.random': 'сейчас: случайные символы',
-      'mode.cv': 'сейчас: пары согласная + гласная',
+      'mode.cv': 'сейчас: чанки через разделитель',
       'mode.ru': 'сейчас: русские слоги',
       'mode.zh': 'сейчас: китайские слоги',
       'mode.words': 'сейчас: фраза из слов',
@@ -446,7 +447,7 @@
       'app.subtitle': 'password generator · offline · PWA',
       'simple.label': 'Easy-to-remember password',
       'simple.hint': 'syllables — easy to dictate and remember',
-      'syl.cv': 'Consonant + vowel',
+      'syl.cv': 'Chunks 5+6',
       'syl.words': 'Word passphrase',
       'words.label': 'Words',
       'minBits.label': 'Min bits',
@@ -478,13 +479,14 @@
       'help.offline': 'After the first visit everything works offline and the settings stay on the device.',
       'tips.title': 'What to choose',
       'tips.1': 'Important accounts — use the regular mode, 16+ characters, both letter cases, digits and symbols.',
-      'tips.2': 'If you must memorize and type it — use the “easy password”: syllables read like a word, while digits and a symbol keep it strong.',
+      'tips.2': 'If you must memorize and type it — use the “easy password”: two chunks of 5–7 letters split by a separator, each chunk starts with a capital, while digits and a symbol at the end keep it strong.',
       'tips.3': 'Never reuse a password. Keep passwords in a manager and turn on two-factor authentication.',
       'tips.4': 'Skip counting characters — set “min bits” and the length or word count is fitted for you.',
       foot: 'CLI versions: <a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a> (Python), <a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a> (Rust). MIT.',
       copied: 'copied',
       'meta.alphabet': 'alphabet of {n} characters',
-      'meta.cv': 'syllables: consonant+vowel',
+      'meta.cv': 'chunks {a}+{b} with separator',
+      'meta.cvOne': 'one block, no separator',
       'meta.words': 'phrase: {n} words',
       'meta.fitted': 'fitted to {bits} bits',
       'meta.unreachable': 'the most these settings allow',
@@ -557,7 +559,7 @@
       'fold.check': 'Check a password',
       'dict.hint': 'The word list follows the interface language: Russian or English.',
       'mode.random': 'now: random characters',
-      'mode.cv': 'now: consonant + vowel pairs',
+      'mode.cv': 'now: chunks with separator',
       'mode.ru': 'now: Russian syllables',
       'mode.zh': 'now: Chinese syllables',
       'mode.words': 'now: phrase of words',
@@ -574,7 +576,7 @@
       'app.subtitle': '密码生成器 · 离线 · PWA',
       'simple.label': '易记密码',
       'simple.hint': '音节——便于口述和记忆',
-      'syl.cv': '辅音 + 元音',
+      'syl.cv': '5+6 分块',
       'syl.words': '单词短语',
       'words.label': '单词数',
       'minBits.label': '最低位数',
@@ -606,13 +608,14 @@
       'help.offline': '首次打开后断网也能使用，设置保留在设备上。',
       'tips.title': '如何选择',
       'tips.1': '重要账号——使用普通模式，16 位以上，大小写字母、数字和符号。',
-      'tips.2': '需要记住并手动输入时——用「易记密码」：音节读起来像单词，末尾数字和符号保证强度。',
+      'tips.2': '需要记住并手动输入时——用「易记密码」：两段 5–7 个字母由分隔符隔开，每段首字母大写，末尾的数字和符号保证强度。',
       'tips.3': '不要重复使用同一个密码。请使用密码管理器并开启双因素认证。',
       'tips.4': '不想数位数时填「最低位数」：长度或单词数会自动匹配。',
       foot: '命令行版本：<a href="https://github.com/tutkis/passgen_next/tree/clip">clip</a>（Python）、<a href="https://github.com/tutkis/passgen_next/tree/clir">clir</a>（Rust）。MIT。',
       copied: '已复制',
       'meta.alphabet': '字符集 {n} 个字符',
-      'meta.cv': '音节：辅音+元音',
+      'meta.cv': '{a}+{b} 分块，用分隔符',
+      'meta.cvOne': '单块，无分隔符',
       'meta.ru': '音节：俄语发音',
       'meta.zh': '音节：拼音',
       'meta.words': '短语：{n} 个单词',
@@ -683,7 +686,7 @@
       'fold.check': '检查密码',
       'dict.hint': '词表随界面语言：俄语或英语。',
       'mode.random': '当前：随机字符',
-      'mode.cv': '当前：辅音 + 元音',
+      'mode.cv': '当前：分块，用分隔符',
       'mode.ru': '当前：俄语音节',
       'mode.zh': '当前：拼音音节',
       'mode.words': '当前：单词短语',
@@ -698,20 +701,27 @@
   };
 
   /** Версия PWA — держим в одном месте: справка, кэш service worker. */
-  const VERSION = '0.4.3';
+  const VERSION = '0.5.0';
   const STORE_KEY = 'passgen.settings.v5';
   const MIN_LEN = 4;
   const MIN_SIMPLE_LEN = 6;
   const MAX_LEN = 128;
   /** Потолок числа слов — столько же, сколько в поле ввода. */
   const MAX_WORDS = 12;
+  /**
+   * Разделители между чанками. Случайный выбор из трёх даёт границу чанка и
+   * пару бит сверху; фиксированный дефис бит не добавляет.
+   */
+  const CHUNK_SEPS = ['-', '.', '_'];
+  /** Базовые размеры чанков простого пароля: короткий и длинный. */
+  const CHUNK_BASE = [5, 6];
 
   const DEFAULTS = {
     lang: null,
     theme: null,
     simple: true,
     syl: 'cv',
-    length: 15,
+    length: 18,
     words: 6,
     minBits: 60,
     count: 11,
@@ -864,22 +874,68 @@
     return chars.join('');
   }
 
+  /**
+   * Пул для слогового режима. Регистр навешивается отдельно — здесь только
+   * буквы в одном регистре, иначе «A» и «a» считались бы разными символами и
+   * стойкость выходила бы завышенной почти на два бита на пару.
+   */
+  function chunkPools(groups) {
+    const hasLower = groups.lower.length > 0;
+    const norm = (list) => [...new Set(list.map((ch) => (hasLower ? ch.toLowerCase() : ch.toUpperCase())))];
+    return { cons: norm(groups.consonants), vows: norm(groups.vowels), upperOnly: !hasLower };
+  }
+
+  /**
+   * Раскладка чанков под нужное число букв: делим почти поровну, больший чанк
+   * идёт вторым — так на дефолте 18 символов выходит 6+7, а 5+6 остаётся
+   * минимальной парой.
+   */
+  function chunkSizes(letters) {
+    const total = Math.max(letters, 4);
+    const small = Math.floor(total / 2);
+    return [small, total - small];
+  }
+
+  /**
+   * Раскладка простого пароля: сколько букв в каждом чанке и что остаётся
+   * хвостом. Одна формула на генератор, модель стойкости и подпись в интерфейсе,
+   * иначе они разъедутся.
+   */
+  function cvLayout(length, groups) {
+    const tailLen = (groups.others.length ? 1 : 0) + (groups.digits.length ? 3 : 0);
+    const room = Math.max(length - tailLen, 0);
+    const sizes = room - 1 >= 4 ? chunkSizes(room - 1) : [Math.max(2, room)];
+    return { sizes, tailLen };
+  }
+
   function passwordCv(len, groups) {
     if (!groups.consonants.length) throw new Error(t('err.noConsonants'));
     if (!groups.vowels.length) throw new Error(t('err.noVowels'));
     if (!groups.digits.length) throw new Error(t('err.noDigits'));
 
-    const parts = [];
-    const pairs = Math.floor((len - 4) / 2);
-    for (let i = 0; i < pairs; i++) {
-      parts.push(pick(groups.consonants));
-      parts.push(pick(groups.vowels));
-    }
-    if ((len - 4) % 2 === 1) parts.push(pick(groups.consonants));
-    parts.push(groups.others.length ? pick(groups.others) : pick(groups.consonants));
-    for (let i = 0; i < 3; i++) parts.push(pick(groups.digits));
+    const { cons, vows } = chunkPools(groups);
 
-    return applyCase(parts.join(''));
+    const tail = [];
+    if (groups.others.length) {
+      // Разделитель чанков в хвосте читался бы как ещё одна граница чанка.
+      const pool = groups.others.filter((ch) => !CHUNK_SEPS.includes(ch));
+      tail.push(pick(pool.length ? pool : groups.others));
+    }
+    for (let i = 0; i < 3; i++) tail.push(pick(groups.digits));
+
+    // Длина складывается из букв, разделителей и хвоста; в очень коротком
+    // пароле разделитель не помещается — тогда чанк один.
+    const { sizes } = cvLayout(len, groups);
+
+    const chunks = sizes.map((size) => {
+      let text = '';
+      for (let i = 0; i < size; i++) text += i % 2 === 0 ? pick(cons) : pick(vows);
+      // Заглавная — всегда в начале чанка: она показывает границу и не
+      // превращается в случайную опечатку.
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    });
+
+    return chunks.join(pick(CHUNK_SEPS)) + tail.join('');
   }
 
   /** Слоговый пароль: слоги + спецсимвол + три цифры. */
@@ -1030,8 +1086,20 @@
     const digits = (password.match(/[0-9]/g) || []).length;
     const symbols = (password.match(/[^A-Za-z0-9]/g) || []).length;
 
-    // Словарные слова стоят ~12 бит на слово, даже если это 8 букв.
-    const norm = normalizeWord(password);
+    // Словарные слова стоят ~12 бит на слово, даже если это 8 букв. Нормализация
+    // раскрывает leet-замену (4→a), но цифры при этом уже посчитаны отдельно —
+    // в «читаемом» куске они второй раз бит не добавляют.
+    let norm = '';
+    let plain = '';
+    for (const ch of password.toLowerCase()) {
+      if (ch >= 'a' && ch <= 'z') {
+        norm += ch;
+        plain += ch;
+      } else if (LEET[ch]) {
+        norm += LEET[ch];
+        plain += '\u0001';
+      }
+    }
     let letterBits = 0;
     let words = 0;
     for (let i = 0; i < norm.length;) {
@@ -1044,7 +1112,7 @@
       }
       let j = i + 1;
       while (j < norm.length && !dictionaryHit(norm, j)) j += 1;
-      const run = norm.slice(i, j);
+      const run = plain.slice(i, j).replace(/\u0001/g, '');
       const vowels = (run.match(/[aeiouy]/g) || []).length;
       const pronounceable = run.length >= 4 && vowels / run.length >= 0.2;
       // Читаемый кусок перебирают по слогам (~3.5 бита на букву), случайный — по буквам.
@@ -1052,7 +1120,13 @@
       i = j;
     }
 
-    let bits = letterBits + digits * Math.log2(10) + symbols * Math.log2(33);
+    // Разделитель между чанками — это граница, а не случайный спецсимвол: он
+    // выбирается из трёх (≈1.6 бита), поэтому не должен считаться как 33.
+    const chunkSeps = (password.match(/(?<=[A-Za-z0-9])[-._](?=[A-Za-z0-9])/g) || []).length;
+    const plainSymbols = Math.max(symbols - chunkSeps, 0);
+
+    let bits = letterBits + digits * Math.log2(10)
+      + plainSymbols * Math.log2(33) + chunkSeps * Math.log2(3);
     bits = Math.min(bits, naive.bits);
 
     // Фраза из одних слов через разделитель: слова ценятся по словарю, а
@@ -1395,7 +1469,7 @@
     ui.error.classList.remove('hidden');
   }
 
-  function makeRow(password) {
+  function makeRow(password, modelBits) {
     const row = document.createElement('div');
     row.className = 'row';
 
@@ -1425,14 +1499,15 @@
     });
     button.addEventListener('click', copy);
 
-    // расчётная стойкость этой строки — тем же оценщиком, что и «Проверить пароль»
-    const checked = checkPassword(password);
-    if (checked) {
-      const info = strengthInfo(checked.bits);
+    // Стойкость строки берём из модели генератора: оценщик произвольных
+    // паролей на строках с разделителями завышает.
+    const scored = typeof modelBits === 'number' ? modelBits : (checkPassword(password) || {}).bits;
+    if (scored) {
+      const info = strengthInfo(scored);
       const tag = document.createElement('span');
       tag.className = `bit-tag ${info.level}`;
-      tag.textContent = `≈${checked.bits}`;
-      tag.title = `${info.text} · ${t('check.bits', { bits: checked.bits })}`;
+      tag.textContent = `≈${scored}`;
+      tag.title = `${info.text} · ${t('check.bits', { bits: scored })}`;
       row.append(code, tag, button);
     } else {
       row.append(code, button);
@@ -1535,7 +1610,9 @@
    */
   function bitsFor(mode, length, words, charset, groups) {
     const lg = (n) => (n > 0 ? Math.log2(n) : 0);
-    const tailBits = (groups.others.length ? lg(groups.others.length) : 0)
+    // Хвостовой спецсимвол не может быть разделителем чанка — пул уже на три меньше.
+    const tailPool = Math.max(groups.others.filter((ch) => !CHUNK_SEPS.includes(ch)).length, 1);
+    const tailBits = (groups.others.length ? lg(tailPool) : 0)
       + (groups.digits.length ? 3 * lg(groups.digits.length) : 0);
 
     if (mode === 'words') {
@@ -1561,11 +1638,15 @@
     }
 
     if (mode === 'cv') {
-      const pairs = Math.floor((length - 4) / 2);
-      return pairs * lg(groups.consonants.length * groups.vowels.length)
-        + ((length - 4) % 2 ? lg(groups.consonants.length) : 0)
-        + lg(groups.others.length || groups.consonants.length)
-        + 3 * lg(groups.digits.length);
+      const { cons, vows } = chunkPools(groups);
+      if (!cons.length || !vows.length) return 0;
+      const { sizes } = cvLayout(length, groups);
+      let bits = (sizes.length - 1) * lg(CHUNK_SEPS.length) + tailBits;
+      for (const size of sizes) {
+        bits += Math.floor(size / 2) * lg(cons.length * vows.length);
+        if (size % 2) bits += lg(cons.length);
+      }
+      return bits;
     }
 
     return syllableBits(mode, length, groups);
@@ -1593,6 +1674,8 @@
 
     let length = settings.length;
     let words = settings.words;
+    const startLength = length;
+    const startWords = words;
     let fitted = false;
 
     let reached = true;
@@ -1615,7 +1698,7 @@
           for (const chip of ui.presets) chip.classList.remove('is-active');
         }
         // Подбор упёрся в потолок длины или числа слов — цель не достигнута.
-        fitted = fit.achieved;
+        fitted = fit.achieved && (length !== startLength || words !== startWords);
         reached = fit.achieved;
         if (fitted) saveSettings();
       }
@@ -1632,8 +1715,11 @@
         if (mode === 'words') return passwordWords(words, groups, settings.lang || 'ru');
         return passwordSyllables(length, groups, syllablePool(mode));
       };
-      // та же модель, что считает плашку у строки и «Проверить пароль»
-      const scoreOf = (pw) => { const c = checkPassword(pw); return c ? c.bits : 0; };
+      // Для своих же строк берём модель генератора: оценщик произвольных
+      // паролей завышает на разделителях и словарных совпадениях.
+      const scoreOf = (pw) => (mode === 'words'
+        ? ((checkPassword(pw) || {}).bits || 0)
+        : bitsFor(mode, length, words, charset, groups));
 
       const baseLength = length;
       const baseWords = words;
@@ -1683,18 +1769,23 @@
     }
 
     ui.error.classList.add('hidden');
-    ui.out.replaceChildren(...result.map(makeRow));
+    const bits = Math.round(bitsFor(mode, length, words, charset, groups));
+    ui.out.replaceChildren(...result.map((pw) => makeRow(pw, bits)));
     lastGenerated = result;
 
-    const bits = Math.round(bitsFor(mode, length, words, charset, groups));
     lastBits = bits;
     lastLength = length;
     renderSliderSub();
     ui.minBits.placeholder = String(bits);
     const strength = strengthInfo(bits);
+    const layout = mode === 'cv' ? cvLayout(length, groups) : null;
     const detail = {
       random: t('meta.alphabet', { n: charset.length }),
-      cv: t('meta.cv'),
+      cv: layout
+        ? (layout.sizes.length > 1
+          ? t('meta.cv', { a: layout.sizes[0], b: layout.sizes[1] })
+          : t('meta.cvOne', { n: layout.sizes[0] }))
+        : '',
       ru: t('meta.ru'),
       zh: t('meta.zh'),
       words: t('meta.words', { n: words })
