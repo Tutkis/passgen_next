@@ -1426,3 +1426,48 @@ input[type="range"].slider::-moz-range-progress { background: transparent; }
 .bit-tag.good { color: var(--ok); }
 .bit-tag.medium { color: var(--warn); }
 .bit-tag.bad { color: var(--bad); }
+
+/* неактивный ориентир гаснет: задаёте символы — тускнеет стойкость, и наоборот */
+.cap.is-dim,
+.cap.is-dim b { color: var(--muted); opacity: .55; }
+
+.slider-sub.is-dim,
+.slider-sub.is-dim #bitsOut { color: var(--muted); opacity: .55; }
+
+/* плашка «символы» — явный переключатель ориентира */
+.bits-card--ref { min-width: 56px; font-size: 10.5px; font-weight: 700; }
+
+/* «символы» — отдельный от битов ориентир: своя перегородка и вид */
+.bits-card--ref {
+  position: relative;
+  margin-left: 7px;
+  letter-spacing: .02em;
+}
+
+.bits-card--ref::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--border);
+}
+
+.bits-card--ref.is-active { font-weight: 800; }
+
+/* шапка: бренд + пять инструментов должны влезать в 390 */
+@media (max-width: 420px) {
+  .head { gap: 7px; }
+  .head .logo { width: 38px; height: 38px; border-radius: 12px; }
+  .brand { font-size: 18px; }
+  .brand-gen { padding: 0 6px 1px; margin-left: 2px; border-radius: 8px; }
+  .head-tools { gap: 3px; }
+  .head-tools .icon-btn { width: 32px; height: 32px; border-radius: 9px; }
+  .head .lang-wrap { padding: 0 3px; gap: 4px; }
+  .head .lang { font-size: 12px; padding-right: 12px; }
+}
+
+/* «символы» — не значение, а режим: пунктир, пока не выбран */
+.bits-card--ref { border-style: dashed; }
+.bits-card--ref.is-active { border-style: solid; }

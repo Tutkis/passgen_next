@@ -390,7 +390,7 @@
       'bits.90.title': 'Если хеш утечёт',
       'bits.90.desc': 'перебор по украденной базе',
       'bits.off.title': 'Без порога',
-      'bits.off.desc': 'длина как задана',
+      'bits.off.desc': 'ориентир — длина в символах',
       'bits.custom': 'Своё значение',
       'bits.unit': 'бит',
       'strength.weak': 'мало',
@@ -422,8 +422,8 @@
       'bits.60.plain': '60',
       'bits.75.plain': '75',
       'bits.90.plain': '90',
-      'bits.off.plain': '—',
-      'bits.help': '60 — вход с ограничением попыток, 75 — почта и банк, 90 — на случай перебора украденного хеша. «—» значит «длина как задана».',
+      'bits.off.plain': 'символы',
+      'bits.help': '60 — вход с ограничением попыток, 75 — почта и банк, 90 — на случай перебора украденного хеша. «символы» значит, что длину задаёте сами, без порога по битам.',
       'fold.mode': 'Режим и словарь',
       'fold.bits': 'Криптостойкость',
       'fold.check': 'Проверить пароль',
@@ -518,7 +518,7 @@
       'bits.90.title': 'If the hash leaks',
       'bits.90.desc': 'cracking of a stolen dump',
       'bits.off.title': 'No threshold',
-      'bits.off.desc': 'length as set',
+      'bits.off.desc': 'reference is length in characters',
       'bits.custom': 'Custom value',
       'bits.unit': 'bits',
       'strength.weak': 'too weak',
@@ -550,8 +550,8 @@
       'bits.60.plain': '60',
       'bits.75.plain': '75',
       'bits.90.plain': '90',
-      'bits.off.plain': '—',
-      'bits.help': '60 — logins with rate limiting, 75 — mail and banking, 90 — in case a stolen hash gets brute-forced. “—” means “length as set”.',
+      'bits.off.plain': 'chars',
+      'bits.help': '60 — logins with rate limiting, 75 — mail and banking, 90 — in case a stolen hash gets brute-forced. “chars” means you set the length yourself, with no bits target.',
       'fold.mode': 'Mode and dictionary',
       'fold.bits': 'Strength',
       'fold.check': 'Check a password',
@@ -644,7 +644,7 @@
       'bits.90.title': '哈希泄露',
       'bits.90.desc': '被盗库离线破解',
       'bits.off.title': '不设阈值',
-      'bits.off.desc': '按设定长度',
+      'bits.off.desc': '以字符长度为准',
       'bits.custom': '自定义',
       'bits.unit': '位',
       'strength.weak': '太弱',
@@ -676,8 +676,8 @@
       'bits.60.plain': '60',
       'bits.75.plain': '75',
       'bits.90.plain': '90',
-      'bits.off.plain': '—',
-      'bits.help': '60——有次数限制的登录，75——邮箱和银行，90——以防哈希被盗后离线破解。「—」表示按设定长度。',
+      'bits.off.plain': '字符',
+      'bits.help': '60——有次数限制的登录，75——邮箱和银行，90——以防哈希被盗后离线破解。「字符」表示长度由你设定，不设位数目标。',
       'fold.mode': '模式与词典',
       'fold.bits': '强度',
       'fold.check': '检查密码',
@@ -1313,15 +1313,22 @@
   function refreshSliderLabel() {
     if (!ui.sliderCap) return;
     if (ui.capLbl) ui.capLbl.textContent = t('lbl.chars');
-    ui.sliderCap.textContent = String(settings.length);
+    // гаснет та строка, которая сейчас не задаёт: в режиме цели по битам
+    // длина — производная величина
+    const byBits = settings.minBits > 0;
+    ui.sliderCap.textContent = `${byBits ? '≈' : ''}${settings.length}`;
+    const box = ui.sliderCap.closest('.cap');
+    if (box) box.classList.toggle('is-dim', byBits);
   }
 
   /** Под ползунком — стойкость: оценка ≈ и активная цель, если она задана. */
   function renderSliderSub() {
     if (!ui.bitsOut) return;
     if (ui.subLbl) ui.subLbl.textContent = t('lbl.bits');
-    const target = settings.minBits > 0 ? ` ≥ ${settings.minBits}` : '';
-    ui.bitsOut.textContent = `≈ ${lastBits}${target}`;
+    const byBits = settings.minBits > 0;
+    ui.bitsOut.textContent = byBits ? String(settings.minBits) : `≈ ${lastBits}`;
+    const box = ui.subLbl ? ui.subLbl.closest('.slider-sub') : null;
+    if (box) box.classList.toggle('is-dim', !byBits);
   }
 
   function refreshBitsCards() {
