@@ -1138,6 +1138,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .fold[open] > summary { color: var(--text); }
 .fold[open] > summary::before { content: '▾'; }
 
+/* иконка раздела — справа от подписи, приглушённая */
+.fold > summary .ico { margin-left: auto; flex: none; opacity: .7; color: var(--muted); }
+.fold[open] > summary .ico { opacity: .9; color: var(--accent); }
+.switch .ico { flex: none; opacity: .75; color: var(--muted); }
+.switch:has(input:checked) .ico { color: var(--accent); opacity: 1; }
+
 .fold > *:not(summary) { margin-left: 12px; margin-right: 12px; }
 .fold > *:last-child { margin-bottom: 12px; }
 .fold .seg { margin-top: 2px; }
